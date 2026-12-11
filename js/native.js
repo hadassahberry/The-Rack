@@ -6,15 +6,6 @@ const RackNative = (function () {
     const isNative = () => !!(cap() && cap().isNativePlatform && cap().isNativePlatform());
     const plugin = (name) => cap().Plugins[name];
 
-    // A record of one Google sign-in, shown on screen if it fails (a phone's logs can't be read without a computer).
-    // It says whether a token arrived, never what the token is.
-    let trail = [];
-    function step(text) {
-        trail.push(text);
-        console.log('[google sign-in] ' + text);
-    }
-    const describe = (err) => 'code ' + ((err && err.code) || '(none)') + ', message: ' + ((err && err.message) || String(err));
-
     // Was Google's window closed? Android also says "cancelled" for some set-up failures ("[16] Account reauth
     // failed"), which are not the person closing it. What Android said is kept either way.
     const wasCancelled = (err) => {
@@ -29,38 +20,21 @@ const RackNative = (function () {
     async function googleCredential(authFns) {
         const auth = plugin('FirebaseAuthentication');
         let result;
-        trail = [];
         try {
-            step('opening the Google sign-in sheet');
             result = await auth.signInWithGoogle();
         } catch (err) {
-            step('sign-in sheet failed: ' + describe(err));
             if (wasCancelled(err)) throw cancelled(err);
+            console.warn('Google sign-in sheet failed, trying the account picker:', err && err.message);
             try {
-                step('opening the older account picker');
                 result = await auth.signInWithGoogle({ useCredentialManager: false });
             } catch (err2) {
-                step('account picker failed: ' + describe(err2));
                 if (wasCancelled(err2)) throw cancelled(err2);
                 throw err2;
             }
         }
         const idToken = result && result.credential && result.credential.idToken;
-        step('picker answered; idToken is ' + (idToken ? 'present' : 'NULL'));
         if (!idToken) throw new Error('Google sign-in returned no ID token');
         return authFns.GoogleAuthProvider.credential(idToken);
-    }
-
-    // What to show when Google sign-in fails or never answers: the error, the steps so far, and which version and
-    // signing key this installed copy has (the key must be registered in Firebase).
-    async function signInReport(err) {
-        let version = 'unknown', key = 'unknown';
-        try { const info = await plugin('App').getInfo(); version = info.version + ' (' + info.build + ')'; } catch (e) { /* leave unknown */ }
-        try { key = (await plugin('AppSignature').get()).sha1; } catch (e) { /* leave unknown */ }
-        const report = ['Google sign-in failed', describe(err), '', 'Steps:', ...trail.map((t, i) => (i + 1) + '. ' + t), '',
-            'App version: ' + version, 'Signed with SHA-1: ' + key].join('\n');
-        console.warn(report);
-        return report;
     }
 
     // Forget the Google account on the device too, so the next sign-in asks which account to use.
@@ -104,5 +78,5 @@ const RackNative = (function () {
 
     if (isNative()) plugin('App').addListener('backButton', (state) => onBack(state));
 
-    return { isNative, step, signInReport, googleCredential, signOutOfGoogle, shareTextFile, onBack };
+    return { isNative, googleCredential, signOutOfGoogle, shareTextFile, onBack };
 })();
