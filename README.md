@@ -51,7 +51,7 @@
 - **A tidier "More details" in the item editor:** each optional detail is its own row, with its label directly above its own dropdown (they used to run together and wrap into a grid), and only the details that make sense for the piece's category are shown; the rest are hidden entirely, not shown as "Not set". **Length:** dresses and bottoms. **Footwear:** shoes. **Layer:** tops and outerwear. **Fit:** tops, bottoms and dresses. **Warmth and Formality:** clothing and shoes, not accessories (an accessory shows no details at all, so the whole section is hidden). Choosing another category updates the section at once. Hiding never clears anything: a detail that is hidden keeps whatever the piece already had and is not written when the piece is saved. (`detailFieldsFor` in `js/outfit-suggest.js`, `updateDetailFields` in `js/closet.js`.)
 - **Default calendar view:** Settings has a "Default calendar view" choice (Week, 2 weeks or Month: the same three views the calendar already has). The calendar opens in the one you pick, saved with your other settings on your account, so it holds after a reload, on another device and after signing out and back in; each account has its own. The Week / 2 weeks / Month buttons on the calendar only change what you see for now: they never change the saved default, and your choice is kept while you move around the calendar, switch tabs or change other settings. If you haven't picked a default, the calendar opens on Month, as before. Changing the default in Settings also shows it on the calendar right away. (js/view-range.js has the rules; they are tested in tests/default-view.test.js.)
 - **Your data:** export a copy of your whole closet as a file, clear your closet, sign out, or delete your account, all from Settings.
-- **Local Persistence:** Everything — closet, schedule, saved outfits, location — is saved in the browser's local storage. No account or server needed.
+- **Where your data lives:** you sign in with an account (email and password, or Google), and your closet (photos included), planned days, saved outfits, trips and settings are saved to that account in Firebase (Firestore), so they're there on any device you sign in on. A few things stay in the browser on each device instead: your location, downloaded weather and holiday data, and a copy of your settings (kept per account) so the first screen is right straight away.
 
 ---
 
@@ -59,7 +59,7 @@
 
 - `index.html` — App markup: header/nav, the Planner (calendar + planning panel), Closet, Wear stats, and the item-edit modal.
 - `css/` — `variables.css` (design tokens), `layout.css` (page/header structure), `components.css` (calendar, planning panel, closet, modal styling).
-- `js/state.js` — localStorage-backed data access (closet, schedule, saved outfits, location, misc. caches).
+- `js/state.js` — data access: closet, schedule, saved outfits, trips and settings in Firestore under the signed-in user; location, weather / holiday caches and the settings copy in the browser's local storage.
 - `js/geolocation.js` — resolves and persists the location used for weather/holidays (browser geolocation → manual search → default).
 - `js/weather.js` — Open-Meteo daily forecast (up to 16 days out).
 - `js/holidays.js` — Hebcal Jewish calendar/candle-lighting lookup for the visible month.
@@ -90,8 +90,8 @@
 
 ## 🚀 Getting Started
 
-1. Open `index.html` locally in any modern browser, or serve the folder with any static file server (e.g. `npx serve .`).
-2. Allow (or deny) the location prompt after you sign in, or open **Settings** and type a city.
+1. Open https://the-rack-5787.web.app, or serve this folder with any static file server (e.g. `npx serve .`); opening `index.html` straight from disk won't work. A local copy uses the same Firebase project as the live site, so what you save there is real account data.
+2. Create an account or sign in, then allow (or deny) the location prompt, or open **Settings** and type a city.
 3. Click **"+ Add clothes"** and choose **Upload a photo** or **Take a photo** (phone camera, or webcam on a laptop), then tag each one (category, occasion, season, color) — the header's "N items to tag" pill tracks what's left.
 4. Click any day on the calendar and use the Planning panel to apply a saved outfit or add single pieces.
 5. Build reusable outfits in the Closet tab's "Saved outfits" section.
