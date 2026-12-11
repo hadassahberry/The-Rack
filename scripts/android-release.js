@@ -47,7 +47,8 @@ if (windows) env.JAVA_TOOL_OPTIONS = ((env.JAVA_TOOL_OPTIONS || '') + ' -Djavax.
 
 buildWww();
 run(process.execPath, [path.join(root, 'node_modules', '@capacitor', 'cli', 'bin', 'capacitor'), 'sync', 'android'], { env });
-if (windows) run('cmd.exe', ['/c', 'gradlew.bat', 'bundleRelease'], { env, cwd: android });
+// The full path: some Windows setups (NoDefaultCurrentDirectoryInExePath) won't run a script by name from its own folder.
+if (windows) run('cmd.exe', ['/c', path.join(android, 'gradlew.bat'), 'bundleRelease'], { env, cwd: android });
 else run('./gradlew', ['bundleRelease'], { env, cwd: android });
 
 const gradle = fs.readFileSync(path.join(android, 'app', 'build.gradle'), 'utf8');
