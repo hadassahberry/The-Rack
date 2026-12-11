@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The old app's splash picture, inset so Android's round splash mask doesn't cut the hanger. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android" android:drawable="@drawable/splash_logo" android:inset="18%" />

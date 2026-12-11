@@ -6,7 +6,7 @@
 // classic scripts can't `import`, so this is the hand-off point.
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
 import {
-    getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+    getAuth, initializeAuth, indexedDBLocalPersistence, signInWithCredential, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
     signInWithPopup, GoogleAuthProvider, sendPasswordResetEmail, signOut,
     verifyPasswordResetCode, confirmPasswordReset,
     deleteUser, reauthenticateWithCredential, reauthenticateWithPopup, EmailAuthProvider
@@ -17,14 +17,17 @@ import {
 import { firebaseConfig } from "./firebase-config.js";
 
 const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
+// Inside the Android app, auth is started with only on-device persistence: getAuth() would also load the web popup and
+// iframe handlers, which need a browser. The website is unchanged.
+const isNativeApp = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+const auth = isNativeApp ? initializeAuth(app, { persistence: indexedDBLocalPersistence }) : getAuth(app);
 const db = getFirestore(app);
 
 window.Firebase = {
     app, auth, db,
     authFns: {
         onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
-        signInWithPopup, GoogleAuthProvider, sendPasswordResetEmail, signOut,
+        signInWithPopup, signInWithCredential, GoogleAuthProvider, sendPasswordResetEmail, signOut,
         verifyPasswordResetCode, confirmPasswordReset,
         deleteUser, reauthenticateWithCredential, reauthenticateWithPopup, EmailAuthProvider
     },

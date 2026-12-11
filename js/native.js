@@ -1,0 +1,78 @@
+// What is different inside the Android app (Capacitor). On the website every function here either says "not native" or
+// does nothing, so the website behaves exactly as before. The app talks to native plugins through window.Capacitor,
+// which the app injects into the page; there is no bundler and nothing to import.
+const RackNative = (function () {
+    const cap = () => (typeof window !== 'undefined' ? window.Capacitor : undefined);
+    const isNative = () => !!(cap() && cap().isNativePlatform && cap().isNativePlatform());
+    const plugin = (name) => cap().Plugins[name];
+
+    // Closing Google's account window is not an error: it is reported the way a closed popup is on the website.
+    const wasCancelled = (err) => /cancel|12501/i.test(String((err && (err.message || err.code)) || err || ''));
+    const cancelled = () => Object.assign(new Error('Google sign-in was closed'), { code: 'auth/popup-closed-by-user' });
+
+    // Google's own account picker (no browser involved). Gives back a credential for the Firebase JS SDK, so signing in,
+    // saving and everything after it work exactly as on the website. If the newer Android sign-in sheet fails for a
+    // reason other than the person closing it, the older Google account picker is tried once.
+    async function googleCredential(authFns) {
+        const auth = plugin('FirebaseAuthentication');
+        let result;
+        try {
+            result = await auth.signInWithGoogle();
+        } catch (err) {
+            if (wasCancelled(err)) throw cancelled();
+            console.warn('Google sign-in sheet failed, trying the account picker:', err && err.message);
+            try {
+                result = await auth.signInWithGoogle({ useCredentialManager: false });
+            } catch (err2) {
+                if (wasCancelled(err2)) throw cancelled();
+                throw err2;
+            }
+        }
+        const idToken = result && result.credential && result.credential.idToken;
+        if (!idToken) throw new Error('Google sign-in returned no ID token');
+        return authFns.GoogleAuthProvider.credential(idToken);
+    }
+
+    // Forget the Google account on the device too, so the next sign-in asks which account to use.
+    async function signOutOfGoogle() {
+        if (!isNative()) return;
+        try { await plugin('FirebaseAuthentication').signOut(); } catch (e) { console.warn('Google sign-out:', e && e.message); }
+    }
+
+    // A "download" cannot be saved by clicking a link inside the app: the file is written to the app's cache and handed
+    // to Android's share sheet (save to Files, Drive, email...). Returns false if the person closed the sheet.
+    async function shareTextFile(name, text) {
+        const { uri } = await plugin('Filesystem').writeFile({ path: name, data: text, directory: 'CACHE', encoding: 'utf8' });
+        try {
+            await plugin('Share').share({ title: name, files: [uri] });
+        } catch (err) {
+            if (wasCancelled(err)) return false;
+            throw err;
+        }
+        return true;
+    }
+
+    // Is a window, popup or menu showing? (Used by Android's back button.)
+    function somethingOpen(doc) {
+        if (doc.body.classList.contains('planning-open')) return true;
+        const showing = (el) => el.getClientRects().length > 0;
+        return Array.from(doc.querySelectorAll('[role="dialog"], [role="alertdialog"], [aria-haspopup][aria-expanded="true"]')).some(showing);
+    }
+
+    // Android's back button: close what is open (the same thing the Esc key does), else go back a page, else leave the
+    // app in the background.
+    function onBack({ canGoBack }, doc = document, win = window) {
+        if (somethingOpen(doc)) {
+            const target = doc.activeElement || doc.body;
+            target.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+        } else if (canGoBack) {
+            win.history.back();
+        } else {
+            plugin('App').minimizeApp();
+        }
+    }
+
+    if (isNative()) plugin('App').addListener('backButton', (state) => onBack(state));
+
+    return { isNative, googleCredential, signOutOfGoogle, shareTextFile, onBack };
+})();

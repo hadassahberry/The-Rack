@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">The Rack</string>
+    <string name="title_activity_main">The Rack</string>
+    <string name="package_name">com.therack</string>
+    <string name="custom_url_scheme">com.therack</string>
+</resources>

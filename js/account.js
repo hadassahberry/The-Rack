@@ -87,7 +87,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 const credential = authFns.EmailAuthProvider.credential(user.email, passwordInput.value);
                 await authFns.reauthenticateWithCredential(user, credential);
             } else if (providers.includes('google.com')) {
-                await authFns.reauthenticateWithPopup(user, new authFns.GoogleAuthProvider());
+                if (RackNative.isNative()) {
+                    await authFns.reauthenticateWithCredential(user, await RackNative.googleCredential(authFns));
+                } else {
+                    await authFns.reauthenticateWithPopup(user, new authFns.GoogleAuthProvider());
+                }
             }
 
             // 2) Delete everything stored for this user.
@@ -100,6 +104,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // 3) Delete the login. The app reloads to the sign-in screen after this.
             try {
+                await RackNative.signOutOfGoogle();       // does nothing on the website
                 await authFns.deleteUser(user);
             } catch (err) {
                 sessionStorage.removeItem('rack_account_deleted');
@@ -133,16 +138,22 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const { auth } = await waitForFirebase();
             const data = await Store.exportAllUserData(auth.currentUser && auth.currentUser.email);
-            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = `the-rack-export-${isoDateKey(new Date())}.json`;
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 10000);
-            setDataStatus(`Downloaded ${plural(data.closet.length, 'item')}, ${plural(Object.keys(data.schedule).length, 'planned day')} and ${plural(data.savedOutfits.length, 'saved outfit')}.`);
+            const fileName = `the-rack-export-${isoDateKey(new Date())}.json`;
+            const json = JSON.stringify(data, null, 2);
+            if (RackNative.isNative()) {                   // Android app: the share sheet, since link downloads don't work there
+                if (!await RackNative.shareTextFile(fileName, json)) { setDataStatus('Export cancelled.'); return; }
+            } else {
+                const blob = new Blob([json], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = fileName;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 10000);
+            }
+            setDataStatus(`${RackNative.isNative() ? 'Exported' : 'Downloaded'} ${plural(data.closet.length, 'item')}, ${plural(Object.keys(data.schedule).length, 'planned day')} and ${plural(data.savedOutfits.length, 'saved outfit')}.`);
         } catch (err) {
             console.error(err);
             setDataStatus('Couldn\'t prepare the download. Please try again.', true);

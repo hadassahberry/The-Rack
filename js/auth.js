@@ -154,7 +154,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!signInServiceAvailable()) return;
         try {
             const { auth, authFns } = await waitForFirebase();
-            await authFns.signInWithPopup(auth, new authFns.GoogleAuthProvider());
+            if (RackNative.isNative()) {
+                await authFns.signInWithCredential(auth, await RackNative.googleCredential(authFns));   // Android app: native account picker
+            } else {
+                await authFns.signInWithPopup(auth, new authFns.GoogleAuthProvider());
+            }
         } catch (err) {
             showAuthError(friendlyAuthError(err));
         }
@@ -177,6 +181,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.getElementById('sign-out-btn').addEventListener('click', async () => {
         const { auth, authFns } = await waitForFirebase();
+        await RackNative.signOutOfGoogle();       // does nothing on the website
         await authFns.signOut(auth);
     });
 });

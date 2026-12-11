@@ -97,15 +97,15 @@ check('Digital Asset Links: assetlinks.json is in standard Trusted Web Activity 
     prints.forEach(p => assert(/^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(p), 'a SHA-256 fingerprint is 32 hex bytes separated by colons: ' + p));
 });
 check('the Android project uses the same package name as the assetlinks file, and the signing key is never published or committed', () => {
-    const twa = JSON.parse(fs.readFileSync(path.join(root, 'android', 'twa-manifest.json'), 'utf8'));
+    const twa = JSON.parse(fs.readFileSync(path.join(root, 'android-twa-old', 'twa-manifest.json'), 'utf8'));
     assert.strictEqual(twa.packageId, 'com.therack');
     assert.strictEqual(twa.host, 'the-rack-5787.web.app');
     assert.strictEqual(twa.webManifestUrl, 'https://the-rack-5787.web.app/manifest.webmanifest');
     assert(!/pass/i.test(JSON.stringify(twa)), 'no password in twa-manifest.json');
     const ignore = read('.gitignore'), hosting = JSON.parse(read('firebase.json')).hosting.ignore;
     const lines = ignore.split(String.fromCharCode(10)).map(l => l.trim());
-    assert(lines.includes('*.keystore') && lines.includes('*.jks') && lines.includes('android/*'), 'git ignores keystores and the android folder');
-    assert(hosting.includes('android/**'), 'hosting never publishes android/');
+    assert(lines.includes('*.keystore') && lines.includes('*.jks') && lines.includes('signing/'), 'git ignores keystores and the signing folder');
+    for (const p of ['android/**', 'android-twa-old/**', 'signing/**', '**/*.keystore', 'www/**']) assert(hosting.includes(p), 'hosting never publishes ' + p);
     assert(!hosting.includes('**/.*'), 'hosting must not ignore .well-known');
     const readme = read('README.md');
     assert(/Digital Asset Links/.test(readme) && /package name/.test(readme) && /SHA-256/.test(readme) && /Bubblewrap/.test(readme) && /Play App Signing/.test(readme));

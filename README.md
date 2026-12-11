@@ -96,32 +96,30 @@
 4. Click any day on the calendar and use the Planning panel to apply a saved outfit or add single pieces.
 5. Build reusable outfits in the Closet tab's "Saved outfits" section.
 
-## 📦 Google Play (Trusted Web Activity)
+## 📦 Android app (Capacitor)
 
-The app is packaged for Google Play as a Trusted Web Activity (with Bubblewrap or PWABuilder), which opens this website
-full-screen in an Android app. What is ready:
+The Android app (package name `com.therack`) carries the web files **inside it** and shows them in Android's own WebView, so
+it needs no browser. It does not load the live website: after changing web files, build and upload a new version.
 
-- **Manifest** (`manifest.webmanifest`): `id`, `name`, `short_name`, `description`, `start_url`, `scope`, `display`
-  (standalone), `orientation` (portrait), colors, the four icons (including the two maskable ones) and four
-  `screenshots` (planner and closet, each as a phone-shaped 750x1334 and a wide 1280x720 picture, in `screenshots/`).
-  The screenshots are the real app showing made-up sample pieces.
-- **Offline**: the service worker (`sw.js`) pre-caches every icon, including `icons/icon-maskable-192.png` and
-  `icons/icon-maskable-512.png`. The screenshots are not pre-cached (the app never shows them).
-
-**The Android app** is built with Bubblewrap from the live manifest (see `android/README.md` for how to rebuild it). Its package
-name is `com.therack`, and it is signed with the key in `android/android.keystore` (never committed: `.gitignore` excludes
-`*.keystore`, `*.jks` and everything in `android/` except `twa-manifest.json` and its README; `firebase.json` never
-publishes `android/`).
-
-**Digital Asset Links (`.well-known/assetlinks.json`)** proves that the Android app and this website belong together. It lists
-the package name `com.therack` and the SHA-256 fingerprint of the signing certificate:
-
-```json
-[{ "relation": ["delegate_permission/common.handle_all_urls"],
-   "target": { "namespace": "android_app", "package_name": "com.therack", "sha256_cert_fingerprints": ["<SHA-256 fingerprint>"] } }]
+```
+npm install              # once
+npm run android:release  # copies the web files in, builds, then asks for the keystore password and signs
 ```
 
-It is served at `https://the-rack-5787.web.app/.well-known/assetlinks.json` (`firebase.json` no longer ignores dot-folders, only
-specific files and folders). **After uploading to Google Play with Play App Signing, add the *app signing key* SHA-256
-(Play Console > Setup > App signing) to `sha256_cert_fingerprints` too** (keep both while testing): Google re-signs the app
-with its own key, and without that fingerprint Android will show the app with a browser address bar.
+The signed bundle is written to the repository root as `the-rack-v<versionCode>.aab`. Raise `versionCode` (and
+`versionName`) in `android/app/build.gradle` before each upload. `npm run android:sync` only copies the web files and
+plugins. Needs Java 21 and the Android SDK (`JAVA_HOME` / `ANDROID_HOME` if they aren't found).
+
+- **Signing:** the upload key is `signing/android.keystore`, never committed or published. Keep a backup and its passwords
+  outside this repository.
+- **Firebase:** `android/app/google-services.json` (not committed) comes from the Firebase console, Android app
+  `com.therack`, with the SHA-1 and SHA-256 of both the upload key and the Play app signing key. Google's sign-in will not
+  work for an install whose key is not listed. The Web client ID the sign-in uses is read from that file.
+- **What differs inside the app** (`js/native.js`): Google sign-in uses Android's account picker and then signs the same
+  Firebase JS SDK in; "Export my closet" opens the share sheet; Android's back button closes the open window; there is no
+  service worker. Links to other websites open in a small in-app page (`WebPageActivity`).
+- **Firebase SDK:** loaded from Google's CDN, as on the website, so the app needs a connection to start.
+
+**The earlier Trusted Web Activity** (built with Bubblewrap) is kept in `android-twa-old/`. The website still serves
+**Digital Asset Links** (`.well-known/assetlinks.json`: the package name and SHA-256 fingerprints, including the key from
+Play App Signing); the Capacitor app doesn't need them, but phones still on the old version do.

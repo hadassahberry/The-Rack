@@ -1,0 +1,12 @@
+{
+  "appId": "com.therack",
+  "appName": "The Rack",
+  "webDir": "www",
+  "backgroundColor": "#F7ECE5",
+  "plugins": {
+    "FirebaseAuthentication": {
+      "skipNativeAuth": true,
+      "providers": ["google.com"]
+    }
+  }
+}
