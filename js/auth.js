@@ -90,6 +90,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     waitForFirebase().then(({ auth, authFns }) => {
         authFns.onAuthStateChanged(auth, (user) => {
+            if (RackNative.isNative()) RackNative.step('auth state: ' + (user ? 'signed in' : 'signed out'));
             authCheckDone = true;
             clearTimeout(authTimer);
             document.getElementById('auth-loading').classList.add('hidden');
@@ -149,18 +150,39 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    // In the Android app a failed Google sign-in says exactly why, so it can be read (or screenshotted) on the phone.
+    async function showNativeSignInProblem(err) {
+        const report = await RackNative.signInReport(err);
+        showAuthError('Google sign-in failed: ' + ((err && err.code) || 'no code') + ' - ' + ((err && err.message) || err));
+        window.alert(report);
+    }
+
+    let googleAttempt = 0;
     document.getElementById('auth-google-btn').addEventListener('click', async () => {
         showAuthError('');
         if (!signInServiceAvailable()) return;
+        const attempt = ++googleAttempt;
+        // If nothing at all comes back, say that too.
+        const watchdog = RackNative.isNative() ? setTimeout(() => {
+            if (attempt === googleAttempt && document.getElementById('app-shell').classList.contains('hidden')) {
+                showNativeSignInProblem(new Error('No result after 60 seconds'));
+            }
+        }, 60000) : null;
         try {
             const { auth, authFns } = await waitForFirebase();
             if (RackNative.isNative()) {
-                await authFns.signInWithCredential(auth, await RackNative.googleCredential(authFns));   // Android app: native account picker
+                const credential = await RackNative.googleCredential(authFns);   // Android app: native account picker
+                RackNative.step('asking Firebase to sign in');
+                const result = await authFns.signInWithCredential(auth, credential);
+                RackNative.step('Firebase signed in: ' + (result && result.user ? 'yes' : 'no user returned'));
             } else {
                 await authFns.signInWithPopup(auth, new authFns.GoogleAuthProvider());
             }
+            clearTimeout(watchdog);
         } catch (err) {
-            showAuthError(friendlyAuthError(err));
+            clearTimeout(watchdog);
+            if (RackNative.isNative()) await showNativeSignInProblem(err);
+            else showAuthError(friendlyAuthError(err));
         }
     });
 

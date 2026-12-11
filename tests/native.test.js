@@ -27,10 +27,10 @@ check('in the app: the Google ID token from the native picker becomes a Firebase
     assert.strictEqual((await N.googleCredential(authFns)).idToken, 'T1');
     assert.strictEqual(asked.length, 1);
 });
-check('closing the picker is reported like a closed popup (no error message), and nothing else is opened', async () => {
+check('closing the picker keeps what Android said, and nothing else is opened', async () => {
     let n = 0;
     const { N } = load({ FirebaseAuthentication: { signInWithGoogle: async () => { n++; throw new Error('activity is cancelled by the user.'); } } });
-    await assert.rejects(() => N.googleCredential(authFns), (e) => e.code === 'auth/popup-closed-by-user');
+    await assert.rejects(() => N.googleCredential(authFns), (e) => e.code === 'auth/popup-closed-by-user' && /cancelled by the user/.test(e.message));
     assert.strictEqual(n, 1);
 });
 check('if the new sign-in sheet fails, the older account picker is tried once', async () => {
@@ -38,6 +38,24 @@ check('if the new sign-in sheet fails, the older account picker is tried once', 
     const { N } = load({ FirebaseAuthentication: { signInWithGoogle: async (o) => { asked.push(o); if (!o) throw new Error('No credentials available'); return { credential: { idToken: 'T2' } }; } } });
     assert.strictEqual((await N.googleCredential(authFns)).idToken, 'T2');
     assert.strictEqual(JSON.stringify(asked[1]), '{"useCredentialManager":false}');
+});
+check('"[16] Account reauth failed" is a failure, not the person closing the picker: the older picker is tried', async () => {
+    let n = 0;
+    const { N } = load({ FirebaseAuthentication: { signInWithGoogle: async () => { n++; throw new Error(n === 1 ? '[16] Account reauth failed. canceled' : '10: '); } } });
+    await assert.rejects(() => N.googleCredential(authFns), (e) => e.message === '10: ');
+    assert.strictEqual(n, 2);
+});
+check('the failure report has the error, each step, the version and the signing key, and never the token', async () => {
+    const { N } = load({
+        FirebaseAuthentication: { signInWithGoogle: async () => ({ credential: { idToken: 'SECRET-TOKEN' } }) },
+        App: { addListener() {}, getInfo: async () => ({ version: '3.1', build: '4' }) },
+        AppSignature: { get: async () => ({ sha1: 'AA:BB' }) }
+    });
+    await N.googleCredential(authFns);
+    N.step('asking Firebase to sign in');
+    const report = await N.signInReport(Object.assign(new Error('Bad audience'), { code: 'auth/invalid-credential' }));
+    for (const part of ['code auth/invalid-credential', 'Bad audience', 'idToken is present', 'asking Firebase', '3.1 (4)', 'SHA-1: AA:BB']) assert(report.includes(part), part);
+    assert(!report.includes('SECRET-TOKEN'));
 });
 check('both failing, or no token coming back, is an error', async () => {
     const bad = load({ FirebaseAuthentication: { signInWithGoogle: async () => { throw new Error('10: developer error'); } } });
@@ -69,7 +87,7 @@ check('Android back button: closes what is open, else goes back a page, else lea
 // ---- the app's own code takes the native path only inside the app ----
 const flat = (f) => read(f).replace(/\r\n/g, '\n');
 check('Google sign-in: native credential in the app, the same popup as before on the website', () => {
-    assert(/if \(RackNative\.isNative\(\)\) \{\n\s*await authFns\.signInWithCredential\(auth, await RackNative\.googleCredential\(authFns\)\);[^\n]*\n\s*\} else \{\n\s*await authFns\.signInWithPopup\(auth, new authFns\.GoogleAuthProvider\(\)\);/.test(flat('js/auth.js')));
+    assert(/if \(RackNative\.isNative\(\)\) \{\n\s*const credential = await RackNative\.googleCredential\(authFns\);[^\n]*\n[^\n]*\n\s*const result = await authFns\.signInWithCredential\(auth, credential\);\n[^\n]*\n\s*\} else \{\n\s*await authFns\.signInWithPopup\(auth, new authFns\.GoogleAuthProvider\(\)\);/.test(flat('js/auth.js')));
 });
 check('deleting the account re-confirms with Google the same two ways', () => {
     const a = flat('js/account.js');
