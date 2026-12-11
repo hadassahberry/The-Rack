@@ -22,6 +22,15 @@
     ],
     "headers": [
       {
+        "source": "/.well-known/assetlinks.json",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      {
         "source": "**/*.@(html|js|css|webmanifest)",
         "headers": [
           {
