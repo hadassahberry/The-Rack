@@ -5,6 +5,7 @@
       "namespace": "android_app",
       "package_name": "com.therack",
       "sha256_cert_fingerprints": [
+        "68:7F:AA:E8:A1:09:BD:0B:8E:14:DA:9B:5E:25:F7:4C:70:6E:01:92:A7:06:D9:B9:B6:F4:AA:DB:85:60:8D:47",
         "10:B9:B8:5E:B2:A1:8E:DC:71:EC:45:09:76:19:B9:56:F8:07:12:2F:21:17:84:D9:33:7F:17:85:49:F7:10:E6",
         "D2:42:E6:76:79:C2:4E:21:9E:B8:5E:97:5E:C2:9B:FD:E4:3A:11:F3:F4:1D:FC:B3:B4:14:8D:7A:D9:E2:88:FD"
       ]
