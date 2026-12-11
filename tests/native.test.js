@@ -123,6 +123,8 @@ check('the release script never takes or stores a password', () => {
 check('nothing for the Android build is published with the website', () => {
     const ignore = JSON.parse(read('firebase.json')).hosting.ignore;
     for (const p of ['android/**', 'android-twa-old/**', 'signing/**', 'www/**', 'scripts/**', 'package.json', 'package-lock.json', 'capacitor.config.json', '**/node_modules/**']) assert(ignore.includes(p), p);
+    for (const p of ['**/*.aab', '**/*.apk']) assert(ignore.includes(p), p);
+    assert(read('.gitignore').split(/\r?\n/).includes('*.aab'), 'a built app bundle is never committed');
 });
 
 done();

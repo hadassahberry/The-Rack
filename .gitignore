@@ -71,6 +71,8 @@ node_modules/
 # Android: the SIGNING KEY (signing/) must never be committed or pushed.
 *.keystore
 *.jks
+*.aab
+*.apk
 signing/
 # The Capacitor app (android/) is tracked. These are generated, machine-specific, or Firebase project config.
 www/

@@ -19,6 +19,8 @@
       "signing/**",
       "**/*.keystore",
       "**/*.jks",
+      "**/*.aab",
+      "**/*.apk",
       "www/**",
       "scripts/**",
       "package.json",
