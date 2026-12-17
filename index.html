@@ -225,12 +225,14 @@
             <!-- Find, count and order the pieces (js/closet.js). -->
             <div class="closet-find">
                 <input type="search" id="closet-search" class="closet-search" placeholder="Search by name, color or kind" aria-label="Search your closet" autocomplete="off">
-                <label class="closet-sort-label" for="closet-sort">Sort</label>
-                <select id="closet-sort" class="filter-dropdown">
-                    <option value="default">Order added</option>
-                    <option value="name">Name, A to Z</option>
-                    <option value="category">Kind of piece, head to toe</option>
-                </select>
+                <span class="closet-sort">
+                    <label class="closet-sort-label" for="closet-sort">Sort</label>
+                    <select id="closet-sort" class="filter-dropdown">
+                        <option value="default">Order added</option>
+                        <option value="name">Name, A to Z</option>
+                        <option value="category">Kind of piece, head to toe</option>
+                    </select>
+                </span>
             </div>
             <p id="closet-count" class="setting-hint closet-count" role="status" aria-live="polite"></p>
 
