@@ -50,7 +50,7 @@ check('saving the editor writes only what changed (brand, size, price, notes, ot
 
 const html = read('index.html'), closet = read('js/closet.js'), suggest = read('js/outfit-suggest.js');
 check('the page has the new filters, the saved outfit window, the editor fields and one builder name', () => {
-    ['occasion-filter', 'color-filter', 'status-filter', 'outfit-modal', 'modal-status', 'modal-brand', 'modal-size', 'modal-price', 'modal-notes', 'replace-photo-btn', 'remove-photo-btn', 'duplicate-item-btn', 'detail-duplicate-btn', 'modal-color-swatches', 'modal-also-occasions', 'build-save-hint'].forEach(id => assert(html.includes('id="' + id + '"'), id));
+    ['occasion-filter', 'color-filter', 'status-filter', 'outfit-modal', 'modal-status', 'modal-brand', 'modal-size', 'modal-price', 'modal-notes', 'replace-photo-btn', 'remove-photo-btn', 'detail-duplicate-btn', 'modal-color-swatches', 'modal-also-occasions', 'build-save-hint'].forEach(id => assert(html.includes('id="' + id + '"'), id));
     assert(!/Build from pieces|>Building an outfit</.test(html));
     assert(/<script src="js\/closet-filters\.js"><\/script>/.test(html) && /js\/closet-filters\.js/.test(read('sw.js')));
 });

@@ -46,7 +46,9 @@ check('every category the app has is covered by the rules', () => {
 
 // ================= the layout: one field per row =================
 const html = read('index.html');
-const details = /<details id="modal-details"[\s\S]*?<\/details>/.exec(html)[0];
+const whole = /<details id="modal-details"[\s\S]*?<\/details>/.exec(html)[0];
+// the category-dependent fields only (the section also holds pattern, status, other colors and other occasions)
+const details = whole.slice(whole.indexOf('<div class="detail-field"')).replace(/\s*<\/details>$/, '');
 check('each detail is its own block with its label and its dropdown, in editor order', () => {
     const wrappers = [...details.matchAll(/<div class="detail-field" id="detail-(\w+)">([\s\S]*?)\n                <\/div>/g)];
     assert.deepStrictEqual(wrappers.map(m => m[1]), FIELDS);
@@ -67,7 +69,7 @@ check('the labels say what the field is, with no "shoes only" qualifier (it is o
     assert.deepStrictEqual(labels, { warmth: 'Warmth', formality: 'Formality', length: 'Length', fit: 'Fit', layer: 'Layer', coverage: 'Footwear' });
 });
 check('the section tells the owner that only the details that make sense are shown', () => {
-    assert(/data-tip="details">Not set = estimated\./.test(details));
+    assert(/data-tip="details">Not set = estimated\./.test(whole));
 });
 check('the stylesheet puts each field in a column (label above its dropdown), full width, one per row', () => {
     const css = read('css/components.css');
@@ -100,12 +102,12 @@ check('choosing a category shows exactly its details and hides the rest entirely
     const expected = { tops: ['warmth', 'formality', 'fit', 'layer'], bottoms: ['warmth', 'formality', 'length', 'fit'], dresses: ['warmth', 'formality', 'length', 'fit'], outerwear: ['warmth', 'formality', 'layer'], shoes: ['warmth', 'formality', 'coverage'] };
     for (const [category, fields] of Object.entries(expected)) { e.api.update(category); assert.deepStrictEqual(e.view(), { shown: fields, sectionHidden: false }, category); }
 });
-check('an accessory shows no details at all: the whole "More details" section is hidden', () => {
+check('an accessory shows none of the category details, but the section stays (it also holds pattern, status and colors)', () => {
     const e = makeEditor();
     e.api.update('accessories');
-    assert.deepStrictEqual(e.view(), { shown: [], sectionHidden: true });
+    assert.deepStrictEqual(e.view(), { shown: [], sectionHidden: false });
     e.api.update('tops');
-    assert.strictEqual(e.view().sectionHidden, false, 'and it comes back for a top');
+    assert.strictEqual(e.view().sectionHidden, false);
 });
 check('changing the category back and forth only toggles what is shown', () => {
     const e = makeEditor();

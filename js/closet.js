@@ -445,7 +445,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('cancel-item-btn').addEventListener('click', requestCloseEditModal);
     document.getElementById('edit-close-btn').addEventListener('click', requestCloseEditModal);
     document.getElementById('delete-item-btn').addEventListener('click', deleteEditingItem);
-    document.getElementById('duplicate-item-btn').addEventListener('click', () => duplicateItem(currentEditingItemId, 'edit'));
     document.getElementById('detail-duplicate-btn').addEventListener('click', () => duplicateItem(detailItemId, 'detail'));
     document.getElementById('replace-photo-btn').addEventListener('click', () => document.getElementById('replace-photo-input').click());
     document.getElementById('replace-photo-input').addEventListener('change', replacePiecePhoto);
@@ -861,6 +860,9 @@ function applyEditExtras(item) {
     const care = document.getElementById('modal-care'), more = document.getElementById('modal-details');
     if (mem.care === true) care.open = true;
     if (mem.details === true) more.open = true;
+    // the section opens by itself when the piece has something set in it
+    const colorsMore = typeof item.otherColors === 'string' ? item.otherColors.length > 0 : Array.isArray(item.otherColors) && item.otherColors.length > 0;
+    if ((item.pattern && item.pattern !== 'unknown') || item.patternStrength || (item.status && item.status !== 'ready') || (Array.isArray(item.alsoOccasions) && item.alsoOccasions.length) || colorsMore) more.open = true;
     if (item.favorite === true || item.storage || (Array.isArray(item.tags) && item.tags.length) || (Array.isArray(item.alsoSeasons) && item.alsoSeasons.length)) care.open = true;
     // a new piece starts from the occasion, season and formality used last time
     if (!item.tagged) {
@@ -1078,7 +1080,7 @@ function updateDetailFields(category) {
     ['warmth', 'formality', 'length', 'fit', 'layer', 'coverage'].forEach(field => {
         document.getElementById('detail-' + field).classList.toggle('hidden', !applicable.includes(field));
     });
-    document.getElementById('modal-details').classList.toggle('hidden', applicable.length === 0);
+    document.getElementById('modal-details').classList.toggle('hidden', false);        // always there: it also holds pattern, status, other colors and other occasions
 }
 function detailShown(field) { return !document.getElementById('detail-' + field).classList.contains('hidden'); }
 

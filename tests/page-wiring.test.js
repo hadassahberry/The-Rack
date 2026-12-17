@@ -84,7 +84,7 @@ check('the item editor has every field, including the optional ones for Help me 
     for (const id of ['modal-name', 'modal-category', 'modal-occasion', 'modal-season', 'modal-color', 'modal-warmth', 'modal-formality', 'modal-length', 'modal-fit', 'modal-layer', 'modal-coverage', 'save-item-btn', 'cancel-item-btn', 'edit-close-btn', 'delete-item-btn', 'edit-save-status', 'modal-details']) {
         assert(idsInPage.has(id), id);
     }
-    assert(/<details id="modal-details"/.test(html) && /More details \(optional\)/.test(html));
+    assert(/<details id="modal-details"/.test(html) && /<summary>More details<\/summary>/.test(html));
 });
 check('the optional fields offer "Not set" and only values Help me choose understands', () => {
     const S = loadScript('js/outfit-suggest.js', {}, ['SUGGEST_LENGTHS', 'SUGGEST_FITS', 'SUGGEST_LAYERS', 'SUGGEST_COVERAGES']);

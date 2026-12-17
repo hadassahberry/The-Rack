@@ -2728,3 +2728,11 @@ html[data-theme="dark"] .brand-logo { filter: brightness(0) invert(0.9) sepia(0.
     .closet-find .closet-search { flex: 1 1 100%; }
     .closet-find .filter-dropdown { flex: 1 1 0; }
 }
+
+
+/* Item editor: brand / size / price grid (labels above, equal columns, notes full width) */
+.care-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
+.care-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.care-field input, .care-field textarea { width: 100%; box-sizing: border-box; }
+.care-notes { grid-column: 1 / -1; }
+#edit-modal .modal-content { scroll-padding-bottom: 96px; }

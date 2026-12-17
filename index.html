@@ -1120,8 +1120,6 @@
                 <option value="formal">Formal / evening</option>
                 <option value="workout">Workout / active</option>
             </select>
-            <span id="modal-also-label" class="modal-label">Also good for (optional)</span>
-            <div id="modal-also-occasions" class="also-occasions" role="group" aria-labelledby="modal-also-label"></div>
             <label for="modal-season">Season</label>
             <select id="modal-season" aria-describedby="modal-season-hint">
                 <option value="all-season">All-season</option>
@@ -1131,65 +1129,69 @@
                 <option value="fall">Fall</option>
             </select>
             <p id="modal-season-hint" class="setting-hint tip" data-tip="season">Summer and winter pieces never share an outfit.</p>
-            <label for="modal-status">Status</label>
-            <select id="modal-status">
-                <option value="ready">Ready to wear</option>
-                <option value="laundry">In the laundry</option>
-                <option value="archived">Archived</option>
-            </select>
-            <p class="setting-hint tip" data-tip="status">Laundry and archived pieces are skipped.</p>
             <span id="modal-color-label" class="modal-label">Color <span id="modal-color-name" class="color-name"></span></span>
             <div id="modal-color-swatches" class="swatch-row" role="radiogroup" aria-labelledby="modal-color-label"></div>
             <button type="button" id="modal-custom-color-btn" class="link-btn">Pick another color&hellip;</button>
             <input type="color" id="modal-color" value="#cccccc" class="sr-only" tabindex="-1" aria-hidden="true">
-            <!-- A piece can have more than one color (the blue in a tan-and-blue stripe). Help me choose checks that a solid piece goes with every one. -->
-            <span id="modal-other-colors-label" class="modal-label">Other colors in this piece (optional)</span>
-            <div id="modal-other-colors" class="other-colors" role="group" aria-labelledby="modal-other-colors-label"></div>
-            <button type="button" id="modal-add-color-btn" class="link-btn other-colors-add">Add another color</button>
-            <p id="modal-colors-note" class="category-note hidden" role="status"></p>
-            <p id="modal-colors-hint" class="setting-hint tip" data-tip="colors">Used to match solids with patterns.</p>
-            <!-- Used when Help me choose scores how patterns go together. A piece with no pattern saved is "Unknown": it is never treated as solid. -->
-            <label for="modal-pattern">Pattern</label>
-            <select id="modal-pattern" aria-describedby="modal-pattern-note modal-pattern-hint">
-                <option value="">Not set</option>
-                <option value="solid">Solid</option>
-                <option value="striped">Striped</option>
-                <option value="plaid">Plaid</option>
-                <option value="floral">Floral</option>
-                <option value="other">Other pattern</option>
-            </select>
-            <!-- Says when the pattern shown is only a suggestion taken from the item's name. -->
-            <p id="modal-pattern-note" class="category-note hidden" role="status"></p>
-            <label for="modal-pattern-strength">Pattern strength</label>
-            <select id="modal-pattern-strength" aria-describedby="modal-pattern-hint">
-                <option value="">Not set</option>
-                <option value="subtle">Subtle</option>
-                <option value="bold">Bold</option>
-            </select>
-            <p id="modal-pattern-hint" class="setting-hint tip" data-tip="pattern">Two bold patterns rank lower.</p>
             <details id="modal-care" class="modal-details">
-                <summary>Brand, size, price, notes and more (optional)</summary>
+                <summary>Brand, size, notes</summary>
                 <label class="chip-check detail-favorite"><input type="checkbox" id="modal-favorite"><span>Favorite</span></label>
                 <span id="modal-also-seasons-label" class="modal-label">Also works in</span>
                 <div id="modal-also-seasons" class="also-occasions" role="group" aria-labelledby="modal-also-seasons-label"></div>
-                <label for="modal-storage">Stored in</label>
-                <input type="text" id="modal-storage" maxlength="40" autocomplete="off" placeholder="e.g. Closet, Suitcase, Attic">
-                <label for="modal-tags">Tags</label>
-                <input type="text" id="modal-tags" maxlength="120" autocomplete="off" placeholder="Comma separated, e.g. shul, travel">
-                <label for="modal-brand">Brand</label>
-                <input type="text" id="modal-brand" maxlength="60" autocomplete="off">
-                <label for="modal-size">Size</label>
-                <input type="text" id="modal-size" maxlength="20" autocomplete="off">
-                <label for="modal-price">Price</label>
-                <input type="text" id="modal-price" maxlength="12" inputmode="decimal" autocomplete="off">
-                <label for="modal-notes">Notes</label>
-                <textarea id="modal-notes" rows="3" maxlength="300"></textarea>
+                <div class="care-grid">
+                    <div class="care-field"><label for="modal-storage">Stored in</label>
+                    <input type="text" id="modal-storage" maxlength="40" autocomplete="off" placeholder="Closet, Suitcase"></div>
+                    <div class="care-field"><label for="modal-tags">Tags</label>
+                    <input type="text" id="modal-tags" maxlength="120" autocomplete="off" placeholder="shul, travel"></div>
+                    <div class="care-field"><label for="modal-brand">Brand</label>
+                    <input type="text" id="modal-brand" maxlength="60" autocomplete="off"></div>
+                    <div class="care-field"><label for="modal-size">Size</label>
+                    <input type="text" id="modal-size" maxlength="20" autocomplete="off"></div>
+                    <div class="care-field"><label for="modal-price">Price</label>
+                    <input type="text" id="modal-price" maxlength="12" inputmode="decimal" autocomplete="off"></div>
+                    <div class="care-field care-notes"><label for="modal-notes">Notes</label>
+                    <textarea id="modal-notes" rows="3" maxlength="300"></textarea></div>
+                </div>
             </details>
             <p id="edit-history" class="setting-hint edit-history"></p>
             <!-- Used by Help me choose. Anything left as "Not set" is estimated from the category, season and occasion. -->
             <details id="modal-details" class="modal-details">
-                <summary>More details (optional)</summary>
+                <summary>More details</summary>
                 <p class="setting-hint tip" data-tip="details">Not set = estimated.</p>
+                <span id="modal-also-label" class="modal-label">Also good for (optional)</span>
+                <div id="modal-also-occasions" class="also-occasions" role="group" aria-labelledby="modal-also-label"></div>
+                <label for="modal-status">Status</label>
+                <select id="modal-status">
+                    <option value="ready">Ready to wear</option>
+                    <option value="laundry">In the laundry</option>
+                    <option value="archived">Archived</option>
+                </select>
+                <p class="setting-hint tip" data-tip="status">Laundry and archived pieces are skipped.</p>
+                <!-- A piece can have more than one color (the blue in a tan-and-blue stripe). Help me choose checks that a solid piece goes with every one. -->
+                <span id="modal-other-colors-label" class="modal-label">Other colors in this piece (optional)</span>
+                <div id="modal-other-colors" class="other-colors" role="group" aria-labelledby="modal-other-colors-label"></div>
+                <button type="button" id="modal-add-color-btn" class="link-btn other-colors-add">Add another color</button>
+                <p id="modal-colors-note" class="category-note hidden" role="status"></p>
+                <p id="modal-colors-hint" class="setting-hint tip" data-tip="colors">Used to match solids with patterns.</p>
+                <!-- Used when Help me choose scores how patterns go together. A piece with no pattern saved is "Unknown": it is never treated as solid. -->
+                <label for="modal-pattern">Pattern</label>
+                <select id="modal-pattern" aria-describedby="modal-pattern-note modal-pattern-hint">
+                    <option value="">Not set</option>
+                    <option value="solid">Solid</option>
+                    <option value="striped">Striped</option>
+                    <option value="plaid">Plaid</option>
+                    <option value="floral">Floral</option>
+                    <option value="other">Other pattern</option>
+                </select>
+                <!-- Says when the pattern shown is only a suggestion taken from the item's name. -->
+                <p id="modal-pattern-note" class="category-note hidden" role="status"></p>
+                <label for="modal-pattern-strength">Pattern strength</label>
+                <select id="modal-pattern-strength" aria-describedby="modal-pattern-hint">
+                    <option value="">Not set</option>
+                    <option value="subtle">Subtle</option>
+                    <option value="bold">Bold</option>
+                </select>
+                <p id="modal-pattern-hint" class="setting-hint tip" data-tip="pattern">Two bold patterns rank lower.</p>
                 <div class="detail-field" id="detail-warmth">
                     <label for="modal-warmth">Warmth</label>
                     <select id="modal-warmth">
@@ -1243,11 +1245,10 @@
             <div class="modal-actions">
                 <button id="save-item-btn" class="primary-btn" type="button">Save</button>
                 <button id="cancel-item-btn" class="secondary-btn" type="button">Cancel</button>
-                <button id="duplicate-item-btn" class="secondary-btn" type="button">Duplicate</button>
             </div>
             <!-- Kept apart from Save on purpose. -->
             <div class="modal-danger-zone">
-                <button id="delete-item-btn" class="danger-outline-btn" type="button">Delete this piece&hellip;</button>
+                <button id="delete-item-btn" class="link-btn danger-link" type="button">Delete this piece&hellip;</button>
             </div>
         </div>
     </div>
