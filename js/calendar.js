@@ -401,13 +401,13 @@ function buildCellItems(outfits, closetById, showPhotos) {
     groups.forEach(group => {
         const groupEl = document.createElement('span');
         groupEl.className = 'cell-group' + (group.worn && group.items.length ? ' is-worn' : '');
+        let tick = null;                 // the green check for a worn outfit; placed inside the photos (or the names) below
         if (group.worn && group.items.length) {
-            const tick = document.createElement('span');
+            tick = document.createElement('span');
             tick.className = 'cell-worn-tick';
             tick.setAttribute('aria-hidden', 'true');
             tick.title = 'Worn';
             tick.textContent = '✓';
-            groupEl.appendChild(tick);
         }
         if (group.items.length === 0) {
             groupEl.classList.add('is-empty');
@@ -437,6 +437,7 @@ function buildCellItems(outfits, closetById, showPhotos) {
                 row.append(dot, document.createTextNode(item.name));
                 groupEl.appendChild(row);
             });
+            if (tick) groupEl.appendChild(tick);
         } else {
             const photos = document.createElement('span');
             photos.className = 'cell-photos';
@@ -452,6 +453,7 @@ function buildCellItems(outfits, closetById, showPhotos) {
                 more.textContent = `+${group.items.length - shown.length}`;
                 photos.appendChild(more);
             }
+            if (tick) photos.appendChild(tick);
             groupEl.appendChild(photos);
             tallestStack = Math.max(tallestStack, photos.children.length);
         }

@@ -78,7 +78,8 @@ header {
 }
 
 .app-container {
-    max-width: 1400px;
+    width: 100%;                 /* the page is a flex column: without this the content shrinks to its own width and floats in the middle */
+    max-width: 1680px;
     margin: 0 auto;
 }
 

@@ -121,6 +121,8 @@ function wearRangeStart() {
 let wearUnmarkedPast = [];     // what the "Mark them as worn" button would mark
 
 async function renderAnalytics() {
+    // Opened straight from an address (#stats) the page draws this before sign-in has finished: wait, or it shows zeros until you leave and return.
+    if (typeof waitForAuth === 'function') await waitForAuth();
     const closet = await Store.getCloset();
     const schedule = await Store.getScheduleDetail();
     const stats = computeWearStats(closet, schedule, isoDateKey(new Date()), wearRangeStart());

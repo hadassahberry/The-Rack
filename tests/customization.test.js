@@ -29,7 +29,7 @@ check('settings search: every word must match', () => {
 });
 check('planner view options map to classes; defaults add none', () => {
     assert.deepStrictEqual(plannerOptionClasses({}), []);
-    assert.deepStrictEqual(plannerOptionClasses({ density: 'compact', weekends: false, weather: false, holidays: false, activity: false }), ['opt-compact', 'opt-no-weekends', 'opt-no-weather', 'opt-no-holidays', 'opt-no-activity']);
+    assert.deepStrictEqual(plannerOptionClasses({ density: 'compact', weekends: false, weather: false, holidays: false, activity: false }), ['opt-no-weekends', 'opt-no-weather', 'opt-no-holidays', 'opt-no-activity']);
 });
 check('Hebrew calendar details: candle times (12/24 hour), minor holidays and the weekly portion follow Settings', () => {
     assert.strictEqual(formatClockText('4:01 PM', '24'), '16:01');
@@ -114,5 +114,13 @@ check('trip preferences: only valid choices are kept, and a guide counts pieces 
 check('the Tune row and the profile reach Help me choose', () => {
     const h = read('js/help-choose.js');
     assert(/tune:season/.test(h) && /tune:repeat/.test(h) && /tune:style/.test(h) && /applyTune\(ctx/.test(h) && /choose-tune/.test(h));
+});
+check('desktop layout: no Comfortable/Compact switch, the page uses the window, the worn check sits inside the photos, Wear stats waits for sign-in', () => {
+    const html = read('index.html'), css = read('css/components.css'), lay = read('css/layout.css'), cal = read('js/calendar.js');
+    assert(!/data-pdensity|Comfortable|opt-compact/.test(html + css + read('js/planner-options.js')));
+    assert(/\.app-container\s*\{[^}]*width:\s*100%/.test(lay));
+    assert(/@media \(min-width: 1280px\)[^}]*\.calendar-panel/.test(css));
+    assert(/if \(tick\) photos\.appendChild\(tick\)/.test(cal));
+    assert(/await waitForAuth\(\)/.test(read('js/analytics.js')));
 });
 done();
