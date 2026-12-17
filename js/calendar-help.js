@@ -61,10 +61,34 @@ const CALENDAR_KEY_ROWS = [
     { swatch: 'key-worn', text: '✓ An outfit you marked as worn. A day with only plans has no checkmark.' }
 ];
 
+// What the device's language and region use: true for a 24-hour clock. (hourCycle h23/h24 is 24-hour.)
+function deviceUses24Hour(locale) {
+    try {
+        const o = new Intl.DateTimeFormat(locale || undefined, { hour: 'numeric' }).resolvedOptions();
+        return o.hourCycle ? (o.hourCycle === 'h23' || o.hourCycle === 'h24') : o.hour12 === false;
+    } catch (e) { return false; }
+}
+
+// 'sun' or 'mon' for the device's region: Sunday in the Americas, Japan, Israel and a few more; Monday in most of Europe. A week
+// that starts on another day (Saturday) uses the nearest of the two the app offers.
+const SUNDAY_WEEK_REGIONS = new Set(['US', 'CA', 'MX', 'BR', 'JP', 'IL', 'IN', 'PH', 'ZA', 'KR', 'TW', 'HK', 'SA', 'AE', 'EG', 'CO', 'VE', 'PE', 'AR', 'CL', 'PR', 'DO', 'GT', 'SV', 'HN', 'NI', 'PA', 'EC', 'BO', 'PY', 'ZW', 'KE', 'NP', 'TH', 'ID']);
+function deviceWeekStart(locale) {
+    try {
+        const loc = new Intl.Locale(locale || (typeof navigator !== 'undefined' ? navigator.language : 'en-US'));
+        const info = typeof loc.getWeekInfo === 'function' ? loc.getWeekInfo() : loc.weekInfo;
+        if (info && info.firstDay) return info.firstDay === 7 || info.firstDay === 6 ? 'sun' : 'mon';     // 1 = Monday … 7 = Sunday
+        return !loc.region || SUNDAY_WEEK_REGIONS.has(loc.region.toUpperCase()) ? 'sun' : 'mon';
+    } catch (e) { return 'sun'; }
+}
+
+// The saved choice made concrete: 'auto' becomes what the device uses, and a saved choice is kept as it is.
+function resolveTimeFormat(choice, locale) { return choice === '12' || choice === '24' ? choice : (deviceUses24Hour(locale) ? '24' : '12'); }
+function resolveWeekStart(choice) { return choice === 'sun' || choice === 'mon' ? choice : deviceWeekStart(); }
+
 // "4:01 PM" as the person wants to read it ("16:01" for 24-hour).
 function formatClockText(text, timeFormat) {
     const m = /^(\d{1,2}):(\d{2}) (AM|PM)$/.exec(String(text || ''));
-    if (!m || timeFormat !== '24') return text;
+    if (!m || resolveTimeFormat(timeFormat) !== '24') return text;
     const h = (parseInt(m[1], 10) % 12) + (m[3] === 'PM' ? 12 : 0);
     return String(h).padStart(2, '0') + ':' + m[2];
 }
@@ -82,4 +106,4 @@ function filterHolidayInfo(info, prefs) {
     return out;
 }
 
-if (typeof module !== 'undefined') module.exports = { hebrewDateText, explainHoliday, HOLIDAY_EXPLAINERS, CALENDAR_KEY_ROWS, formatClockText, filterHolidayInfo };
+if (typeof module !== 'undefined') module.exports = { deviceUses24Hour, deviceWeekStart, resolveTimeFormat, resolveWeekStart, hebrewDateText, explainHoliday, HOLIDAY_EXPLAINERS, CALENDAR_KEY_ROWS, formatClockText, filterHolidayInfo };

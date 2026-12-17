@@ -101,7 +101,7 @@ check('the defaults are what the Settings page promises', () => {
     assert.strictEqual(d.hebrewCalendarEnabled, true);
     for (const k of ['publicHolidays', 'christianHolidays', 'hijriCalendar']) assert.strictEqual(d[k], false, k + ' starts off');
     assert.strictEqual(d.tempUnit, 'auto');
-    assert.strictEqual(d.weekStart, 'sun');
+    assert.strictEqual(d.weekStart, 'auto'); assert.strictEqual(d.theme, 'auto'); assert.strictEqual(d.timeFormat, 'auto');
     assert.deepStrictEqual(JSON.parse(JSON.stringify(d.repeatCategories)), ['tops', 'bottoms', 'dresses']);
 });
 

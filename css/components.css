@@ -483,9 +483,9 @@ button.month-cell {
     .month-grid { --stack: 230px; --thumb-max: 120px; }
     /* The month shows the whole month at once: a planned outfit must not make its week much taller than the others, so its
        photos share a smaller height here (the week and 2-week views have room for big ones). */
-    .month-grid.view-month { --stack: 96px; --thumb-max: 96px; }
-    .month-grid.view-2weeks { --stack: 290px; --thumb-max: 150px; }
-    .month-grid.view-week { --stack: 380px; --thumb-max: 190px; }
+    .month-grid.view-month { --stack: max(96px, 100cqw); --thumb-max: max(96px, 100cqw); }
+    .month-grid.view-2weeks { --stack: max(290px, 200cqw); --thumb-max: max(150px, 100cqw); }
+    .month-grid.view-week { --stack: max(380px, 200cqw); --thumb-max: max(190px, 100cqw); }
 
     .cell-groups { justify-content: flex-start; flex-wrap: wrap; }   /* a third outfit wraps underneath */
     .cell-groups > .cell-group { flex: 0 0 auto; }
@@ -905,8 +905,9 @@ button.piece-card {
 
 .full-closet-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-    gap: 16px;
+    /* As many columns as fit; the cards (square photo + name) grow with the window: about 170px on a small screen, up to 260px on a big one. */
+    grid-template-columns: repeat(auto-fill, minmax(clamp(170px, 14vw, 260px), 1fr));
+    gap: clamp(12px, 1.2vw, 20px);
     margin-bottom: 32px;
 }
 
@@ -1174,7 +1175,7 @@ button.piece-card {
 
 .analytics-worn-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(clamp(140px, 12vw, 230px), 1fr));
     gap: 14px;
 }
 
@@ -1187,7 +1188,7 @@ button.piece-card {
 }
 
 .worn-card img {
-    width: 100%; height: 90px; object-fit: contain; background: var(--surface); border-radius: 6px; margin-bottom: 6px;
+    width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; background: var(--surface); border-radius: 6px; margin-bottom: 6px;
 }
 
 .worn-card span { font-size: 0.8rem; font-weight: 500; display: block; }
@@ -2517,13 +2518,10 @@ body.tips-off #settings-view .setting-text small { display: none; }
 .seg-btn.active, .seg-btn[aria-pressed="true"] { background: var(--primary); color: #fff; }
 #closet-view[data-closet-mode="outfits"] .pieces-only, #closet-view[data-closet-mode="pieces"] .outfits-only { display: none !important; }
 .closet-view-options { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: 1 1 100%; }
-.full-closet-grid.density-s { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
-.full-closet-grid.density-l { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
 .saved-outfit-card { position: relative; }
 .pin-btn { border: 0; background: transparent; color: var(--primary); font-size: 1.2rem; cursor: pointer; min-width: 44px; min-height: 44px; }
 .saved-outfit-card.is-pinned { border-color: var(--primary); }
 .saved-outfit-thumbs img.is-cover { outline: 2px solid var(--primary); }
-@media (max-width: 640px) { .full-closet-grid.density-s { grid-template-columns: repeat(3, minmax(0, 1fr)); } .full-closet-grid.density-l { grid-template-columns: 1fr; } }
 
 /* The data credits belong with the weather and holidays (Planner, Trips, Settings), not on every screen. */
 
@@ -2773,8 +2771,7 @@ html[data-theme="dark"] .brand-logo { filter: brightness(0) invert(0.9) sepia(0.
 
 /* Wide windows: Wear stats pieces get bigger photos, and Trips / Settings cards get more room */
 @media (min-width: 1280px) {
-    .analytics-worn-grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; }
-    .worn-card img { height: 150px; }
+    .analytics-worn-grid { gap: 16px; }
     .worn-card span { font-size: 0.88rem; }
     .stat-card .stat-number { font-size: 2.2rem; }
     .trips-list { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
@@ -2793,4 +2790,31 @@ html[data-theme="dark"] .brand-logo { filter: brightness(0) invert(0.9) sepia(0.
 /* Phone month: a day is about 43px wide, so the worn check is small and sits fully inside the day's photos */
 @media (max-width: 640px) {
     .month-grid.view-month .cell-worn-tick { top: 1px; right: 1px; width: 12px; height: 12px; line-height: 12px; font-size: 0.55rem; box-shadow: 0 0 0 1px #fff; }
+}
+
+
+/* Photos scale with the day: on a wide window the days are square-ish and the outfit fills most of it (the photo sizes above are
+   measured from the day's own width); on a phone they stay compact. */
+@media (min-width: 1000px) {
+    .month-grid.view-month .month-cell { aspect-ratio: 1 / 1.2; }
+    .month-grid.view-2weeks .month-cell { aspect-ratio: 1 / 1.25; }
+}
+
+
+/* Pointer feedback for a mouse (a phone has no hover, so none of this applies there): every control that does something reacts
+   when the pointer is over it. Cards that already had a hover style keep it; these are the ones that did not. */
+@media (hover: hover) {
+    .nav-btn:not(.active):hover { color: var(--primary); background: rgba(125, 42, 68, 0.08); }
+    .secondary-btn:not(:disabled):hover { background: var(--surface-3); border-color: var(--primary); color: var(--primary); }
+    .seg-btn:not([aria-pressed="true"]):not(.active):hover { background: var(--surface-3); }
+    .chip-check:hover input:not(:checked):not(:disabled) + span { border-color: var(--primary); color: var(--primary); }
+    .chip-check:hover input:checked:not(:disabled) + span { background: var(--primary-hover); }
+    .filter-dropdown:not(:disabled):hover, .closet-search:hover { border-color: var(--primary); }
+    .link-btn:hover { text-decoration: underline; }
+    .saved-outfit-card:hover, .stat-card:hover { border-color: var(--accent-pink); }
+    .saved-outfit-card:hover { box-shadow: 0 4px 14px rgba(125, 42, 68, 0.14); }
+    .closet-card:hover { box-shadow: 0 6px 18px rgba(125, 42, 68, 0.16); border-color: var(--accent-pink); }
+    .piece-card:hover, .worn-card:hover { box-shadow: 0 3px 10px rgba(125, 42, 68, 0.14); }
+    .cell-thumb:hover { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); }
+    .setting-row:hover { background: var(--surface-2); border-radius: 8px; }
 }

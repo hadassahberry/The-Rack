@@ -253,11 +253,11 @@ const Store = {
         christianStyle: 'western',   // 'western' | 'orthodox' (which Easter)
         hijriCalendar: false,
         // Appearance (js/appearance.js) and how the day looks
-        theme: 'light',              // 'light' | 'dark' | 'auto' (match the device)
+        theme: 'auto',               // 'auto' (follows the device: the default) | 'light' | 'dark'. A saved choice always wins.
         accent: 'burgundy',          // 'burgundy' | 'plum' | 'teal' | 'navy'
         textSize: 'default',         // 'small' | 'default' | 'large' | 'xlarge'
         colorblind: false,           // colorblind-safe palette, with a mark as well as a color for each kind of day
-        timeFormat: '12',            // candle-lighting times: '12' | '24'
+        timeFormat: 'auto',          // candle-lighting times: 'auto' (from the device's language and region) | '12' | '24'
         plannerOpenIn: 'default',    // 'default' (the default calendar view) | 'last' (where it was left off)
         // Suggestions (js/outfit-suggest.js suggestProfile)
         suggestRepeatDays: 7, suggestWarmth: 'normal', suggestStyle: 'either', suggestNovelty: 'balanced',
@@ -270,7 +270,7 @@ const Store = {
         showTips: true,              // the master switch for tips and explanations (js/tips.js)
         showHebrewDate: false,       // the Hebrew date (7 Tevet) on each day, when the Hebrew calendar is on
         tempUnit: 'auto',      // 'auto' (by location) | 'F' | 'C'
-        weekStart: 'sun',      // 'sun' | 'mon'
+        weekStart: 'auto',     // 'auto' (from the device's region) | 'sun' | 'mon'
         showOutfitPhotos: true, // little photos of the planned pieces on each calendar day
         // Repeat warnings (js/repeats.js): on/off, how many past times to check,
         // and which categories count. Shoes, accessories and coats repeat

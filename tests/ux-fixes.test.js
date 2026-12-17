@@ -235,7 +235,7 @@ check('trash and close icons have words or tooltips, the help "?" has the word H
     const cal = read('js/calendar.js'), css = read('css/components.css');
     assert(/remove\.title = 'Remove this outfit from this day'/.test(cal) && /remove\.textContent = 'Remove'/.test(cal));
     assert(/x\.title = 'Remove from this outfit'/.test(cal));
-    assert(/\.month-grid\.view-month \{ --stack: 96px/.test(css), 'a planned outfit no longer stretches its month row');
+    assert(/\.month-grid\.view-month \{ --stack: max\(96px, 100cqw\)/.test(css), "a planned outfit no longer stretches its month row on a small screen; on a wide one the photos follow the day");
 });
 
 // ================= 15. addresses =================

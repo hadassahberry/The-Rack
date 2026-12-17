@@ -199,7 +199,7 @@ function visibleDates() {
 
 // Which weekday the calendar's week begins on (Settings): 0 = Sunday, 1 = Monday.
 function weekStartIndex() {
-    return Store.getPrefs().weekStart === 'mon' ? 1 : 0;
+    return resolveWeekStart(Store.getPrefs().weekStart) === 'mon' ? 1 : 0;      // a saved choice, else the device's region
 }
 
 // Holiday data comes from the network for two calendars, and only for the ones
@@ -453,9 +453,9 @@ function buildCellItems(outfits, closetById, showPhotos) {
                 more.textContent = `+${group.items.length - shown.length}`;
                 photos.appendChild(more);
             }
+            tallestStack = Math.max(tallestStack, photos.children.length);        // counted before the worn check is added: it is not a photo
             if (tick) photos.appendChild(tick);
             groupEl.appendChild(photos);
-            tallestStack = Math.max(tallestStack, photos.children.length);
         }
         box.appendChild(groupEl);
     });
@@ -1501,9 +1501,11 @@ function renderPicker() {
     const pf = pickerState();
     if (typeof syncPickerControls === 'function') syncPickerControls();
     let pieces = plannerCloset.filter(i => i.category === planningActiveCategory && i.status !== 'archived');
-    const wears = wearSummary(plannerOutfits);
+    const collapsed = collapseDuplicatePieces(pieces, wearSummary(plannerOutfits));     // the same piece saved twice shows once
+    pieces = collapsed.pieces;
+    const wears = collapsed.summary;
     if (pf.occasion !== 'all' || pf.color !== 'all') pieces = pieces.filter(i => matchesClosetFilters(i, { occasion: pf.occasion, color: pf.color }, new Set()));
-    if (pf.sort === 'rested') pieces = sortByWear(pieces, 'least-worn', wears);          // never worn, then the longest since the last wear
+    if (pf.sort === 'rested') pieces = sortByWear(pieces, 'rested', wears);              // never worn first, then strictly oldest last-worn date first
     else if (pf.sort === 'name') pieces = [...pieces].sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base' }));
     document.getElementById('picker-filters-btn').textContent = pf.occasion !== 'all' || pf.color !== 'all' ? 'Filters (' + [pf.occasion, pf.color].filter(v => v !== 'all').length + ')' : 'Filters';
     if (pieces.length === 0) {

@@ -7,7 +7,7 @@ const TEXT_SIZES = ['small', 'default', 'large', 'xlarge'];
 
 // Which look is on, given the saved choices and whether the device is in dark mode. Pure (tests/appearance.test.js).
 function resolveAppearance(p = {}, deviceDark = false) {
-    const theme = THEMES.includes(p.theme) ? p.theme : 'light';
+    const theme = THEMES.includes(p.theme) ? p.theme : 'auto';       // nothing chosen: follow the device
     return {
         dark: theme === 'dark' || (theme === 'auto' && !!deviceDark),
         accent: ACCENTS.includes(p.accent) ? p.accent : 'burgundy',

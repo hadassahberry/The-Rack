@@ -330,11 +330,6 @@
                     </select></label>
             </div>
             <div id="closet-view-panel" class="closet-filters closet-view-panel pieces-only hidden">
-                <span class="seg-group" role="group" aria-label="Card size">
-                    <button type="button" class="seg-btn" data-density="s" aria-pressed="false">S</button>
-                    <button type="button" class="seg-btn" data-density="m" aria-pressed="true">M</button>
-                    <button type="button" class="seg-btn" data-density="l" aria-pressed="false">L</button>
-                </span>
                 <label class="chip-check"><input type="checkbox" data-card-info="lastWorn"><span>Last worn</span></label>
                 <label class="chip-check"><input type="checkbox" data-card-info="wearCount"><span>Wear count</span></label>
                 <label class="chip-check"><input type="checkbox" data-card-info="laundry" checked><span>Laundry status</span></label>
@@ -618,13 +613,14 @@
                     </label>
                     <div class="setting-row">
                         <label class="setting-text" for="pref-timeformat"><strong>Time</strong></label>
-                        <select id="pref-timeformat" class="filter-dropdown"><option value="12">12-hour</option><option value="24">24-hour</option></select>
+                        <select id="pref-timeformat" class="filter-dropdown"><option value="auto">Automatic</option><option value="12">12-hour</option><option value="24">24-hour</option></select>
                     </div>
                     <div class="setting-row">
                         <label class="setting-text" for="pref-weekstart">
                             <strong>Week starts on</strong>
                         </label>
                         <select id="pref-weekstart" class="filter-dropdown">
+                            <option value="auto">Automatic</option>
                             <option value="sun">Sunday</option>
                             <option value="mon">Monday</option>
                         </select>
@@ -655,7 +651,7 @@
                     <h3>Appearance</h3>
                     <div class="setting-row">
                         <label class="setting-text" for="pref-theme"><strong>Theme</strong></label>
-                        <select id="pref-theme" class="filter-dropdown"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">Match my device</option></select>
+                        <select id="pref-theme" class="filter-dropdown"><option value="auto">Match my device</option><option value="light">Light</option><option value="dark">Dark</option></select>
                     </div>
                     <div class="setting-row">
                         <label class="setting-text" for="pref-accent"><strong>Color</strong></label>
@@ -663,7 +659,7 @@
                     </div>
                     <div class="setting-row">
                         <label class="setting-text" for="pref-textsize"><strong>Text size</strong></label>
-                        <select id="pref-textsize" class="filter-dropdown"><option value="small">Small</option><option value="default">Default</option><option value="large">Large</option><option value="xlarge">Larger</option></select>
+                        <select id="pref-textsize" class="filter-dropdown"><option value="small">Small</option><option value="default">Match my device</option><option value="large">Large</option><option value="xlarge">Larger</option></select>
                     </div>
                     <label class="setting-row" for="pref-colorblind">
                         <span class="setting-text"><strong>Colorblind-safe calendar</strong></span>

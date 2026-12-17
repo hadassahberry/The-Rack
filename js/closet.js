@@ -34,7 +34,6 @@ let activeStatus = 'all';      // 'all' | 'needs-tagging' | 'never-worn' | 'laun
 let activeSearch = '';          // the Closet's search box (a piece matches when every word is in its name, kind, occasion, season or color name)
 let activeSort = 'default';     // 'default' | 'name' | 'category' | 'last-worn' | 'least-worn'
 let closetMode = 'pieces';       // 'pieces' | 'outfits' (the Closet's switch)
-let closetDensity = 'm';         // card size: 's' | 'm' | 'l'
 let cardInfo = { lastWorn: false, wearCount: false, laundry: true };     // what a card says besides its name
 let currentEditingItemId = null;
 let editFromTagQueue = false;
@@ -351,7 +350,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
     document.querySelectorAll('[data-closet-mode]').forEach(b => { if (b.tagName === 'BUTTON') b.addEventListener('click', () => setClosetMode(b.dataset.closetMode)); });
-    document.querySelectorAll('[data-density]').forEach(b => b.addEventListener('click', () => { closetDensity = b.dataset.density; rememberCloset(); renderCloset(); }));
     document.querySelectorAll('[data-card-info]').forEach(c => c.addEventListener('change', () => { cardInfo[c.dataset.cardInfo] = c.checked; rememberCloset(); renderCloset(); }));
 
     // "+ Add clothes" (file picker) and phone camera (`capture` input) share
@@ -520,14 +518,13 @@ function sortPieces(items, how) {
 // ---- What the Closet remembers on this device (js/ui-memory.js) ----
 function rememberCloset() {
     UIMemory.set('closet', { season: activeSeason, occasion: activeOccasion, color: activeColor, status: activeStatus, sort: activeSort, category: activeCategory,
-        mode: closetMode, density: closetDensity, cardInfo });
+        mode: closetMode, cardInfo });
 }
 function restoreClosetView() {
     const m = UIMemory.get('closet', null);
     if (m) {
         activeSeason = m.season || 'all'; activeOccasion = m.occasion || 'all'; activeColor = m.color || 'all'; activeStatus = m.status || 'all';
         activeSort = m.sort || 'default'; activeCategory = m.category || 'all'; closetMode = m.mode === 'outfits' ? 'outfits' : 'pieces';
-        closetDensity = ['s', 'm', 'l'].includes(m.density) ? m.density : 'm';
         cardInfo = { ...cardInfo, ...(m.cardInfo || {}) };
     }
     const $ = (id) => document.getElementById(id);
@@ -583,7 +580,6 @@ function refreshFilterChoices() {
     const n = activeFilterCount({ season: activeSeason, occasion: activeOccasion, color: activeColor, status: activeStatus });
     document.getElementById('closet-filters-btn').textContent = n ? 'Filters (' + n + ')' : 'Filters';
     renderFilterChips();
-    document.querySelectorAll('[data-density]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.density === closetDensity)));
 }
 const extraFiltersOn = () => activeOccasion !== 'all' || activeColor !== 'all' || activeStatus !== 'all';
 // One small chip per filter that is on (season, occasion, color, status), each cleared with a tap.
@@ -644,7 +640,7 @@ function renderCloset() {
     if (extraFiltersOn()) filtered = filtered.filter(i => matchesClosetFilters(i, { occasion: activeOccasion, color: activeColor, status: activeStatus }, wornPieceIds()));
     if (buildMode && activeStatus !== 'archived') filtered = filtered.filter(i => itemStatus(i) !== 'archived');      // archived pieces are not used in outfits
     refreshFilterChoices();
-    grid.className = 'full-closet-grid pieces-only density-' + closetDensity;
+    grid.className = 'full-closet-grid pieces-only';       // columns and card size follow the window (css)
     filtered = searchPieces(filtered, activeSearch);
     filtered = sortPieces(filtered, activeSort);
     renderClosetCount(filtered.length);

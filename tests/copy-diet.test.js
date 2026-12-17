@@ -55,7 +55,7 @@ check('UIMemory: remembered per account, and a broken store never throws', () =>
 check('the Closet: Pieces | Outfits switch, a Filters button, one New outfit button, and everything remembered', () => {
     assert(/data-closet-mode="pieces"/.test(html) && /data-closet-mode="outfits"/.test(html) && /id="closet-filters-btn"/.test(html));
     assert((html.match(/build-trigger/g) || []).length === 1);
-    assert(/value="last-worn"/.test(html) && /value="least-worn"/.test(html) && /data-density="s"/.test(html) && /data-card-info="lastWorn"/.test(html));
+    assert(/value="last-worn"/.test(html) && /value="least-worn"/.test(html) && !/data-density/.test(html) && /data-card-info="lastWorn"/.test(html));
     const c = read('js/closet.js');
     assert(/restoreClosetView/.test(c) && /rememberCloset\(\)/.test(c) && /pinned: outfit\.pinned !== true/.test(c) && /coverId/.test(c));
     assert(/restoreClosetView/.test(read('js/app.js')));

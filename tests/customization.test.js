@@ -4,7 +4,8 @@ const { check, done, assert, read } = require('./_harness');
 const { resolveAppearance } = require('../js/appearance.js');
 const { settingMatches } = require('../js/settings-more.js');
 const { plannerOptionClasses } = require('../js/planner-options.js');
-const { formatClockText, filterHolidayInfo } = require('../js/calendar-help.js');
+const { formatClockText, filterHolidayInfo, deviceWeekStart, deviceUses24Hour, resolveWeekStart, resolveTimeFormat } = require('../js/calendar-help.js');
+const { sortByWear, collapseDuplicatePieces, wearSummary } = require('../js/closet-filters.js');
 const A = require('../js/activities.js');
 
 check('appearance: unknown values fall back, auto follows the device', () => {
@@ -122,5 +123,35 @@ check('desktop layout: no Comfortable/Compact switch, the page uses the window, 
     assert(/@media \(min-width: 1280px\)[^}]*\.calendar-panel/.test(css));
     assert(/if \(tick\) photos\.appendChild\(tick\)/.test(cal));
     assert(/await waitForAuth\(\)/.test(read('js/analytics.js')));
+});
+check('day picker: Most rested is strictly by last-worn date (never worn first), and one piece shows once', () => {
+    const mk = (id, name) => ({ id, name, category: 'tops', color: '#111', image: 'img-' + name });
+    const items = [mk('a', 'Dec 11 top'), mk('b', 'Nov 10 top'), mk('c', 'Nov 15 top'), mk('d', 'Never top'), mk('e', 'Half Black And White'), { ...mk('f', 'Half Black And White'), id: 'f' }];
+    const worn = (date, ...ids) => [date, [{ id: 'o' + date, worn: true, itemIds: ids }]];
+    const schedule = Object.fromEntries([worn('2026-12-11', 'a'), worn('2026-11-10', 'b'), worn('2026-11-02', 'b'), worn('2026-11-15', 'c'), worn('2026-11-05', 'c'), worn('2026-11-12', 'e')]);
+    const wears = wearSummary(schedule);
+    const { pieces, summary } = collapseDuplicatePieces(items, wears);
+    assert.strictEqual(pieces.filter(p => p.name === 'Half Black And White').length, 1, 'the same piece saved twice shows once');
+    assert.deepStrictEqual(sortByWear(pieces, 'rested', summary).map(p => p.name), ['Never top', 'Nov 10 top', 'Half Black And White', 'Nov 15 top', 'Dec 11 top']);
+    // a different picture or color is a different piece
+    assert.strictEqual(collapseDuplicatePieces([mk('x', 'Tee'), { ...mk('y', 'Tee'), image: 'other' }], {}).pieces.length, 2);
+    // the copy that was worn counts for the group
+    const dup = collapseDuplicatePieces([mk('p', 'Tee'), mk('q', 'Tee')], { q: { count: 2, last: '2026-11-01' } });
+    assert.strictEqual(dup.pieces.length, 1); assert.deepStrictEqual(dup.summary[dup.pieces[0].id], { count: 2, last: '2026-11-01' });
+});
+check('defaults come from the device; a saved choice always wins', () => {
+    assert.strictEqual(resolveWeekStart('mon'), 'mon'); assert.strictEqual(resolveWeekStart('sun'), 'sun');
+    assert.strictEqual(resolveTimeFormat('24'), '24'); assert.strictEqual(resolveTimeFormat('12', 'de-DE'), '12');
+    assert.strictEqual(deviceWeekStart('en-US'), 'sun'); assert.strictEqual(deviceWeekStart('de-DE'), 'mon'); assert.strictEqual(deviceWeekStart('fr-FR'), 'mon');
+    assert.strictEqual(deviceUses24Hour('en-US'), false); assert.strictEqual(deviceUses24Hour('de-DE'), true);
+    assert.strictEqual(resolveTimeFormat('auto', 'de-DE'), '24');
+    assert.strictEqual(resolveAppearance({}, true).dark, true, 'no saved theme: follow the device');
+    assert.strictEqual(resolveAppearance({ theme: 'light' }, true).dark, false, 'a saved Light stays Light');
+    assert.strictEqual(resolveAppearance({ theme: 'dark' }, false).dark, true);
+    assert.strictEqual(resolveAppearance({}, false).text, 'default', 'text size follows the device unless overridden');
+    assert.strictEqual(resolveAppearance({ textSize: 'large' }).text, 'large');
+    const html = read('index.html');
+    assert(/<select id="pref-textsize"[^>]*>.*value="xlarge"/.test(html), 'the text size override stays');
+    assert(!/data-density/.test(html) && !/density-/.test(read('js/closet.js')), 'no card size choice in the Closet');
 });
 done();

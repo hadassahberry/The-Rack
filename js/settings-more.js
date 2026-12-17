@@ -23,6 +23,10 @@ function syncMoreSettings(prefs) {
     const $ = (id) => document.getElementById(id);
     if (!$('pref-theme')) return;
     MORE_SELECTS.forEach(([id, key]) => { $(id).value = String(prefs[key]); });
+    // "Automatic" says what it currently means on this device
+    const autoText = (id, text) => { const o = $(id).querySelector('option[value="auto"]'); if (o) o.textContent = 'Automatic (' + text + ')'; };
+    if (typeof resolveTimeFormat === 'function') autoText('pref-timeformat', resolveTimeFormat('auto') === '24' ? '24-hour' : '12-hour');
+    if (typeof resolveWeekStart === 'function') autoText('pref-weekstart', resolveWeekStart('auto') === 'mon' ? 'Monday' : 'Sunday');
     // "Planner opens in": one control for the default view and "where I left off"
     $('pref-planner-open').value = prefs.plannerOpenIn === 'last' ? 'last' : (typeof savedDefaultView === 'function' && savedDefaultView(prefs)) || 'month';
     MORE_NUMBER_SELECTS.forEach(([id, key]) => { $(id).value = String(prefs[key]); });
