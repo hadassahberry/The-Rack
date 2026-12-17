@@ -477,8 +477,20 @@ function openDayForPlanning(dateKey) {
     openPlanningPopup();
 }
 
+// An outfit with no piece and no activity is nothing yet: "Add an outfit" and then closing the day must not leave an empty
+// dashed chip saved in the plan. (Closing is the one moment that cleans them up, including ones saved by older versions.)
+const isEmptyOutfit = (o) => !(o.itemIds && o.itemIds.length) && !String(o.label || '').trim();
+function dropEmptyOutfits(dateKey) {
+    if (!dateKey || !(plannerOutfits[dateKey] || []).some(isEmptyOutfit)) return;
+    const active = (plannerOutfits[dateKey] || []).find(o => o.id === activeOutfitId);
+    if (active && isEmptyOutfit(active)) activeOutfitId = null;
+    updateDay(dateKey, outfits => outfits.filter(o => !isEmptyOutfit(o)));
+    renderCalendar();
+}
+
 function closePlanningPopup() {
     const wasOpen = document.body.classList.contains('planning-open');
+    if (wasOpen) dropEmptyOutfits(selectedDateKey);
     const panel = document.querySelector('.planning-panel');
     document.body.classList.remove('planning-open');
     renderPlanSaveStatus();
@@ -587,7 +599,7 @@ function renderCalendarGrid() {
         const candleLabel = (holidayInfo && holidayInfo.candleLighting)
             ? `<span class="cell-candle-label">🕯 ${holidayInfo.candleLighting}</span>` : '';
         const weatherBadge = weather
-            ? `<span class="cell-weather">${weatherInfo(weather.code).icon} ${formatTemp(weather.high)}</span>` : '';
+            ? `<span class="cell-weather">${weatherInfo(weather.code, weather.high).icon} ${formatTemp(weather.high)}</span>` : '';
         const tripLabel = tripDay
             ? `<span class="cell-trip" title="On a trip to ${escapeHtml(tripDay.trip.destination.label)}">✈ <span class="cell-trip-name">${escapeHtml(tripDay.trip.destination.name)}</span></span>` : '';
         cell.innerHTML = `
@@ -635,7 +647,7 @@ function renderCalendarGrid() {
         // only (aria-hidden): the day's spoken name and its popup carry the real details.
         const markers = dayMarkers({
             hasWeather: !!weather,
-            weatherIcon: weather ? weatherInfo(weather.code).icon : '',
+            weatherIcon: weather ? weatherInfo(weather.code, weather.high).icon : '',
             hasHoliday: holidayTitles.some(t => t !== 'Shabbos') || extra.notes.length > 0,   // not the weekly Shabbos
             hasCandles: !!(holidayInfo && holidayInfo.candleLighting),
             hasEmptyOutfit: (plannerOutfits[dateKey] || []).some(o => !o.itemIds.some(id => closetById[id]))   // planned, but no pieces yet
@@ -1358,7 +1370,7 @@ function renderPlanningPanel() {
     const { avail, forecast: weather } = tripDay ? tripDay : weatherFor(selectedDateKey, weatherMap, isoDateKey(new Date()));
     // (the place is named: "53°F" alone doesn't say where)
     const weatherPlace = tripDay ? tripDay.trip.destination.name : (location && location.city) || '';
-    weatherLine.textContent = weather ? `${weatherInfo(weather.code).icon} ${formatTemp(weather.high, true)} · ${weatherInfo(weather.code).label}${weatherPlace ? ' · ' + weatherPlace : ''}` : '';
+    weatherLine.textContent = weather ? `${weatherInfo(weather.code, weather.high).icon} ${formatTemp(weather.high, true)} · ${weatherInfo(weather.code, weather.high).label}${weatherPlace ? ' · ' + weatherPlace : ''}` : '';
     weatherLine.classList.toggle('hidden', !weather);
 
     let noteText = '';

@@ -158,7 +158,7 @@ const Trips = (function () {
             row.appendChild(el('strong', 'trip-day-date', day.label));
             const w = weatherFor(trip, day.date);
             const wtext = el('span', 'trip-day-weather' + (w.forecast ? '' : ' is-missing'));
-            if (w.forecast) wtext.textContent = `${weatherInfo(w.forecast.code).icon} ${formatTemp(w.forecast.high, true)} / ${formatTemp(w.forecast.low)} · ${weatherInfo(w.forecast.code).label}`;
+            if (w.forecast) wtext.textContent = `${weatherInfo(w.forecast.code, w.forecast.high).icon} ${formatTemp(w.forecast.high, true)} / ${formatTemp(w.forecast.low)} · ${weatherInfo(w.forecast.code, w.forecast.high).label}`;
             else wtext.textContent = w.avail.text;
             row.appendChild(wtext);
             if (w.avail.detail) row.appendChild(el('span', 'trip-day-detail', w.avail.detail));
@@ -252,6 +252,15 @@ const Trips = (function () {
             if (bad) field.setAttribute('aria-invalid', 'true'); else if (key !== 'dates' || !errors.end) field.removeAttribute('aria-invalid');
         });
     }
+    // The place that is picked belongs to the text it was picked for. Change the text and the pick no longer applies.
+    const destText = () => $('trip-dest-input').value.trim().toLowerCase().replace(/\s+/g, ' ');
+    function forgetChosenIfTextChanged() {
+        if (!state.chosen || destText() === state.chosenFor) return;
+        state.chosen = null; state.chosenFor = '';
+        $('trip-dest-options').querySelectorAll('input').forEach(r => { r.checked = false; });
+        showChosen();
+        setDestStatus('You changed the place. Search again and pick it from the results.');
+    }
     function showChosen() {
         const c = state.chosen;
         $('trip-dest-chosen').textContent = c ? `Destination: ${c.label}` : 'No destination chosen yet.';
@@ -260,6 +269,7 @@ const Trips = (function () {
     function openForm(trip) {
         state.editingId = trip ? trip.id : null;
         state.chosen = trip ? { ...trip.destination } : null;
+        state.chosenFor = trip ? String(trip.destination.name || '').trim().toLowerCase().replace(/\s+/g, ' ') : '';
         state.places = [];
         $('trip-modal-title').textContent = trip ? 'Edit trip' : 'Add a trip';
         $('trip-name').value = trip ? trip.name : '';
@@ -319,10 +329,9 @@ const Trips = (function () {
             const label = el('label', 'trip-place');
             const radio = document.createElement('input');
             radio.type = 'radio'; radio.name = 'trip-place'; radio.value = String(i);
-            radio.addEventListener('change', () => { state.chosen = destinationFromPlace(p); showChosen(); showErrors([]); showFieldErrors({}); });
+            radio.addEventListener('change', () => { state.chosen = destinationFromPlace(p); state.chosenFor = destText(); showChosen(); showErrors([]); showFieldErrors({}); });
             const text = el('span', 'trip-place-text');
             text.append(el('span', 'trip-place-label', p.label));
-            if (p.population) text.append(el('span', 'trip-place-detail', `population ${p.population.toLocaleString('en-US')}`));
             label.append(radio, text);
             box.appendChild(label);
         });
@@ -330,6 +339,7 @@ const Trips = (function () {
         if (state.places.length === 1) {
             box.querySelector('input').checked = true;
             state.chosen = destinationFromPlace(state.places[0]);
+            state.chosenFor = destText();
             showChosen();
             setDestStatus('Found one place. Check it is the right one before saving.');
         } else {
@@ -427,6 +437,7 @@ const Trips = (function () {
         let destTimer = null;
         $('trip-dest-input').addEventListener('input', () => {
             clearTimeout(destTimer);
+            forgetChosenIfTextChanged();
             const q = $('trip-dest-input').value.trim();
             if (q.length < 3) return;
             destTimer = setTimeout(() => { if ($('trip-dest-input').value.trim() === q) searchPlaces(); }, 450);

@@ -50,6 +50,16 @@
             <button id="auth-signup-btn" class="primary-btn hidden">Create account</button>
             <button id="auth-google-btn" class="google-btn">Sign in with Google</button>
             <button id="auth-reset-btn" class="link-btn">Forgot password?</button>
+            <!-- Forgot password: confirm the address first, then say it was sent (js/auth.js). -->
+            <div id="auth-reset-panel" class="auth-reset-panel hidden" role="region" aria-label="Reset your password" aria-live="polite">
+                <p id="auth-reset-text" class="auth-reset-text"></p>
+                <p id="auth-reset-help" class="setting-hint hidden">The link in the email works for about an hour. Nothing arrived after a few minutes? Look in your spam, junk or Promotions folder, and check the address above is spelled right.</p>
+                <div class="auth-reset-actions">
+                    <button type="button" id="auth-reset-send" class="primary-btn">Send reset email</button>
+                    <button type="button" id="auth-reset-resend" class="secondary-btn hidden">Resend email</button>
+                    <button type="button" id="auth-reset-cancel" class="link-btn">Cancel</button>
+                </div>
+            </div>
             <p class="auth-switch"><span id="auth-switch-text">New here?</span> <button type="button" id="auth-switch-btn" class="link-btn">Create an account</button></p>
             <p class="auth-legal"><a href="privacy.html">Privacy Policy</a></p>
         </div>
@@ -326,6 +336,11 @@
         <section id="analytics-view" class="view-section">
             <h2>Wear stats</h2>
             <p class="setting-hint">Only outfits you mark as worn count here. Planning an outfit doesn't. “Outfits planned ahead” counts only outfits that already have pieces.</p>
+            <div class="wear-range" role="group" aria-label="Time range for wear stats">
+                <button type="button" class="tab-btn" data-range="30" aria-pressed="false">Last 30 days</button>
+                <button type="button" class="tab-btn" data-range="90" aria-pressed="false">Last 90 days</button>
+                <button type="button" class="tab-btn active" data-range="all" aria-pressed="true">All time</button>
+            </div>
             <div class="stats-grid">
                 <div class="stat-card">
                     <span id="stat-total-items" class="stat-number">0</span>
@@ -353,7 +368,12 @@
             </div>
 
             <h3 class="section-subhead">Most worn pieces</h3>
+            <p id="analytics-most-worn-note" class="setting-hint"></p>
             <div id="analytics-most-worn" class="analytics-worn-grid"></div>
+
+            <h3 class="section-subhead">Never worn, or not worn lately</h3>
+            <p id="analytics-least-note" class="setting-hint"></p>
+            <div id="analytics-least-worn" class="analytics-worn-grid"></div>
         </section>
 
         <!-- Settings View -->
@@ -583,6 +603,7 @@
             <video id="camera-video" autoplay playsinline muted></video>
             <div class="modal-actions">
                 <button id="camera-capture-btn" class="primary-btn" disabled>Capture</button>
+                <button id="camera-upload-btn" class="secondary-btn" type="button">Upload a photo instead</button>
                 <button id="camera-cancel-btn" class="secondary-btn">Cancel</button>
             </div>
         </div>

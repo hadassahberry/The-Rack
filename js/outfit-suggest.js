@@ -261,7 +261,9 @@ function sgWeatherNeed(weather, warmthShift) {
     const steps = [[82, 1.5], [72, 2], [64, 2.5], [56, 3.2], [48, 4], [40, 5], [32, 6]];
     let target = 7;
     for (const [at, t] of steps) { if (feels >= at) { target = t; break; } }
-    const snow = SUGGEST_SNOW.has(weather.code), rain = SUGGEST_WET.has(weather.code);
+    // A snow code on a day whose high is well above freezing is rain (the same rule the weather icon uses).
+    const code = typeof effectiveWeatherCode === 'function' ? effectiveWeatherCode(weather.code, weather.high) : weather.code;
+    const snow = SUGGEST_SNOW.has(code), rain = SUGGEST_WET.has(code);
     return { has: true, feels, target: sgClamp(target + warmthShift, 1, 8), cold: feels < 55, veryCold: feels < 40, hot: feels >= 78, wet: rain || snow, snow, rain };
 }
 

@@ -39,12 +39,6 @@ function syncSettingsUI(prefs) {
     $('pref-public').checked = prefs.publicHolidays;
     $('pref-christian').checked = prefs.christianHolidays;
     $('pref-christian-style').value = prefs.christianStyle;
-    $('pref-christian-style').disabled = !prefs.christianHolidays;
-    // Greyed out is explained, never left as a mystery.
-    $('christian-style-hint').textContent = prefs.christianHolidays
-        ? 'Western churches and Orthodox churches celebrate Easter on different days.'
-        : 'Turn on Christian holidays above to choose which Easter dates to show.';
-    $('pref-christian-style').title = prefs.christianHolidays ? '' : 'Turn on Christian holidays to choose';
     $('pref-hijri').checked = prefs.hijriCalendar;
     const country = publicHolidayCountry(Location.get());
     $('public-hint').textContent = country
@@ -57,7 +51,6 @@ function syncSettingsUI(prefs) {
 
     // Say what "Automatic" currently means for the chosen location; units only matter with the weather on.
     $('pref-temp').options[0].textContent = `Automatic (${usesFahrenheit(Location.get()) ? '°F' : '°C'} here)`;
-    $('pref-temp').disabled = !prefs.weatherEnabled;
 
     // Nothing Jewish is mentioned unless the Hebrew calendar is on.
     $('repeat-jewish-note').textContent = prefs.hebrewCalendarEnabled
@@ -66,20 +59,40 @@ function syncSettingsUI(prefs) {
     // Repeat warnings: the details only matter while the switch is on.
     $('pref-repeat').checked = prefs.repeatWarnings;
     $('pref-lookback').value = String(prefs.repeatLookBack);
-    $('pref-lookback').disabled = !prefs.repeatWarnings;
-    document.querySelectorAll('#repeat-categories input').forEach(box => {
-        box.checked = prefs.repeatCategories.includes(box.value);
-        box.disabled = !prefs.repeatWarnings;
-    });
-    $('repeat-categories-hint').textContent = prefs.repeatWarnings && prefs.repeatCategories.length === 0
+    document.querySelectorAll('#repeat-categories input').forEach(box => { box.checked = prefs.repeatCategories.includes(box.value); });
+    refreshDependentSettings();
+    renderCredits(prefs);
+}
+
+// Which controls depend on which switch. Worked out from the switches as they are on screen right now, every time a
+// switch changes or the page is drawn, so a dropdown is never left disabled after its switch is turned back on.
+function refreshDependentSettings() {
+    const $ = (id) => document.getElementById(id);
+    const on = (id) => !!$(id).checked;
+    const christian = on('pref-christian'), weather = on('pref-weather'), repeat = on('pref-repeat');
+
+    $('pref-christian-style').disabled = !christian;
+    // Greyed out is explained, never left as a mystery.
+    $('christian-style-hint').textContent = christian
+        ? 'Western churches and Orthodox churches celebrate Easter on different days.'
+        : 'Turn on Christian holidays above to choose which Easter dates to show.';
+    $('pref-christian-style').title = christian ? '' : 'Turn on Christian holidays to choose';
+
+    $('pref-temp').disabled = !weather;
+    $('pref-temp').title = weather ? '' : 'Turn on the weather forecast to choose';
+
+    $('pref-lookback').disabled = !repeat;
+    const boxes = [...document.querySelectorAll('#repeat-categories input')];
+    boxes.forEach(box => { box.disabled = !repeat; });
+    $('repeat-categories-hint').textContent = repeat && boxes.length && boxes.every(b => !b.checked)
         ? 'Nothing selected, so there are no warnings. Pick at least one.'
         : 'Only these kinds of pieces count.';
 
-    // Location only matters to those two features.
+    // Location only matters to those features.
     const uses = [];
-    if (prefs.weatherEnabled) uses.push('the weather forecast');
-    if (prefs.hebrewCalendarEnabled) uses.push('the Hebrew calendar (candle-lighting times)');
-    if (prefs.publicHolidays) uses.push('your country\'s public holidays');
+    if (weather) uses.push('the weather forecast');
+    if (on('pref-hebrew')) uses.push('the Hebrew calendar (candle-lighting times)');
+    if (on('pref-public')) uses.push('your country\'s public holidays');
     const noneOn = uses.length === 0;
     $('location-card').classList.toggle('is-disabled', noneOn);
     $('city-input').disabled = noneOn;
@@ -88,7 +101,6 @@ function syncSettingsUI(prefs) {
     $('location-hint').textContent = noneOn
         ? 'Not needed while the weather, the Hebrew calendar and public holidays are all off. Your location isn\'t used or sent anywhere.'
         : `Used for ${uses.length > 1 ? uses.slice(0, -1).join(', ') + ' and ' + uses[uses.length - 1] : uses[0]}.`;
-    renderCredits(prefs);
 }
 
 // ---- Saving feedback (js/save-state.js) ----
@@ -120,6 +132,9 @@ document.addEventListener('DOMContentLoaded', () => {
     prefSaveView = createSaveStatusView($('settings-save-status'), { onRetry: () => prefSaves.retryFailed() });
     syncSettingsUI(Store.getPrefs());
     setLocationField(Location.get());
+
+    // Whatever a switch does, the controls that depend on it follow at once (not only when the saved copy comes back).
+    $('settings-view').addEventListener('change', refreshDependentSettings);
 
     // Switches. The change is saved to the account; js/app.js reacts to it.
     $('pref-weather').addEventListener('change', (e) => {

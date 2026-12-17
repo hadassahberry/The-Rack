@@ -2423,3 +2423,16 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px
 .empty-state .closet-empty-actions { margin-top: 4px; }
 .secondary-btn { border: 1px solid #cdc3be; }
 .month-cell.not-current { opacity: 0.75; }
+
+
+.auth-reset-panel { border: 1px solid var(--border); border-radius: 12px; background: var(--card-bg); padding: 12px 14px; margin-top: 4px; text-align: left; }
+.auth-reset-panel.hidden { display: none; }
+.auth-reset-text { margin: 0 0 8px; font-size: 0.9rem; line-height: 1.45; overflow-wrap: anywhere; }
+.auth-reset-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+
+/* ---------- Wear stats: range, clickable pieces ---------- */
+.wear-range { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+button.worn-card { font: inherit; color: inherit; cursor: pointer; width: 100%; }
+button.worn-card:hover { border-color: var(--primary); }
+.worn-card .worn-card-sub { font-size: 0.75rem; color: var(--text-muted); font-weight: 400; }

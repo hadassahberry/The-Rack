@@ -122,7 +122,7 @@ function tripOnDate(trips, dateKey) {
 // existingTrips: the other trips (for overlap); ignoreId: the trip being edited; allowPast: editing a trip that already ended.
 function validateTrip({ destination, start, end, todayKey, existingTrips = [], ignoreId = null, allowPast = false }) {
     const errors = {};
-    if (!validDestination(destination)) errors.destination = 'Search for the destination and choose the right place from the list.';
+    if (!validDestination(destination)) errors.destination = 'Pick a destination from the search results.';
     const startOk = isIsoDate(start), endOk = isIsoDate(end);
     if (!start) errors.start = 'Enter the first day of the trip.';
     else if (!startOk) errors.start = 'The first day isn’t a real date.';

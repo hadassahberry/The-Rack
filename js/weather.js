@@ -19,11 +19,30 @@ const WEATHER_CODES = {
     80: { icon: '🌦️', label: 'rain showers' },
     81: { icon: '🌦️', label: 'rain showers' },
     82: { icon: '🌧️', label: 'heavy showers' },
-    95: { icon: '⛈️', label: 'stormy' }
+    56: { icon: '🌧️', label: 'freezing drizzle' },
+    57: { icon: '🌧️', label: 'freezing drizzle' },
+    66: { icon: '🌧️', label: 'freezing rain' },
+    67: { icon: '🌧️', label: 'freezing rain' },
+    77: { icon: '❄️', label: 'snow grains' },
+    85: { icon: '❄️', label: 'snow showers' },
+    86: { icon: '❄️', label: 'heavy snow showers' },
+    95: { icon: '⛈️', label: 'stormy' },
+    96: { icon: '⛈️', label: 'stormy with hail' },
+    99: { icon: '⛈️', label: 'stormy with hail' }
 };
 
-function weatherInfo(code) {
-    return WEATHER_CODES[code] || { icon: '🌡️', label: 'unknown conditions' };
+// A day's weather code is the worst thing forecast at any hour: a little snow before dawn makes the whole day "snow", even
+// when the afternoon high is 53°F. The icon sits next to the high, so a snow code with a high above this (°F, about 5°C)
+// is shown as the rain it will be by then. Colder days keep snow.
+const SNOW_MAX_HIGH_F = 41;
+const SNOW_AS_RAIN = { 71: 61, 73: 63, 75: 65, 77: 51, 85: 80, 86: 82 };
+function effectiveWeatherCode(code, highF) {
+    if (SNOW_AS_RAIN[code] !== undefined && typeof highF === 'number' && highF > SNOW_MAX_HIGH_F) return SNOW_AS_RAIN[code];
+    return code;
+}
+
+function weatherInfo(code, highF) {
+    return WEATHER_CODES[effectiveWeatherCode(code, highF)] || { icon: '🌡️', label: 'unknown conditions' };
 }
 
 // ---- Temperature units ----

@@ -252,6 +252,24 @@ async function openWebcam() {
     }
 }
 
+// On a computer with no camera (or a page that may not use one) "Take a photo" would only lead to an error: leave it out.
+// Phones and tablets keep it: their camera app does the work, and the page can't see it.
+function hideTakePhotoWithoutCamera() {
+    const btn = document.getElementById('menu-camera-btn');
+    if (!btn || window.matchMedia('(pointer: coarse)').matches) return;
+    const check = async () => {
+        let has = false;
+        try {
+            if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
+                has = (await navigator.mediaDevices.enumerateDevices()).some(d => d.kind === 'videoinput');
+            }
+        } catch (err) { has = true; }          // can't tell: leave it, the dialog explains and offers Upload
+        btn.classList.toggle('hidden', !has);
+    };
+    check();
+    if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', check);
+}
+
 function showCameraError(message) {
     const error = document.getElementById('camera-error');
     error.textContent = message;
@@ -357,6 +375,9 @@ document.addEventListener('DOMContentLoaded', () => {
     linkBtn.addEventListener('click', () => { setAddMenuOpen(false); LinkImport.open(); });
     document.getElementById('camera-capture-btn').addEventListener('click', captureWebcamPhoto);
     document.getElementById('camera-cancel-btn').addEventListener('click', closeWebcam);
+    // A camera that doesn't work (blocked, missing, in use) is never the end of the road: pick a photo file instead.
+    document.getElementById('camera-upload-btn').addEventListener('click', () => { closeWebcam(); itemUpload.click(); });
+    hideTakePhotoWithoutCamera();
 
     tagQueueBtn.addEventListener('click', () => {
         document.querySelector('.nav-btn[data-tab="closet-view"]').click();
@@ -419,6 +440,7 @@ function initClosetLiveData() {
         liveCloset = closet;
         closetLoaded = !(meta && meta.fromCache === true);
         renderCloset();
+        renderSavedOutfitsList();        // saved outfits keep only piece ids: their pieces' names and photos are looked up again whenever a piece changes
         renderBuildBar();
         updateTagQueueUI();
         if (typeof FirstRun !== 'undefined') FirstRun.noteCloset(closet, meta);

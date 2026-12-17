@@ -53,7 +53,7 @@ check('a destination must have been chosen from the search, with real coordinate
     for (const destination of [null, undefined, {}, 'Paris', { name: 'Paris' }, dest({ latitude: NaN }), dest({ latitude: 91 }), dest({ longitude: -181 }), dest({ name: '  ' }), dest({ latitude: '48.85' })]) {
         const v = V({ destination });
         assert.strictEqual(v.ok, false, JSON.stringify(destination));
-        assert(/choose the right place/.test(v.errors.destination));
+        assert(/Pick a destination from the search results/.test(v.errors.destination));
     }
 });
 check('dates: missing, not real, backwards, too long, already over, a typo of a year ahead', () => {
@@ -73,7 +73,7 @@ check('several problems are all reported, in a sensible order, with nothing save
     const v = T.validateTrip({ destination: null, start: '', end: '2026-13-40', todayKey: TODAY });
     assert.strictEqual(v.ok, false);
     assert.strictEqual(v.messages.length, 3);
-    assert(/choose the right place/.test(v.messages[0]) && /first day/.test(v.messages[1]) && /last day/.test(v.messages[2]));
+    assert(/Pick a destination from the search results/.test(v.messages[0]) && /first day/.test(v.messages[1]) && /last day/.test(v.messages[2]));
 });
 check('trips cannot overlap (one place per day), and the message names the other trip; touching on one day counts as overlapping', () => {
     const other = trip({ id: 'o1', name: 'Rome', start: '2026-12-01', end: '2026-12-05' });

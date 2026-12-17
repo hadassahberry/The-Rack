@@ -127,7 +127,8 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('auth-switch-btn').textContent = m.switchBtn;
         document.getElementById('auth-signin-btn').classList.toggle('hidden', signup);
         document.getElementById('auth-signup-btn').classList.toggle('hidden', !signup);
-        document.getElementById('auth-reset-btn').classList.toggle('hidden', signup);       // nothing to reset on a new account
+        document.getElementById('auth-reset-btn').classList.toggle('hidden', signup);
+        const openReset = document.getElementById('auth-reset-panel'); if (openReset) openReset.classList.add('hidden');    // a reset in progress doesn't follow you to the other form       // nothing to reset on a new account
         [['signin', 'auth-mode-signin'], ['signup', 'auth-mode-signup']].forEach(([name, id]) => {
             const b = document.getElementById(id);
             b.classList.toggle('active', name === mode);
@@ -234,19 +235,78 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    document.getElementById('auth-reset-btn').addEventListener('click', async () => {
+    // Forgot password: nothing is sent by the first click. It shows the address and asks; after sending it says so, how long the
+    // link lasts, where to look, and lets the person send it again (after a short wait, so it isn't sent a dozen times).
+    const resetPanel = document.getElementById('auth-reset-panel');
+    const resetText = document.getElementById('auth-reset-text');
+    const resetHelp = document.getElementById('auth-reset-help');
+    const resetSend = document.getElementById('auth-reset-send');
+    const resetResend = document.getElementById('auth-reset-resend');
+    let resetEmail = '', resetTimer = null;
+    const stopResetTimer = () => { if (resetTimer) { clearInterval(resetTimer); resetTimer = null; } };
+    function closeResetPanel() {
+        stopResetTimer();
+        resetPanel.classList.add('hidden');
+    }
+    function showResetConfirm() {
+        stopResetTimer();
+        resetText.textContent = '';
+        const lead = document.createElement('span'); lead.textContent = 'Send a password reset email to ';
+        const who = document.createElement('strong'); who.textContent = resetEmail;
+        const tail = document.createElement('span'); tail.textContent = '?';
+        resetText.append(lead, who, tail);
+        resetHelp.classList.add('hidden');
+        resetSend.classList.remove('hidden'); resetSend.disabled = false; resetSend.textContent = 'Send reset email';
+        resetResend.classList.add('hidden');
+        resetPanel.classList.remove('hidden');
+        document.getElementById('auth-reset-btn').classList.add('hidden');
+        resetSend.focus();
+    }
+    function showResetSent() {
+        resetText.textContent = '';
+        const who = document.createElement('strong'); who.textContent = resetEmail;
+        resetText.append('Reset email sent to ', who, '. Open it and follow the link to choose a new password.');
+        resetHelp.classList.remove('hidden');
+        resetSend.classList.add('hidden');
+        resetResend.classList.remove('hidden');
+        let wait = 30;
+        const tick = () => {
+            resetResend.disabled = wait > 0;
+            resetResend.textContent = wait > 0 ? `Resend email (in ${wait}s)` : 'Resend email';
+            if (wait <= 0) stopResetTimer();
+            wait--;
+        };
+        stopResetTimer(); tick(); resetTimer = setInterval(tick, 1000);
+    }
+    async function sendResetEmail(button, onDone) {
+        showAuthError('');
+        if (!signInServiceAvailable()) return;
+        button.disabled = true;
+        try {
+            const { auth, authFns } = await waitForFirebase();
+            await authFns.sendPasswordResetEmail(auth, resetEmail);
+            onDone();
+        } catch (err) {
+            button.disabled = false;
+            showAuthError(friendlyAuthError(err));
+        }
+    }
+    document.getElementById('auth-reset-btn').addEventListener('click', () => {
         showAuthError('');
         if (!signInServiceAvailable()) return;
         if (!emailInput.value.trim()) { showAuthError('Enter your email above first, then click this again.'); return; }
         const resetProblem = authInputProblem(emailInput.value, '', { needPassword: false });
         if (resetProblem) { showAuthError(resetProblem); return; }
-        try {
-            const { auth, authFns } = await waitForFirebase();
-            await authFns.sendPasswordResetEmail(auth, emailInput.value.trim());
-            showAuthError('Password reset email sent — check your inbox (and your spam folder).', true);
-        } catch (err) {
-            showAuthError(friendlyAuthError(err));
-        }
+        resetEmail = emailInput.value.trim();
+        passwordInput.value = '';                        // a password typed for signing in has no place in this step
+        showResetConfirm();
+    });
+    resetSend.addEventListener('click', () => sendResetEmail(resetSend, showResetSent));
+    resetResend.addEventListener('click', () => sendResetEmail(resetResend, showResetSent));
+    document.getElementById('auth-reset-cancel').addEventListener('click', () => {
+        closeResetPanel();
+        if (authMode === 'signin') document.getElementById('auth-reset-btn').classList.remove('hidden');
+        emailInput.focus();
     });
 
     document.getElementById('sign-out-btn').addEventListener('click', async () => {

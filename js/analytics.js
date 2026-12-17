@@ -7,12 +7,14 @@
 
 // allPieces: [{ id, name, category, demo?, ... }]
 // scheduleByDate: { 'YYYY-MM-DD': [{ id, label, itemIds, worn? }] }
-function computeWearStats(allPieces, scheduleByDate, todayKey) {
+// sinceKey (optional): only wears on or after this day count ("the last 30 days"). A piece's lastWorn is always the latest wear, in or out of that range.
+function computeWearStats(allPieces, scheduleByDate, todayKey, sinceKey = '') {
     // Demo pieces (the sample pieces from the first-run setup) are not part of the wardrobe: they never count as pieces,
     // wears or plans here. An outfit that mixes demo and real pieces counts for its real pieces only.
     const closet = allPieces.filter(i => i.demo !== true);
     const known = new Set(closet.map(i => i.id));
-    const wornDays = {};      // itemId -> Set of days it was worn
+    const wornDays = {};      // itemId -> Set of days it was worn (within the range)
+    const lastWornDay = {};   // itemId -> the latest day it was worn, whatever the range
     const plannedDays = {};   // itemId -> Set of days it's planned, today or later, not worn yet
     const unmarkedPast = [];  // past plans never marked as worn: [{ date, outfitId }]
     let plannedOutfits = 0;
@@ -22,7 +24,10 @@ function computeWearStats(allPieces, scheduleByDate, todayKey) {
             const ids = o.itemIds.filter(id => known.has(id));
             if (ids.length === 0) return;
             if (date <= todayKey && o.worn) {
-                ids.forEach(id => (wornDays[id] = wornDays[id] || new Set()).add(date));
+                ids.forEach(id => {
+                    if (!lastWornDay[id] || date > lastWornDay[id]) lastWornDay[id] = date;
+                    if (!sinceKey || date >= sinceKey) (wornDays[id] = wornDays[id] || new Set()).add(date);
+                });
             } else if (date >= todayKey) {
                 plannedOutfits++;
                 ids.forEach(id => (plannedDays[id] = plannedDays[id] || new Set()).add(date));
@@ -35,7 +40,8 @@ function computeWearStats(allPieces, scheduleByDate, todayKey) {
     const perItem = closet.map(item => ({
         item,
         worn: wornDays[item.id] ? wornDays[item.id].size : 0,
-        planned: plannedDays[item.id] ? plannedDays[item.id].size : 0
+        planned: plannedDays[item.id] ? plannedDays[item.id].size : 0,
+        lastWorn: lastWornDay[item.id] || ''
     }));
     const totalWears = perItem.reduce((sum, p) => sum + p.worn, 0);
 
@@ -51,9 +57,37 @@ if (typeof document !== 'undefined') {
         document.querySelectorAll('.nav-btn').forEach(btn => {
             if (btn.dataset.tab === 'analytics-view') btn.addEventListener('click', renderAnalytics);
         });
+        document.querySelectorAll('.wear-range .tab-btn').forEach(btn => btn.addEventListener('click', () => {
+            wearRange = btn.dataset.range;
+            document.querySelectorAll('.wear-range .tab-btn').forEach(b => { b.classList.toggle('active', b === btn); b.setAttribute('aria-pressed', String(b === btn)); });
+            renderAnalytics();
+        }));
         const markBtn = document.getElementById('wear-mark-past-btn');
         if (markBtn) markBtn.addEventListener('click', markPastOutfitsWorn);
     });
+}
+
+// The pieces shown as "most worn": the top n by times worn, and every piece tied with the last of them (a tie is never cut in the middle).
+function mostWornPieces(perItem, n = 4) {
+    const worn = perItem.filter(p => p.worn > 0).sort((a, b) => b.worn - a.worn || String(a.item.name).localeCompare(String(b.item.name)));
+    if (worn.length <= n) return { shown: worn, total: worn.length, tiedExtra: 0 };
+    const cut = worn[n - 1].worn;
+    const shown = worn.filter(p => p.worn >= cut);
+    return { shown, total: worn.length, tiedExtra: shown.length - n };
+}
+
+// Pieces with no wear in the range, the ones never worn first, then the longest since the last wear. At most `limit`.
+function leastWornPieces(perItem, limit = 8) {
+    const unworn = perItem.filter(p => p.worn === 0).sort((a, b) => (a.lastWorn || '') < (b.lastWorn || '') ? -1 : (a.lastWorn || '') > (b.lastWorn || '') ? 1 : String(a.item.name).localeCompare(String(b.item.name)));
+    return { shown: unworn.slice(0, limit), total: unworn.length };
+}
+
+let wearRange = 'all';         // 'all', '30' or '90' (days)
+const rangeWords = () => wearRange === 'all' ? 'so far' : `in the last ${wearRange} days`;
+function wearRangeStart() {
+    if (wearRange === 'all') return '';
+    const d = new Date(); d.setDate(d.getDate() - Number(wearRange));
+    return isoDateKey(d);
 }
 
 let wearUnmarkedPast = [];     // what the "Mark them as worn" button would mark
@@ -61,7 +95,7 @@ let wearUnmarkedPast = [];     // what the "Mark them as worn" button would mark
 async function renderAnalytics() {
     const closet = await Store.getCloset();
     const schedule = await Store.getScheduleDetail();
-    const stats = computeWearStats(closet, schedule, isoDateKey(new Date()));
+    const stats = computeWearStats(closet, schedule, isoDateKey(new Date()), wearRangeStart());
 
     const demoNote = document.getElementById('wear-demo-note');
     if (demoNote) demoNote.classList.toggle('hidden', !closet.some(i => i.demo === true));    // demo pieces are not counted
@@ -80,7 +114,11 @@ async function renderAnalytics() {
 
     const wornGrid = document.getElementById('analytics-most-worn');
     wornGrid.innerHTML = '';
-    const worn = stats.perItem.filter(p => p.worn > 0).sort((a, b) => b.worn - a.worn).slice(0, 4);
+    renderLeastWorn(stats, closet);
+    const { shown: worn, total: wornTotal, tiedExtra } = mostWornPieces(stats.perItem, 4);
+    document.getElementById('analytics-most-worn-note').textContent = worn.length === 0 ? '' :
+        wornTotal <= 4 ? `Pieces you’ve worn ${rangeWords()}, most worn first.` :
+        `Top 4 of ${wornTotal} pieces worn ${rangeWords()}${tiedExtra ? `; ${pluralize(tiedExtra, 'more piece')} tied with the 4th, so they’re shown too` : ''}. Press a piece to see its history.`;
     if (worn.length === 0) {
         // Nothing is worn yet: say what this screen is for, and offer the step that fills it.
         const box = document.createElement('div');
@@ -110,15 +148,33 @@ async function renderAnalytics() {
         wornGrid.appendChild(box);
         return;
     }
-    worn.forEach(p => {
-        wornGrid.innerHTML += `
-            <div class="worn-card">
-                <img src="${itemPhoto(p.item)}" alt="">
-                <span>${escapeHtml(p.item.name)}</span>
-                <span style="font-size:0.7rem; color:var(--text-muted);">Worn ${p.worn}x${p.planned ? ` · planned ${p.planned}x` : ''}</span>
-            </div>
-        `;
-    });
+    worn.forEach(p => wornGrid.appendChild(wearCard(p, `Worn ${p.worn === 1 ? 'once' : p.worn + ' times'}${p.planned ? ` · planned ${p.planned}x` : ''}`)));
+}
+
+// One piece in the stats: its picture, name and a line about wearing. A button: it opens the piece's details and wear history.
+function wearCard(p, line) {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'worn-card';
+    card.title = 'See this piece’s wear history';
+    const img = document.createElement('img'); img.src = itemPhoto(p.item); img.alt = '';
+    const name = document.createElement('span'); name.textContent = p.item.name;
+    const sub = document.createElement('span'); sub.className = 'worn-card-sub'; sub.textContent = line;
+    card.append(img, name, sub);
+    card.addEventListener('click', () => { if (typeof openDetailModal === 'function') openDetailModal(p.item.id); });
+    return card;
+}
+
+function renderLeastWorn(stats, closet) {
+    const grid = document.getElementById('analytics-least-worn');
+    const note = document.getElementById('analytics-least-note');
+    if (!grid) return;
+    grid.innerHTML = '';
+    const { shown, total } = leastWornPieces(stats.perItem, 8);
+    if (closet.filter(i => i.demo !== true).length === 0) { note.textContent = ''; return; }
+    note.textContent = total === 0 ? `Every piece has been worn ${rangeWords()}.` :
+        `${pluralize(total, 'piece')} not worn ${rangeWords()}${total > shown.length ? ` (showing the first ${shown.length}, never worn first)` : ''}. Plan one of these tomorrow, or consider whether you still want it.`;
+    shown.forEach(p => grid.appendChild(wearCard(p, p.lastWorn ? `Last worn ${shortDate(p.lastWorn)}` : 'Never worn')));
 }
 
 // Explicitly marks the listed past outfits as worn (after asking).
