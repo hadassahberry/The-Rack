@@ -128,14 +128,14 @@ async function renderAnalytics() {
         const noPieces = closet.filter(i => i.demo !== true).length === 0;
         if (noPieces) {
             h.textContent = 'Nothing to count yet';
-            p.textContent = 'Wear stats show which of your pieces you wear most and which just sit there. Add some clothes first, then mark outfits as worn in the Planner and the numbers fill in.';
+            p.textContent = 'Add clothes first.';
             box.append(h, p);
             if (typeof emptyClosetActions === 'function') box.appendChild(emptyClosetActions());
         } else {
             h.textContent = 'No wears counted yet';
-            p.textContent = 'Wear stats show which of your pieces you wear most and which just sit there. Plan an outfit for today or a past day in the Planner, then press “Mark as worn” on it (the button appears once an outfit has a piece). Each marked outfit counts once for every piece in it.';
+            p.textContent = 'Mark an outfit as worn.';
             const go = document.createElement('button');
-            go.type = 'button'; go.className = 'primary-btn'; go.textContent = 'Open today in the Planner';
+            go.type = 'button'; go.className = 'primary-btn'; go.textContent = 'Open Planner';
             go.addEventListener('click', () => {
                 document.querySelector('.nav-btn[data-tab="calendar-view"]').click();
                 const today = document.getElementById('today-btn');

@@ -326,7 +326,7 @@ check('the item editor has Pattern (Unknown + five choices) and Pattern strength
 });
 check('the editor hint explains soft scoring and unknowns, in plain words', () => {
     const hint = /<p id="modal-pattern-hint"[^>]*>([^<]*)</.exec(html)[1];
-    assert(/ranks two bold patterns together lower/.test(hint) && /bold pattern with a subtle one as fine/.test(hint) && /Nothing is ruled out/.test(hint) && /never guessed/.test(hint) && /couldn’t check/.test(hint), hint);
+    assert(/two bold patterns rank lower/i.test(hint), hint);
 });
 check('the editor refills both fields, notices a change in them, and saves them only through the patch helpers (so unlabeled pieces are not rewritten)', () => {
     const src = read('js/closet.js');

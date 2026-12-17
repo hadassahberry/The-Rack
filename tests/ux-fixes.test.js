@@ -79,7 +79,7 @@ const describe = extract('js/calendar.js', ['describeCalendarDefaults', 'formatL
 check('the calendar says which unit, which calendars and which city its numbers come from', () => {
     const ny = { city: 'New York', region: 'NY', source: 'default' };
     const t = describe.describeCalendarDefaults({ weatherEnabled: true, hebrewCalendarEnabled: true, publicHolidays: false }, ny, 'F');
-    assert(/Temperatures are daily highs in °F/.test(t) && /candle-lighting/.test(t) && /New York, NY/.test(t) && /a default: set yours in Settings/.test(t));
+    assert(/°F/.test(t) && /candle/.test(t) && /New York, NY/.test(t) && /default: set yours in Settings/.test(t));
     const chosen = describe.describeCalendarDefaults({ weatherEnabled: true, hebrewCalendarEnabled: false }, { city: 'Leeds', region: 'England', source: 'manual' }, 'C');
     assert(/°C/.test(chosen) && !/candle/.test(chosen) && !/default/.test(chosen));
     assert.strictEqual(describe.describeCalendarDefaults({ weatherEnabled: false, hebrewCalendarEnabled: false }, ny, 'F'), '', 'nothing depends on the place');
@@ -138,10 +138,10 @@ check('the button the instructions name exists: New saved outfit (no "Build from
     assert(!/Build from pieces/.test(html + read('js/closet.js') + read('js/calendar.js') + read('js/help-content.js') + read('js/tour.js')));
     assert((html.match(/>New saved outfit</g) || []).length === 3, "the two buttons and the builder's heading all say New saved outfit");
     assert(/Make a saved outfit in the Closet/.test(read('js/calendar.js')), 'the empty saved-outfits note offers the button that makes one');
-    assert(/Make your first saved outfit/.test(read('js/closet.js')));
+    assert(/make.textContent = 'New outfit'/.test(read('js/closet.js')));
 });
 check('the day window says what Mark as worn affects, and the save label says what was saved', () => {
-    assert(/id="worn-explainer"[^>]*>[\s\S]*adds an outfit to your Wear stats/.test(html));
+    assert(/id="worn-explainer"[^>]*>[\s\S]*counts in Wear stats/.test(html));
     const cal = read('js/calendar.js');
     assert(/Adds this outfit to your Wear stats/.test(cal));
     assert(/PLAN_SAVE_LABELS = \{[^}]*'✓ Plan saved'/.test(cal));
@@ -283,12 +283,12 @@ check('a failed photo is reported (never only logged), the tagging window counts
 check('every empty screen says what it is and offers the action that fills it', () => {
     const c = read('js/closet.js'), a = read('js/analytics.js'), cal = read('js/calendar.js');
     // Trips
-    assert(/id="trips-empty"[^>]*class="empty-state"/.test(html) && /id="trips-empty-add-btn"[^>]*>Plan your first trip/.test(html));
+    assert(/id="trips-empty"[^>]*class="empty-state"/.test(html) && /id="trips-empty-add-btn"[^>]*>Add trip/.test(html));
     assert(/trips-empty-add-btn/.test(read('js/trips.js')));
     // Wear stats: with and without pieces
-    assert(/Nothing to count yet/.test(a) && /emptyClosetActions/.test(a) && /No wears counted yet/.test(a) && /Open today in the Planner/.test(a) && /Mark as worn/.test(a));
+    assert(/Nothing to count yet/.test(a) && /emptyClosetActions/.test(a) && /No wears counted yet/.test(a) && /Open Planner/.test(a) && /Mark an outfit as worn/.test(a));
     // Saved outfits (Closet list and Planner)
-    assert(/No saved outfits yet/.test(c) && /Make your first saved outfit/.test(c) && /setBuildMode\(true\)/.test(c));
+    assert(/No saved outfits yet/.test(c) && /New outfit/.test(c) && /setBuildMode\(true\)/.test(c));
     assert(/Make a saved outfit in the Closet/.test(cal));
     // Each Closet kind explains itself and offers a button named for it
     for (const k of ['tops', 'bottoms', 'outerwear', 'shoes', 'dresses', 'accessories']) assert(new RegExp(k + ': \\{ one: ').test(c), k);

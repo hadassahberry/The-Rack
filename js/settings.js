@@ -40,6 +40,8 @@ function syncSettingsUI(prefs) {
     $('pref-christian').checked = prefs.christianHolidays;
     $('pref-christian-style').value = prefs.christianStyle;
     $('pref-hijri').checked = prefs.hijriCalendar;
+    $('pref-tips').checked = prefs.showTips !== false;
+    if (typeof Tips !== 'undefined' && Tips.applyMaster) Tips.applyMaster();
     $('pref-hebrew-date').checked = prefs.showHebrewDate === true;
     const country = publicHolidayCountry(Location.get());
     $('public-hint').textContent = country
@@ -175,6 +177,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     $('pref-christian-style').addEventListener('change', (e) => {
         savePref({ christianStyle: e.target.value });
+    });
+    $('pref-tips').addEventListener('change', (e) => {
+        if (e.target.checked && typeof Tips !== 'undefined') Tips.resetAll();       // turning tips back on starts them afresh
+        savePref({ showTips: e.target.checked });
     });
     $('pref-hebrew-date').addEventListener('change', (e) => {
         savePref({ showHebrewDate: e.target.checked });

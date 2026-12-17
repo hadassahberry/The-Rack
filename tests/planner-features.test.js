@@ -96,7 +96,7 @@ check('the Activity field offers Casual / Work / Formal / Athletic next to recen
 
 check('Help me choose says an unfinished check once, puts feedback on top, and lets long buttons wrap', () => {
     const h = read('js/help-choose.js'), css = read('css/components.css');
-    assert(/choose-gap/.test(h) && /couldn’t be fully checked for/.test(h));
+    assert(/choose-gap/.test(h) && /checks are partial/.test(h) && /chooseGapShown/.test(h));
     assert(!/is-incomplete' : ''\)/.test(h.slice(h.indexOf('patternLine.className'), h.indexOf('patternLine.className') + 200)), 'no yellow incomplete box on the card');
     const top = h.indexOf('choose-feedback'), cards = h.indexOf("cards.className = 'choose-cards'");
     assert(top > 0 && top < cards, 'feedback is drawn before the ideas');

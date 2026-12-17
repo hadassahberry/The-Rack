@@ -41,7 +41,7 @@ const TOURS = {
             { target: () => document.querySelector('#trips-list .trip-card'), title: 'Your trips',
               text: 'Tap a trip to see its days and packing list. It also says how soon it starts.' },
             { target: () => { const d = document.getElementById('trip-detail'); return d && !d.classList.contains('hidden') ? document.getElementById('trip-days') : null; }, title: 'Plan each day',
-              text: 'Press Plan this day to choose outfits. A Back to trip button brings you here again.' },
+              text: 'Press Plan it to choose outfits. A Back to trip button brings you here again.' },
             { target: () => { const d = document.getElementById('trip-detail'); return d && !d.classList.contains('hidden') ? document.getElementById('trip-extra-form') : null; }, title: 'Other things to pack',
               text: 'Add anything that is not an outfit piece, with how many, then print or share the list.' }
         ]

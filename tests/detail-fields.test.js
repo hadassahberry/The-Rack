@@ -67,7 +67,7 @@ check('the labels say what the field is, with no "shoes only" qualifier (it is o
     assert.deepStrictEqual(labels, { warmth: 'Warmth', formality: 'Formality', length: 'Length', fit: 'Fit', layer: 'Layer', coverage: 'Footwear' });
 });
 check('the section tells the owner that only the details that make sense are shown', () => {
-    assert(/Only the details that make sense for this kind of piece are shown\./.test(details));
+    assert(/data-tip="details">Not set = estimated\./.test(details));
 });
 check('the stylesheet puts each field in a column (label above its dropdown), full width, one per row', () => {
     const css = read('css/components.css');

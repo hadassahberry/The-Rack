@@ -570,9 +570,9 @@ function renderCloset() {
         const h = document.createElement('h3');
         h.textContent = `No ${kind} ${why ? why : 'yet'}`.trim();
         const p = document.createElement('p');
-        p.textContent = !about && filtersAreOn() ? `You have ${pluralize(liveCloset.length, 'piece')} in all. Clear the filters to see them, or add something new.`
-            : about ? `${about.what} Add a photo and it will show up here, ready for outfits and Help me choose.`
-            : 'Add some clothes to get started.';
+        p.textContent = !about && filtersAreOn() ? `${pluralize(liveCloset.length, 'piece')} hidden by filters.`
+            : about ? about.what
+            : 'Nothing here yet.';
         const actions = document.createElement('div');
         actions.className = 'closet-empty-actions';
         if (!about && filtersAreOn()) {
@@ -1645,12 +1645,12 @@ function renderSavedOutfitsList() {
         const h = document.createElement('h3'); h.textContent = 'No saved outfits yet';
         const p = document.createElement('p');
         if (liveCloset.length === 0) {
-            p.textContent = 'A saved outfit is a set of pieces you like together, ready to drop onto any day in the Planner. Add some pieces to your closet first, then combine them here.';
+            p.textContent = 'Add clothes first.';
             box.append(h, p);
         } else {
-            p.textContent = 'A saved outfit is a set of pieces you like together, like “Studio casual”, ready to drop onto any day in the Planner in one tap. Pick the pieces, name it and save.';
+            p.textContent = 'Pieces you like together.';
             const make = document.createElement('button');
-            make.type = 'button'; make.className = 'primary-btn'; make.textContent = 'Make your first saved outfit';
+            make.type = 'button'; make.className = 'primary-btn'; make.textContent = 'New outfit';
             make.addEventListener('click', () => setBuildMode(true));
             box.append(h, p, make);
         }

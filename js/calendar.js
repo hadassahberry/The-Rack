@@ -154,12 +154,11 @@ function describeCalendarDefaults(prefs, location, unit) {
     const city = formatLocationLabel(location);
     const isDefault = !location || location.source === 'default';
     const parts = [];
-    if (prefs.weatherEnabled) parts.push(`Temperatures are daily highs in °${unit}`);
-    if (prefs.hebrewCalendarEnabled) parts.push(`🕯 is candle-lighting time, and Jewish holidays are colored`);
-    if (prefs.publicHolidays) parts.push('public holidays are colored green');
+    if (prefs.weatherEnabled) parts.push(`°${unit} highs`);
+    if (prefs.hebrewCalendarEnabled) parts.push('🕯 candle times');
+    if (prefs.publicHolidays) parts.push('green = public holiday');
     if (!parts.length || !city) return '';
-    const lead = parts.join('; ') + '. ';
-    return lead.charAt(0).toUpperCase() + lead.slice(1) + `Location: ${city}${isDefault ? ' (a default: set yours in Settings)' : ''}.`;
+    return `${parts.join(' · ')} · ${city}${isDefault ? ' (default: set yours in Settings)' : ''}`;
 }
 
 // The key to the calendar's colors and marks (drawn once).

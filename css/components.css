@@ -2574,3 +2574,15 @@ body.planning-open .month-grid.view-month .month-cell.selected { padding: 3px 1p
 .help-more > summary { cursor: pointer; color: var(--primary); font-weight: 600; padding: 8px 0; }
 .color-dot { border: 1px solid rgba(0, 0, 0, 0.3); box-sizing: border-box; }      /* white and cream pieces still show their color dot */
 @media (max-width: 640px) { .nav-btn.active { box-shadow: inset 0 3px 0 var(--primary); } }
+
+
+/* ---------- Tips: one master switch, a couple of showings each, and a "?" on each screen ---------- */
+body.tips-off .tip:not(.hidden), .tip.tip-retired { display: none !important; }
+.view-section.tips-forced .tip:not(.hidden) { display: block !important; }
+body.tips-off #settings-view .setting-text small { display: none; }
+.view-help-btn { width: 30px; height: 30px; min-width: 30px; border-radius: 50%; border: 1px solid var(--primary); background: #fff; color: var(--primary); font-weight: 700; cursor: pointer; padding: 0; }
+.view-help-btn[aria-pressed="true"] { background: var(--primary); color: #fff; }
+.trips-header .view-help-btn { margin-left: 8px; }
+
+.help-search { width: 100%; margin: 4px 0 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font: inherit; }
+.help-none { color: var(--text-muted); }

@@ -66,6 +66,7 @@ function refinementOutcome({ action, before, after, clamped }) {
     return '';
 }
 
+let chooseGapShown = false;
 const HelpChoose = (function () {
     const $ = (id) => document.getElementById(id);
     let state = null;          // { kind: 'day' | 'builder', dateKey, box, button, refine, exclude, result }
@@ -261,12 +262,13 @@ const HelpChoose = (function () {
         const total = result.suggestions.length;
         const patternGaps = result.suggestions.filter(s => s.pattern && s.pattern.status === 'incomplete').length;
         const colorGaps = result.suggestions.filter(s => s.color && s.color.status === 'incomplete').length;
-        if (patternGaps || colorGaps) {
-            const what = [patternGaps ? 'patterns' : '', colorGaps ? 'colors' : ''].filter(Boolean).join(' and ');
-            const most = Math.max(patternGaps, colorGaps);
+        // One short line, and only the first time in a visit: it isn't repeated on every run.
+        if ((patternGaps || colorGaps) && !chooseGapShown) {
+            chooseGapShown = true;
+            const what = [patternGaps ? 'pattern' : '', colorGaps ? 'color' : ''].filter(Boolean).join(' and ');
             const gap = document.createElement('p');
             gap.className = 'choose-gap';
-            gap.textContent = `${most === total ? (total === 1 ? 'This idea' : 'These ideas') : `${most} of ${total} ideas`} couldn’t be fully checked for ${what}, because some pieces don’t have that set. Open those pieces in the Closet and fill it in for a full check.`;
+            gap.textContent = `Some pieces have no ${what} set, so checks are partial.`;
             box.appendChild(gap);
         }
 
@@ -274,7 +276,7 @@ const HelpChoose = (function () {
             const none = document.createElement('p');
             none.className = 'choose-empty';
             none.textContent = (state.ctx.items || []).length === 0
-                ? 'Help me choose picks outfits from the pieces in your closet, and your closet is empty. Add some clothes first:'
+                ? 'Your closet is empty.'
                 : (result.notes[0] || 'I couldn’t put an outfit together from your closet yet.');
             box.appendChild(none);
             if ((state.ctx.items || []).length === 0 && typeof emptyClosetActions === 'function') {

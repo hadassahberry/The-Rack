@@ -55,7 +55,7 @@
             <!-- Forgot password: confirm the address first, then say it was sent (js/auth.js). -->
             <div id="auth-reset-panel" class="auth-reset-panel hidden" role="region" aria-label="Reset your password" aria-live="polite">
                 <p id="auth-reset-text" class="auth-reset-text"></p>
-                <p id="auth-reset-help" class="setting-hint hidden">The link in the email works for about an hour. Nothing arrived after a few minutes? Look in your spam, junk or Promotions folder, and check the address above is spelled right.</p>
+                <p id="auth-reset-help" class="setting-hint hidden">The link works for about an hour. Check spam or Promotions.</p>
                 <div class="auth-reset-actions">
                     <button type="button" id="auth-reset-send" class="primary-btn">Send reset email</button>
                     <button type="button" id="auth-reset-resend" class="secondary-btn hidden">Resend email</button>
@@ -130,6 +130,7 @@
             <div class="planner-layout">
                 <div class="calendar-panel">
                     <div class="calendar-top-row">
+                        <button type="button" class="view-help-btn planner-help-btn" aria-label="About this screen" aria-pressed="false">?</button>
                         <div class="month-nav">
                             <button id="prev-month-btn" class="month-arrow" aria-label="Previous month">&lsaquo;</button>
                             <button id="next-month-btn" class="month-arrow" aria-label="Next month">&rsaquo;</button>
@@ -177,10 +178,10 @@
                     <details id="calendar-key" class="calendar-key">
                         <summary>What the colors and marks mean</summary>
                         <ul id="calendar-key-list" class="calendar-key-list"></ul>
-                        <p class="setting-hint">Tap a day to open it. Holidays shown in the day’s window can be opened for a short explanation.</p>
+                        <p class="setting-hint tip" data-tip="key">Tap a day to open it.</p>
                     </details>
                     <!-- What the temperatures, candle times and holiday colors on the days are based on (city, unit, calendars). -->
-                    <p id="calendar-defaults-note" class="weather-legend calendar-defaults-note hidden">
+                    <p id="calendar-defaults-note" class="weather-legend calendar-defaults-note tip hidden" data-tip="cal-defaults">
                         <span id="calendar-defaults-text"></span>
                         <button id="calendar-defaults-btn" class="link-btn" type="button">Change in Settings</button>
                     </p>
@@ -205,7 +206,7 @@
 
                     <div id="planning-items" class="planning-items"></div>
                     <!-- Shown when an outfit on today or a past day can be marked as worn (js/calendar.js). -->
-                    <p id="worn-explainer" class="setting-hint worn-explainer hidden"><strong>Mark as worn</strong> adds an outfit to your Wear stats. Planning an outfit on its own doesn’t count.</p>
+                    <p id="worn-explainer" class="setting-hint worn-explainer tip hidden" data-tip="worn"><strong>Worn</strong> counts in Wear stats.</p>
                     <!-- Past days only: an outfit added to a day that has passed starts as worn, unless this is off. -->
                     <label id="past-worn-row" class="past-worn-row hidden"><input type="checkbox" id="past-worn-default" checked> Mark outfits I add to this past day as worn</label>
                     <button id="add-outfit-btn" class="link-btn add-outfit-btn" type="button">+ Add an outfit</button>
@@ -232,7 +233,7 @@
         <!-- Closet View -->
         <section id="closet-view" class="view-section">
             <div class="closet-header-actions">
-                <h2>Your closet</h2>
+                <h2>Your closet <button type="button" class="view-help-btn" aria-label="About this screen" aria-pressed="false">?</button></h2>
                 <div class="closet-header-controls">
                     <select id="season-filter" class="filter-dropdown" aria-label="Filter by season">
                         <option value="all">Show every season</option>
@@ -347,14 +348,14 @@
         <section id="trips-view" class="view-section">
             <div class="trips-header">
                 <h2>Trips</h2>
-                <button type="button" id="trip-add-btn" class="primary-btn">+ Add a trip</button>
+                <button type="button" id="trip-add-btn" class="primary-btn">Add trip</button>
+                <button type="button" class="view-help-btn" aria-label="About this screen" aria-pressed="false">?</button>
             </div>
-            <p class="setting-hint">Plan what to wear on a trip with the Planner and Help me choose. A trip day&rsquo;s weather is the forecast for the trip&rsquo;s destination, never your home location.</p>
+            <p class="setting-hint tip" data-tip="trips-intro">Weather is the destination’s forecast.</p>
             <p id="trip-notice" class="setting-hint hidden" role="status"></p>
             <div id="trips-empty" class="empty-state">
                 <h3>No trips yet</h3>
-                <p>A trip is a few days away from home. Choose a destination and the dates: The Rack shows that place&rsquo;s forecast for each day, lets you plan an outfit per day, and works out what to pack from those outfits.</p>
-                <button type="button" id="trips-empty-add-btn" class="primary-btn">Plan your first trip</button>
+                <button type="button" id="trips-empty-add-btn" class="primary-btn">Add trip</button>
             </div>
             <div id="trips-list" class="trips-list"></div>
 
@@ -397,8 +398,8 @@
 
         <!-- Analytics / Wear stats view -->
         <section id="analytics-view" class="view-section">
-            <h2>Wear stats</h2>
-            <p class="setting-hint">Only outfits you mark as worn count here. Planning an outfit doesn't. “Outfits planned ahead” counts only outfits that already have pieces.</p>
+            <div class="trips-header"><h2>Wear stats</h2><button type="button" class="view-help-btn" aria-label="About this screen" aria-pressed="false">?</button></div>
+            <p class="setting-hint tip" data-tip="wear-intro">Only outfits marked as worn count.</p>
             <div class="wear-range" role="group" aria-label="Time range for wear stats">
                 <button type="button" class="tab-btn" data-range="30" aria-pressed="false">Last 30 days</button>
                 <button type="button" class="tab-btn" data-range="90" aria-pressed="false">Last 90 days</button>
@@ -423,33 +424,32 @@
                 </div>
             </div>
 
-            <p id="wear-demo-note" class="setting-hint hidden">Demo pieces (the samples labeled Demo) aren&rsquo;t counted here.</p>
+            <p id="wear-demo-note" class="setting-hint tip hidden" data-tip="wear-demo">Demos aren’t counted.</p>
 
             <div id="wear-unmarked" class="wear-unmarked hidden">
                 <p id="wear-unmarked-text"></p>
-                <button id="wear-mark-past-btn" class="secondary-btn" type="button">Mark them as worn</button>
+                <button id="wear-mark-past-btn" class="secondary-btn" type="button">Mark worn</button>
             </div>
 
             <h3 class="section-subhead">Most worn pieces</h3>
-            <p id="analytics-most-worn-note" class="setting-hint"></p>
+            <p id="analytics-most-worn-note" class="setting-hint tip" data-tip="wear-most"></p>
             <div id="analytics-most-worn" class="analytics-worn-grid"></div>
 
             <h3 class="section-subhead">Never worn, or not worn lately</h3>
-            <p id="analytics-least-note" class="setting-hint"></p>
+            <p id="analytics-least-note" class="setting-hint tip" data-tip="wear-least"></p>
             <div id="analytics-least-worn" class="analytics-worn-grid"></div>
         </section>
 
         <!-- Settings View -->
         <section id="settings-view" class="view-section">
             <div class="settings-page">
-                <h2>Settings</h2>
+                <h2>Settings <button type="button" class="view-help-btn" aria-label="About this screen" aria-pressed="false">?</button></h2>
                 <!-- Settings save as you change them: Saving... / Saved / Couldn't save - try again. -->
                 <p id="settings-save-status" class="save-status settings-save-status hidden" role="status" aria-live="polite"></p>
 
                 <div class="settings-card" id="help-card">
                     <h3>How to use The Rack</h3>
-                    <p class="setting-hint">A short guide to adding clothes, planning outfits and tracking what you wear. You can also open it anytime from the Help button at the top of every page.</p>
-                    <button id="settings-help-btn" class="secondary-btn" type="button">Show getting started</button>
+                    <button id="settings-help-btn" class="secondary-btn" type="button">Open help</button>
                 </div>
 
                 <div class="settings-card" id="location-card">
@@ -463,14 +463,14 @@
                         <button id="city-search-btn" class="primary-btn" type="button">Save city</button>
                     </div>
                     <div id="city-suggest-list" class="city-suggest-list hidden" role="group" aria-label="Matching places"></div>
-                    <p id="city-help" class="setting-hint">Type a city (add the state or country if it isn’t found), then press Save city or Enter. Or let your device find you:</p>
-                    <button id="use-location-btn" class="secondary-btn" type="button">Use my current location</button>
+                    <p id="city-help" class="setting-hint tip" data-tip="city">Add the state or country if it isn’t found.</p>
+                    <button id="use-location-btn" class="secondary-btn" type="button">Use my location</button>
                     <p id="location-status" class="setting-hint" role="status"></p>
                 </div>
 
                 <div class="settings-card" id="calendars-card">
                     <h3>Calendars</h3>
-                    <p class="setting-hint">Choose which holidays and dates appear on your calendar. Anything switched off is hidden everywhere.</p>
+                    <p class="setting-hint tip" data-tip="calendars">Anything off is hidden.</p>
                     <label class="setting-row" for="pref-hebrew">
                         <span class="setting-text">
                             <strong>Hebrew calendar</strong>
@@ -538,10 +538,16 @@
                             <option value="C">&deg;C</option>
                         </select>
                     </div>
+                    <label class="setting-row" for="pref-tips">
+                        <span class="setting-text">
+                            <strong>Show tips and explanations</strong>
+                        </span>
+                        <input type="checkbox" id="pref-tips" class="switch" role="switch">
+                    </label>
                     <label class="setting-row" for="pref-photos">
                         <span class="setting-text">
                             <strong>Outfit photos</strong>
-                            <small>Show small photos of the planned pieces on each calendar day. Off shows names instead.</small>
+                            <small>Off shows names.</small>
                         </span>
                         <input type="checkbox" id="pref-photos" class="switch" role="switch">
                     </label>
@@ -599,7 +605,7 @@
 
                 <div class="settings-card">
                     <h3>Your data</h3>
-                    <p class="setting-hint">Export saves everything in one .json file: your pieces with their photos, planned days, saved outfits, trips and settings. Import adds what is in such a file back; nothing you already have is replaced. Your account stays either way.</p>
+                    <p class="setting-hint tip" data-tip="data">Export is one .json file. Import adds; nothing is replaced.</p>
                     <div class="data-actions">
                         <button id="export-data-btn" class="secondary-btn" type="button">Export everything (.json)</button>
                         <button id="import-data-btn" class="secondary-btn" type="button">Import from a file…</button>
@@ -642,7 +648,7 @@
         <div class="modal-content">
             <h3 id="clear-data-title">Clear your closet?</h3>
             <p id="clear-data-summary" class="delete-warning"></p>
-            <p class="delete-note">This can't be undone. Your account and settings stay. Tip: use &ldquo;Export everything&rdquo; first if you want a backup.</p>
+            <p class="delete-note">This can't be undone. Export first for a backup.</p>
             <div id="clear-data-error" class="auth-error hidden"></div>
             <div class="modal-actions">
                 <button id="clear-data-confirm-btn" class="danger-btn" type="button">Clear everything</button>
@@ -817,7 +823,7 @@
                     <button type="submit" id="link-import-find-btn" class="primary-btn">Find photos</button>
                 </div>
             </form>
-            <p id="link-import-hint" class="setting-hint">It works with many stores, not all. You choose which photo to keep.</p>
+            <p id="link-import-hint" class="setting-hint tip" data-tip="link">Works with many stores.</p>
             <div id="link-import-status" class="link-import-status" role="status" aria-live="polite"></div>
             <div id="link-import-error" class="auth-error hidden" role="alert"></div>
 
@@ -925,7 +931,7 @@
                 <h3 id="edit-modal-title">Edit piece details</h3>
                 <button type="button" id="edit-close-btn" class="modal-close-btn" aria-label="Close without saving">&times;</button>
             </div>
-            <p id="edit-tag-lead" class="setting-hint edit-tag-lead hidden">This piece is new. Check its name, kind, season and occasion, then save: Help me choose only uses pieces you&rsquo;ve saved here.</p>
+            <p id="edit-tag-lead" class="setting-hint edit-tag-lead hidden">New piece: check its details, then save.</p>
             <!-- Choose what part of the photo shows: drag to move, zoom to focus on one piece. -->
             <div id="crop-frame" class="crop-frame" tabindex="0" role="group"
                  aria-label="Photo framing. Drag the photo to move it. Plus and minus keys zoom.">
@@ -935,7 +941,7 @@
                 <label for="crop-zoom">Zoom</label>
                 <input type="range" id="crop-zoom" min="100" max="400" value="100" step="1">
             </div>
-            <p class="setting-hint crop-hint">Drag the photo to choose what shows. Zoom in to focus on one piece, like just the shirt.</p>
+            <p class="setting-hint crop-hint tip" data-tip="crop">Drag to move, zoom to focus.</p>
             <div class="photo-actions">
                 <button type="button" id="replace-photo-btn" class="secondary-btn">Replace photo&hellip;</button>
                 <button type="button" id="remove-photo-btn" class="secondary-btn">Remove photo</button>
@@ -972,14 +978,14 @@
                 <option value="spring">Spring</option>
                 <option value="fall">Fall</option>
             </select>
-            <p id="modal-season-hint" class="setting-hint">Help me choose never puts a summer piece and a winter piece in one outfit. All-season goes with both. Spring and fall pieces go with either.</p>
+            <p id="modal-season-hint" class="setting-hint tip" data-tip="season">Summer and winter pieces never share an outfit.</p>
             <label for="modal-status">Status</label>
             <select id="modal-status">
                 <option value="ready">Ready to wear</option>
                 <option value="laundry">In the laundry</option>
                 <option value="archived">Archived</option>
             </select>
-            <p class="setting-hint">Help me choose skips pieces in the laundry. Archived pieces are left out of Help me choose, the builder and the Planner’s piece list; nothing is deleted.</p>
+            <p class="setting-hint tip" data-tip="status">Laundry and archived pieces are skipped.</p>
             <span id="modal-color-label" class="modal-label">Color <span id="modal-color-name" class="color-name"></span></span>
             <div id="modal-color-swatches" class="swatch-row" role="radiogroup" aria-labelledby="modal-color-label"></div>
             <button type="button" id="modal-custom-color-btn" class="link-btn">Pick another color&hellip;</button>
@@ -989,7 +995,7 @@
             <div id="modal-other-colors" class="other-colors" role="group" aria-labelledby="modal-other-colors-label"></div>
             <button type="button" id="modal-add-color-btn" class="link-btn other-colors-add">+ Add another color</button>
             <p id="modal-colors-note" class="category-note hidden" role="status"></p>
-            <p id="modal-colors-hint" class="setting-hint">A pattern can have several colors. Help me choose checks that a solid piece goes with every color in a patterned one.</p>
+            <p id="modal-colors-hint" class="setting-hint tip" data-tip="colors">Used to match solids with patterns.</p>
             <!-- Used when Help me choose scores how patterns go together. A piece with no pattern saved is "Unknown": it is never treated as solid. -->
             <label for="modal-pattern">Pattern</label>
             <select id="modal-pattern" aria-describedby="modal-pattern-note modal-pattern-hint">
@@ -1008,7 +1014,7 @@
                 <option value="subtle">Subtle</option>
                 <option value="bold">Bold</option>
             </select>
-            <p id="modal-pattern-hint" class="setting-hint">Help me choose ranks two bold patterns together lower, and treats a bold pattern with a subtle one as fine. Nothing is ruled out. Anything left as Unknown is never guessed: it will say when it couldn’t check how patterns fit.</p>
+            <p id="modal-pattern-hint" class="setting-hint tip" data-tip="pattern">Two bold patterns rank lower.</p>
             <details id="modal-care" class="modal-details">
                 <summary>Brand, size, price and notes (optional)</summary>
                 <label for="modal-brand">Brand</label>
@@ -1024,7 +1030,7 @@
             <!-- Used by Help me choose. Anything left as "Not set" is estimated from the category, season and occasion. -->
             <details id="modal-details" class="modal-details">
                 <summary>More details (optional)</summary>
-                <p class="setting-hint">These help Help me choose pick outfits. Only the details that make sense for this kind of piece are shown. Anything you leave as “Not set” is estimated from the category, season and occasion.</p>
+                <p class="setting-hint tip" data-tip="details">Not set = estimated.</p>
                 <div class="detail-field" id="detail-warmth">
                     <label for="modal-warmth">Warmth</label>
                     <select id="modal-warmth">
@@ -1134,6 +1140,7 @@
     <script src="js/help-content.js"></script>
     <script src="js/item-name.js"></script>
     <script src="js/piece-detail.js"></script>
+    <script src="js/tips.js"></script>
     <script src="js/data-import.js"></script>
     <script src="js/toast.js"></script>
     <script src="js/closet-filters.js"></script>

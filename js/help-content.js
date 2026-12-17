@@ -12,41 +12,22 @@ const HELP_CONTENT = {
     ],
     // `link`: whether "Add from a link" exists yet (it only appears once its server is set up).
     details: (link = false) => [
-        {
-            heading: 'Add clothes',
-            text: `Press + Add clothes at the top of the page to upload a photo (or take one${link ? ', or add one from a store’s product page' : ''}). ` +
-                'Give each piece a name and check its category, occasion and season. Pieces marked “needs tagging” are waiting for you to check them in the Closet.'
-        },
-        {
-            heading: 'Plan an outfit',
-            text: 'In the Planner, click a day (or press Enter on it), then pick pieces from your closet or apply a saved outfit. ' +
-                'A day can hold several outfits, each with an optional activity such as “Class”. Not sure what to wear? Press Help me choose for ideas from your own closet. Planning an outfit does not record that you wore it.'
-        },
-        {
-            heading: 'Mark it as worn',
-            text: 'To record a wear, open today or a past day in the Planner and press Mark as worn on an outfit that has pieces (the button appears once it has at least one). ' +
-                'Future days can’t be marked. Only outfits you mark count, and they are what Wear stats is built from.'
-        },
-        {
-            heading: 'See what you wear',
-            text: 'The Wear stats tab shows Total item wears (each piece in a worn outfit counts as one wear), your most-worn pieces and the kind of piece you wear most. ' +
-                'Past plans you never marked are not counted; Wear stats lists them and lets you mark them if you did wear them.'
-        },
-        {
-            heading: 'Need this again?',
-            text: 'Press the ? Help button at the top of any page, or open Settings and choose How to use The Rack.'
-        }
+        { heading: 'Add clothes', text: `Press Add clothes to upload a photo${link ? ', take one or add a store product page' : ' or take one'}. Check its name, kind, season and occasion. “Needs tagging” pieces are waiting for that check.` },
+        { heading: 'Plan an outfit', text: 'Open a day in the Planner, then pick pieces or use a saved outfit. A day can hold several outfits. Help me choose suggests from your own closet.' },
+        { heading: 'Mark it as worn', text: 'Planning an outfit does not record that you wore it. Open today or a past day in the Planner and press Mark as worn on an outfit that has pieces. Worn outfits feed Wear stats.' },
+        { heading: 'See what you wear', text: 'Wear stats shows total wears, most-worn pieces and pieces not worn lately. Unmarked past plans are listed so you can mark them.' },
+        { heading: 'Need this again?', text: 'Press the Help button at the top of any page, or find it in Settings.' }
     ]
 };
 
 // More topics, each folded away under "More help" so the quick guide above stays short. Only shown in the full window.
 HELP_CONTENT.topics = [
-    { heading: 'Saved outfits', text: 'In the Closet, press New saved outfit, tap the pieces, name it and save. Tap a saved outfit to rename it, add it to a day, change its pieces or delete it. Open a day in the Planner and tap a saved outfit there to use it.' },
-    { heading: 'Trips and packing', text: 'In Trips, add a destination and dates. Each trip day shows the destination’s forecast. Use Plan this day to choose outfits, and the packing list fills itself with the pieces you planned. You can add other things to pack (with how many), tick things off, and print or share the list.' },
-    { heading: 'Settings: location, weather and calendars', text: 'In Settings, set your city once and it is used for the weather forecast, candle-lighting times and your country’s holidays. Turn on only the calendars you want (Hebrew, public, Christian, Hijri). Anything switched off is hidden and never requested.' },
-    { heading: 'Photo tips', text: 'Lay the piece flat, or hang it against a plain background in good light, with the whole piece in the frame. The Rack does not remove backgrounds. In the piece’s window you can drag and zoom the photo to focus on just that piece, or replace it. Photos stay in your account and are not sent to any picture service.' },
-    { heading: 'Repeat warnings', text: 'The Planner can warn when you plan a piece you wore or planned recently. In Settings you choose how far back to look and which kinds of piece count. A warning is only a heads-up; you can switch it off for one outfit.' },
-    { heading: 'Deleting', text: 'Deleting a piece also takes it out of planned days and saved outfits, and the confirmation says how many. Right after any deletion a message with Undo stays for a few seconds. Settings → Your data can export everything to a file, import it again, or clear your closet.' }
+    { heading: 'Saved outfits', text: 'Closet → New outfit: tap pieces, name it, save. Tap a saved outfit to rename, plan, change or delete it.' },
+    { heading: 'Trips and packing', text: 'Add a trip, plan its days, and the packing list fills itself. Add extras, tick things off, print or share.' },
+    { heading: 'Settings: location, weather, calendars', text: 'Set your city once; it drives weather, candle times and holidays. Turn on only the calendars you want.' },
+    { heading: 'Photo tips', text: 'Plain background, good light, whole piece in frame. Backgrounds are not removed. Drag and zoom the photo in the piece’s window. Photos are never sent to a picture service.' },
+    { heading: 'Repeat warnings', text: 'The Planner warns when you plan a piece worn recently. Settings sets how far back and which kinds count.' },
+    { heading: 'Deleting and backups', text: 'Deleting a piece removes it from plans and saved outfits; Undo appears for a few seconds. Settings → Your data exports, imports or clears.' }
 ];
 
 // Draws the help into `container`. full: false = just the three steps (the welcome card);
@@ -62,6 +43,9 @@ function renderGettingStarted(container, { full = false, link = false } = {}) {
     });
     container.appendChild(list);
     if (!full) return;
+    const search = document.createElement('input');
+    search.type = 'search'; search.className = 'help-search'; search.placeholder = 'Search help'; search.setAttribute('aria-label', 'Search help');
+    container.appendChild(search);
     HELP_CONTENT.details(link).forEach(d => {
         const block = document.createElement('div');
         block.className = 'help-detail';

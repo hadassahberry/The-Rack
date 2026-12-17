@@ -168,9 +168,9 @@ const Trips = (function () {
             else if (day.outfits.length === 0) plan.textContent = 'Nothing planned yet';
             else plan.textContent = day.outfits.map(o => (o.label ? `${o.label}: ` : '') + o.pieces.join(', ')).join('  ·  ');
             row.appendChild(plan);
-            const btn = el('button', 'secondary-btn trip-plan-btn', day.outfits.length ? 'Open this day' : 'Plan this day');
+            const btn = el('button', 'secondary-btn trip-plan-btn', day.outfits.length ? 'Open' : 'Plan it');
             btn.type = 'button';
-            btn.setAttribute('aria-label', `${day.outfits.length ? 'Open' : 'Plan'} ${day.label} in the Planner`);
+            btn.setAttribute('aria-label', `${day.outfits.length ? 'Open' : 'Plan'} ${day.label}`);
             btn.addEventListener('click', () => planDay(day.date));
             row.appendChild(btn);
             days.appendChild(row);
@@ -181,8 +181,8 @@ const Trips = (function () {
         const box = $('trip-pack-list');
         box.innerHTML = '';
         $('trip-pack-summary').textContent = !ready ? 'Loading your closet and plans…'
-            : plan.total === 0 ? 'Nothing to pack yet. Plan outfits on this trip’s days (use Plan this day, and Help me choose if you like) and the pieces appear here.'
-            : `${plan.packed} of ${plan.total} ${plan.total === 1 ? 'piece' : 'pieces'} packed. Each piece is listed once, with every day it is used.`;
+            : plan.total === 0 ? 'Nothing to pack yet.'
+            : `${plan.packed} of ${plan.total} ${plan.total === 1 ? 'piece' : 'pieces'} packed.`;
         plan.groups.forEach(group => {
             const h = el('h4', 'trip-pack-group', CATEGORY_LABELS[group.category] || group.category);
             const ul = el('ul', 'trip-pack-items');
@@ -325,7 +325,7 @@ const Trips = (function () {
     function updateSummaryOnly() {
         const trip = selected(); if (!trip) return;
         const plan = packingFor(trip);
-        $('trip-pack-summary').textContent = `${plan.packed} of ${plan.total} ${plan.total === 1 ? 'piece' : 'pieces'} packed. Each piece is listed once, with every day it is used.`;
+        $('trip-pack-summary').textContent = `${plan.packed} of ${plan.total} ${plan.total === 1 ? 'piece' : 'pieces'} packed.`;
     }
 
     // ---- the trip form ----
