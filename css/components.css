@@ -491,13 +491,18 @@ button.month-cell {
     .cell-groups > .cell-group { flex: 0 0 auto; }
     .cell-groups.multi { --box-pad: 10px; }          /* the little box's padding + border */
 
+    /* The pieces of an outfit form a grid: one column head to toe, or (month view, a lone outfit of 3+ pieces) two columns. */
+    .cell-group { --cols: 1; --rows: var(--n, 1); }
+    .month-grid.view-month .cell-group { --cols: var(--pcols, 1); --rows: var(--prows, var(--n, 1)); }
+    .cell-photos { display: grid; grid-template-columns: repeat(var(--cols, 1), max-content); justify-content: center; align-content: start; }
+
     /* Never smaller than 28px: past that a photo can't be told apart. */
     .cell-thumb,
     .cell-more {
         width: 56px;                                   /* for a browser without container units */
         width: max(28px, min(
-            calc((100cqw - 1px - (var(--per-row, 1) - 1) * 6px) / var(--per-row, 1) - var(--box-pad, 0px)),
-            calc((var(--stack) - (var(--n, 1) - 1) * 4px) / var(--n, 1)),
+            calc(((100cqw - 1px - (var(--per-row, 1) - 1) * 6px) / var(--per-row, 1) - var(--box-pad, 0px) - (var(--cols, 1) - 1) * 4px) / var(--cols, 1)),
+            calc((var(--stack) - (var(--rows, 1) - 1) * 4px) / var(--rows, 1)),
             var(--thumb-max)));
         max-width: none;
     }
@@ -2801,8 +2806,10 @@ html[data-theme="dark"] .brand-logo { filter: brightness(0) invert(0.9) sepia(0.
 /* Photos scale with the day: on a wide window the days are square-ish and the outfit fills most of it (the photo sizes above are
    measured from the day's own width); on a phone they stay compact. */
 @media (min-width: 1000px) {
-    .month-grid.view-month .month-cell { aspect-ratio: 1 / 1.2; }
-    .month-grid.view-2weeks .month-cell { aspect-ratio: 1 / 1.25; }
+    /* square-ish days, but never shorter than their own content (a long holiday name must not push the photos out of the day) */
+    .month-grid.view-month .month-cell { aspect-ratio: 1 / 1.2; min-height: min-content; }
+    .month-grid .cell-items { flex-shrink: 0; }          /* the photos keep their height; the day grows instead of squeezing them */
+    .month-grid.view-2weeks .month-cell { aspect-ratio: 1 / 1.25; min-height: min-content; }
 }
 
 

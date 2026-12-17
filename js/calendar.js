@@ -464,6 +464,11 @@ function buildCellItems(outfits, closetById, showPhotos) {
     if (showPhotos) {
         box.style.setProperty('--per-row', String(Math.min(2, Math.max(1, withPieces))));   // outfits beyond two wrap underneath
         box.style.setProperty('--n', String(tallestStack));
+        // A lone outfit of three or more pieces is laid out in two columns (2 x 2 for four) so each photo is about half the day's width,
+        // instead of one narrow column of tiny ones. With several outfits side by side each already has only its share of the width.
+        const cols = withPieces <= 1 && tallestStack >= 3 ? 2 : 1;
+        box.style.setProperty('--pcols', String(cols));
+        box.style.setProperty('--prows', String(Math.ceil(tallestStack / cols)));
     }
     return box;
 }

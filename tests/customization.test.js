@@ -140,6 +140,13 @@ check('day picker: Most rested is strictly by last-worn date (never worn first);
     assert.deepStrictEqual(sortByWear(pair, 'rested', own).map(p => p.id), ['t1', 't2']);
     assert(!/collapseDuplicatePieces/.test(read('js/calendar.js')), 'no merging of look-alike pieces');
 });
+check('a lone outfit of 3+ pieces is a two-column grid in the month; the photo box never squeezes; the day is never shorter than its content', () => {
+    const cal = read('js/calendar.js'), css = read('css/components.css');
+    assert(/withPieces <= 1 && tallestStack >= 3 \? 2 : 1/.test(cal) && /--pcols/.test(cal) && /--prows/.test(cal));
+    assert(/tallestStack = Math\.max\(tallestStack, photos\.children\.length\);[^\n]*\n\s*if \(tick\)/.test(cal), 'the worn check is not counted as a photo');
+    assert(/\.cell-photos \{ display: grid; grid-template-columns: repeat\(var\(--cols, 1\), max-content\)/.test(css));
+    assert(/var\(--rows, 1\)/.test(css) && /\.month-grid \.cell-items \{ flex-shrink: 0; \}/.test(css) && /view-month \.month-cell \{ aspect-ratio: 1 \/ 1\.2; min-height: min-content; \}/.test(css));
+});
 check('defaults come from the device; a saved choice always wins', () => {
     assert.strictEqual(resolveWeekStart('mon'), 'mon'); assert.strictEqual(resolveWeekStart('sun'), 'sun');
     assert.strictEqual(resolveTimeFormat('24'), '24'); assert.strictEqual(resolveTimeFormat('12', 'de-DE'), '12');
