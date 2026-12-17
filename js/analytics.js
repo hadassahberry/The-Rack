@@ -57,8 +57,24 @@ if (typeof document !== 'undefined') {
         document.querySelectorAll('.nav-btn').forEach(btn => {
             if (btn.dataset.tab === 'analytics-view') btn.addEventListener('click', renderAnalytics);
         });
+        const saved = UIMemory.get('wearStats', null);
+        if (saved) { wearRange = saved.range || 'all'; wearCustomSince = saved.since || ''; wearLately = Number(saved.lately) || 0; Object.assign(wearModulesOff, saved.off || {}); }
+        const remember = () => UIMemory.set('wearStats', { range: wearRange, since: wearCustomSince, lately: wearLately, off: { ...wearModulesOff } });
+        const syncControls = () => {
+            document.querySelectorAll('.wear-range .tab-btn').forEach(b => { const on = b.dataset.range === wearRange; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
+            const since = document.getElementById('wear-custom-since');
+            since.classList.toggle('hidden', wearRange !== 'custom'); since.value = wearCustomSince;
+            document.getElementById('wear-lately').value = String(wearLately);
+            document.querySelectorAll('[data-wear-module]').forEach(c => { c.checked = !wearModulesOff[c.dataset.wearModule]; });
+            document.querySelectorAll('[data-wear-box]').forEach(b => b.classList.toggle('hidden', !!wearModulesOff[b.dataset.wearBox]));
+        };
+        syncControls();
+        document.getElementById('wear-custom-since').addEventListener('change', (e) => { wearCustomSince = e.target.value; remember(); renderAnalytics(); });
+        document.getElementById('wear-lately').addEventListener('change', (e) => { wearLately = Number(e.target.value) || 0; remember(); renderAnalytics(); });
+        document.querySelectorAll('[data-wear-module]').forEach(c => c.addEventListener('change', () => { wearModulesOff[c.dataset.wearModule] = !c.checked; remember(); syncControls(); }));
         document.querySelectorAll('.wear-range .tab-btn').forEach(btn => btn.addEventListener('click', () => {
             wearRange = btn.dataset.range;
+            remember(); syncControls();
             document.querySelectorAll('.wear-range .tab-btn').forEach(b => { b.classList.toggle('active', b === btn); b.setAttribute('aria-pressed', String(b === btn)); });
             renderAnalytics();
         }));
@@ -82,9 +98,21 @@ function leastWornPieces(perItem, limit = 8) {
     return { shown: unworn.slice(0, limit), total: unworn.length };
 }
 
-let wearRange = 'all';         // 'all', '30' or '90' (days)
-const rangeWords = () => wearRange === 'all' ? 'so far' : `in the last ${wearRange} days`;
+let wearRange = 'all';         // 'all', '30', '90' (days) or 'custom' (since a date)
+let wearCustomSince = '';
+let wearLately = 0;            // 0: "not worn lately" follows the range; else days (Customize)
+const wearModulesOff = {};     // { totals|most|least: true } the modules the person hid (Customize)
+const rangeWords = () => wearRange === 'all' ? 'so far' : wearRange === 'custom' ? (wearCustomSince ? `since ${shortDate(wearCustomSince)}` : 'so far') : `in the last ${wearRange} days`;
+
+// Pieces with no wear in the last `days` days (never worn first, then the longest ago). Pure.
+function notWornSince(perItem, todayKey, days, limit = 8) {
+    const cut = new Date(todayKey + 'T12:00:00'); cut.setDate(cut.getDate() - days);
+    const cutKey = cut.getFullYear() + '-' + String(cut.getMonth() + 1).padStart(2, '0') + '-' + String(cut.getDate()).padStart(2, '0');
+    const list = perItem.filter(p => !p.lastWorn || p.lastWorn < cutKey).sort((a, b) => (a.lastWorn || '').localeCompare(b.lastWorn || '') || String(a.item.name).localeCompare(String(b.item.name)));
+    return { shown: list.slice(0, limit), total: list.length };
+}
 function wearRangeStart() {
+    if (wearRange === 'custom') return /^\d{4}-\d{2}-\d{2}$/.test(wearCustomSince) ? wearCustomSince : '';
     if (wearRange === 'all') return '';
     const d = new Date(); d.setDate(d.getDate() - Number(wearRange));
     return isoDateKey(d);
@@ -170,10 +198,11 @@ function renderLeastWorn(stats, closet) {
     const note = document.getElementById('analytics-least-note');
     if (!grid) return;
     grid.innerHTML = '';
-    const { shown, total } = leastWornPieces(stats.perItem, 8);
+    const { shown, total } = wearLately > 0 ? notWornSince(stats.perItem, isoDateKey(new Date()), wearLately, 8) : leastWornPieces(stats.perItem, 8);
     if (closet.filter(i => i.demo !== true).length === 0) { note.textContent = ''; return; }
-    note.textContent = total === 0 ? `Every piece has been worn ${rangeWords()}.` :
-        `${pluralize(total, 'piece')} not worn ${rangeWords()}${total > shown.length ? ` (showing the first ${shown.length}, never worn first)` : ''}. Plan one of these tomorrow, or consider whether you still want it.`;
+    const when = wearLately > 0 ? `in the last ${wearLately} days` : rangeWords();
+    note.textContent = total === 0 ? `Every piece has been worn ${when}.` :
+        `${pluralize(total, 'piece')} not worn ${when}${total > shown.length ? ` (showing the first ${shown.length}, never worn first)` : ''}. Plan one of these tomorrow, or consider whether you still want it.`;
     shown.forEach(p => grid.appendChild(wearCard(p, p.lastWorn ? `Last worn ${shortDate(p.lastWorn)}` : 'Never worn')));
 }
 
@@ -207,11 +236,11 @@ async function markPastOutfitsWorn() {
         await confirmDialog({ title: 'Couldn’t mark them', message: 'Something went wrong. Please try again.', confirmLabel: 'OK', cancelLabel: '', danger: false });
     } finally {
         btn.disabled = false;
-        btn.textContent = 'Mark them as worn';
+        btn.textContent = 'Mark worn';
     }
     renderAnalytics();
 }
 
 if (typeof module !== 'undefined') {
-    module.exports = { computeWearStats };
+    module.exports = { computeWearStats, notWornSince };
 }

@@ -2654,3 +2654,9 @@ html.colorblind .cell-note-public::before { content: '▲ '; }
 html.colorblind .cell-note-christian::before { content: '✚ '; }
 html.colorblind .cell-note-islamic::before { content: '☾ '; }
 html.colorblind .month-cell.in-trip .cell-trip { font-weight: 700; }
+
+
+.wear-customize { margin: 8px 0 12px; }
+.wear-customize summary { cursor: pointer; font-weight: 600; color: var(--primary); min-height: 40px; display: flex; align-items: center; }
+.wear-customize-body { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.wear-since { padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; font: inherit; background: var(--surface); color: var(--text-main); }
