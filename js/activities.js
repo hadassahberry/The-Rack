@@ -92,6 +92,29 @@ function activitiesWithSuggestions(recent, hiddenKeys = []) {
     return [...mine, ...extra];
 }
 
+// The weekday default for a new outfit: the activity chosen for that weekday in Settings → My week ('' if none).
+function weekdayActivityFor(dateKey, weekdayActivities) {
+    const dow = new Date(dateKey + 'T12:00:00').getDay();
+    return cleanActivity((weekdayActivities || {})[dow]);
+}
+
+// Learning silently: the same activity on this weekday three weeks running (dateKey and the two same-weekday dates before it)
+// is offered ONCE as that weekday's default. Returns { dow, label } or null. offered: weekdays already offered; existing: the defaults.
+function learnWeekdayDefault(scheduleByDate, dateKey, existing, offered) {
+    const base = new Date(dateKey + 'T12:00:00');
+    const dow = base.getDay();
+    if ((existing || {})[dow] || (offered || []).includes(dow)) return null;
+    const labels = [];
+    for (let w = 0; w < 3; w++) {
+        const d = new Date(base); d.setDate(d.getDate() - 7 * w);
+        const key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        const first = ((scheduleByDate || {})[key] || []).find(o => o && activityKey(o.label));
+        if (!first) return null;
+        labels.push(first.label);
+    }
+    return labels.every(l => activityKey(l) === activityKey(labels[0])) ? { dow, label: cleanActivity(labels[0]) } : null;
+}
+
 if (typeof module !== 'undefined') {
-    module.exports = { activityKey, cleanActivity, activityList, filterActivities, findActivity, resolveActivity, activitiesWithSuggestions, ACTIVITY_SUGGESTIONS };
+    module.exports = { weekdayActivityFor, learnWeekdayDefault, activityKey, cleanActivity, activityList, filterActivities, findActivity, resolveActivity, activitiesWithSuggestions, ACTIVITY_SUGGESTIONS };
 }

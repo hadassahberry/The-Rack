@@ -46,7 +46,7 @@ header {
 
 .nav-tabs {
     display: inline-flex;
-    background: #f0e4db;
+    background: var(--surface-3);
     padding: 4px;
     border-radius: 30px;
     gap: 4px;
@@ -126,7 +126,7 @@ header {
         left: 0; right: 0; bottom: 0;
         z-index: 800;
         border-radius: 0;
-        background: #fff;
+        background: var(--surface);
         border-top: 1px solid var(--border);
         box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
         padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
@@ -144,7 +144,7 @@ header {
         min-height: 52px;
         border-radius: 12px;
     }
-    .nav-btn.active { box-shadow: none; background: #f6e9ee; }
+    .nav-btn.active { box-shadow: none; background: var(--tint-bad); }
     .undo-toast { bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
 
     .header-actions {

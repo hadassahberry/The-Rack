@@ -12,7 +12,38 @@
     --border: #ecdfd7;
     --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.06);
     --radius: 16px;
+    /* surfaces and tints: the same values as before in the light theme; the dark theme below swaps them */
+    --surface: #ffffff; --surface-2: #faf3ee; --surface-3: #f0e4db;
+    --tint-warn: #fff7e6; --tint-bad: #fbe6ea; --tint-good: #e4f0e3; --tint-info: #e3f0f7; --tint-lav: #ece8f7;
+    --c-warn: #7a4b00; --c-good: #2f6b3b; --c-bad: #b42318; --c-info: #1f5a7a; --c-lav: #3f3366;
 }
 
 
 :root { --select: #3f3366; }   /* a day or outfit that is picked: deep violet, not the pink that means "problem" */
+
+
+/* ---------- Accent palettes (Settings → Appearance). Burgundy is the identity and the default. ---------- */
+:root[data-accent="plum"] { --primary: #5e3a8c; --primary-hover: #482b6d; }
+:root[data-accent="teal"] { --primary: #1b6a72; --primary-hover: #14515a; }
+:root[data-accent="navy"] { --primary: #23466f; --primary-hover: #19344f; }
+
+/* ---------- Dark theme (Settings → Appearance: Light, Dark or match the device) ---------- */
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg-color: #1d1719; --card-bg: #2a2124; --primary: #b94c6d; --primary-hover: #cf6483; --accent: #d1ad72;
+    --accent-pink: #ff8fa3; --lavender: #3a3252; --lavender-text: #cbbdf0;
+    --text-main: #f3e9e4; --text-muted: #c4b5ae; --border: #433539; --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+    --select: #a89bdb;
+    --surface: #2a2124; --surface-2: #332a2d; --surface-3: #3d3236;
+    --tint-warn: #3d3220; --tint-bad: #44242d; --tint-good: #233a28; --tint-info: #1f3441; --tint-lav: #332e4a;
+    --c-warn: #f0c36a; --c-good: #8fd19a; --c-bad: #ff9a8f; --c-info: #8cc8e6; --c-lav: #cbbdf0;
+}
+:root[data-theme="dark"][data-accent="plum"] { --primary: #8a64bd; --primary-hover: #a183d0; }
+:root[data-theme="dark"][data-accent="teal"] { --primary: #2f9aa6; --primary-hover: #4bb4bf; }
+:root[data-theme="dark"][data-accent="navy"] { --primary: #4a7fb8; --primary-hover: #6a9bcf; }
+:root[data-theme="dark"] img { filter: none; }
+
+/* ---------- Text size ---------- */
+:root[data-text="small"] { font-size: 14px; }
+:root[data-text="large"] { font-size: 18px; }
+:root[data-text="xlarge"] { font-size: 20px; }

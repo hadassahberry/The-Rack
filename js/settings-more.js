@@ -1,0 +1,88 @@
+// The newer Settings: Appearance, Suggestions, My week, the Hebrew calendar details, a search box and folding sections.
+// Each control saves as it changes (savePref in js/settings.js) and is drawn from the saved settings (syncMoreSettings,
+// called by syncSettingsUI).
+
+// [control id, setting, how to read it back from the control, how to write it to the control]
+const MORE_SELECTS = [
+    ['pref-theme', 'theme'], ['pref-accent', 'accent'], ['pref-textsize', 'textSize'], ['pref-planner-open', 'plannerOpenIn'],
+    ['pref-timeformat', 'timeFormat'], ['pref-suggest-warmth', 'suggestWarmth'], ['pref-suggest-style', 'suggestStyle'], ['pref-suggest-novelty', 'suggestNovelty']
+];
+const MORE_NUMBER_SELECTS = [['pref-suggest-repeat', 'suggestRepeatDays']];
+const MORE_SWITCHES = [
+    ['pref-colorblind', 'colorblind', false], ['pref-hebrew-candle', 'hebrewCandle', true], ['pref-hebrew-minor', 'hebrewMinor', true], ['pref-hebrew-parsha', 'hebrewParsha', false]
+];
+
+// Does a settings row match what was typed? Every typed word must be in the row's words. Pure (tests/appearance.test.js).
+function settingMatches(text, query) {
+    const words = String(query || '').toLowerCase().split(/\s+/).filter(Boolean);
+    const hay = String(text || '').toLowerCase();
+    return words.every(w => hay.includes(w));
+}
+
+function syncMoreSettings(prefs) {
+    const $ = (id) => document.getElementById(id);
+    if (!$('pref-theme')) return;
+    MORE_SELECTS.forEach(([id, key]) => { $(id).value = String(prefs[key]); });
+    MORE_NUMBER_SELECTS.forEach(([id, key]) => { $(id).value = String(prefs[key]); });
+    MORE_SWITCHES.forEach(([id, key, dflt]) => { $(id).checked = prefs[key] === undefined ? dflt : prefs[key] === true; });
+    const week = prefs.weekdayActivities || {};
+    document.querySelectorAll('.week-activity-input').forEach(inp => { if (document.activeElement !== inp) inp.value = week[inp.dataset.dow] || ''; });
+    const hebrewOn = prefs.hebrewCalendarEnabled !== false;
+    ['pref-hebrew-candle', 'pref-hebrew-minor', 'pref-hebrew-parsha'].forEach(id => { $(id).disabled = !hebrewOn; });
+    if (typeof applyAppearance === 'function') applyAppearance(prefs);
+}
+
+if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', () => {
+    const $ = (id) => document.getElementById(id);
+    if (!$('pref-theme')) return;
+    MORE_SELECTS.forEach(([id, key]) => $(id).addEventListener('change', (e) => { savePref({ [key]: e.target.value }); if (typeof applyAppearance === 'function') applyAppearance({ ...Store.getPrefs(), [key]: e.target.value }); renderCalendar(); }));
+    MORE_NUMBER_SELECTS.forEach(([id, key]) => $(id).addEventListener('change', (e) => savePref({ [key]: Number(e.target.value) })));
+    MORE_SWITCHES.forEach(([id, key]) => $(id).addEventListener('change', (e) => { savePref({ [key]: e.target.checked }); if (typeof applyAppearance === 'function') applyAppearance({ ...Store.getPrefs(), [key]: e.target.checked }); renderCalendar(); }));
+    document.querySelectorAll('.week-activity-input').forEach(inp => inp.addEventListener('change', () => {
+        const next = { ...(Store.getPrefs().weekdayActivities || {}) };
+        const v = typeof cleanActivity === 'function' ? cleanActivity(inp.value) : inp.value.trim();
+        if (v) next[inp.dataset.dow] = v; else delete next[inp.dataset.dow];
+        savePref({ weekdayActivities: next });
+    }));
+
+    // Sections fold: the title is the button, what was open is remembered, a card marked "collapsed" starts folded.
+    const cards = [...document.querySelectorAll('#settings-view .settings-card')].filter(c => c.id !== 'help-card');
+    const remembered = UIMemory.get('settingsOpen', null) || {};
+    cards.forEach((card, i) => {
+        const h = card.querySelector('h3');
+        if (!h) return;
+        const key = card.id || ('card' + i);
+        const btn = document.createElement('button');
+        btn.type = 'button'; btn.className = 'card-toggle';
+        btn.textContent = h.textContent;
+        h.textContent = '';
+        h.appendChild(btn);
+        const set = (open) => { card.classList.toggle('collapsed', !open); btn.setAttribute('aria-expanded', String(open)); };
+        set(key in remembered ? remembered[key] : !card.classList.contains('collapsed'));
+        btn.addEventListener('click', () => {
+            const open = card.classList.contains('collapsed');
+            set(open);
+            const all = UIMemory.get('settingsOpen', null) || {};
+            all[key] = open;
+            UIMemory.set('settingsOpen', all);
+        });
+        card._set = set;
+    });
+
+    // Search: rows that match stay, the rest hide, and a card with a match opens.
+    const search = $('settings-search');
+    if (search) search.addEventListener('input', () => {
+        const q = search.value.trim();
+        cards.forEach(card => {
+            const rows = [...card.querySelectorAll('.setting-row, .setting-block, .location-search-row, .settings-actions, details')];
+            let any = false;
+            rows.forEach(r => { const hit = !q || settingMatches(r.textContent + ' ' + (card.querySelector('h3') || {}).textContent, q); r.classList.toggle('search-hidden', !hit); if (hit) any = true; });
+            const titleHit = q && settingMatches((card.querySelector('h3') || {}).textContent, q);
+            if (titleHit) rows.forEach(r => r.classList.remove('search-hidden'));
+            card.classList.toggle('search-hidden', !!q && !any && !titleHit);
+            if (q && (any || titleHit) && card._set) card._set(true);
+        });
+    });
+});
+
+if (typeof module !== 'undefined') module.exports = { settingMatches };

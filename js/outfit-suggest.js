@@ -159,7 +159,22 @@ function patternPatch(existing, selected, explicit = false) {
 }
 const SUGGEST_OPEN_SHOE_NAME = /\b(sandals?|flip[- ]?flops?|slides?|sliders?|slingbacks?|mules?|espadrilles?|gladiators?|huaraches|jellies|jelly|crocs|open[- ]toe[d]?|peep[- ]toe[d]?|thongs?)\b/i;
 const SUGGEST_BOOT_NAME = /\b(boots?|booties|bootie|chelsea|wellies|wellingtons)\b/i;
-const SUGGEST_RECENT_DAYS = 7;                                    // "worn in the last 7 days"
+const SUGGEST_RECENT_DAYS = 7;                                    // "worn in the last 7 days" (the default; Settings → Suggestions changes it)
+const SUGGEST_REPEAT_CHOICES = [0, 3, 7, 14, 30];                 // days to avoid a worn piece (0 = don't avoid)
+
+// The person's suggestion profile (Settings → Suggestions, and the "Tune" row for one use), always valid.
+//   recentDays  how many days a worn piece is avoided      warmth  'cold' runs cold (warmer picks) | 'hot' runs hot | 'normal'
+//   style       'dresses' | 'separates' | 'either'          novelty 'favorites' | 'new' | 'balanced'
+function suggestProfile(raw) {
+    const r = raw || {};
+    const days = Number(r.recentDays);
+    return {
+        recentDays: SUGGEST_REPEAT_CHOICES.includes(days) ? days : SUGGEST_RECENT_DAYS,
+        warmth: ['cold', 'hot'].includes(r.warmth) ? r.warmth : 'normal',
+        style: ['dresses', 'separates'].includes(r.style) ? r.style : 'either',
+        novelty: ['favorites', 'new'].includes(r.novelty) ? r.novelty : 'balanced'
+    };
+}
 const SUGGEST_FRESH_DAYS = 45;                                    // after this long a piece counts as fully "rested"
 const SUGGEST_RECENCY_CATEGORIES = ['tops', 'bottoms', 'dresses', 'outerwear'];   // shoes and accessories repeat all the time
 const SUGGEST_PAST_MIN_DAYS = 18;                                 // "about 3 weeks" (21 days), three days of give either side
@@ -354,7 +369,8 @@ function suggestOutfits(ctx, options) {
     const closet = (ctx.items || []).filter(i => i && i.id && SUGGEST_CATEGORIES.includes(i.category));
     const typed = parseRefineText(opt.text, closet);
     const formalityShift = opt.formalityShift + typed.formalityShift;
-    const warmthShift = opt.warmthShift + typed.warmthShift;
+    const profile = suggestProfile(ctx.profile);
+    const warmthShift = opt.warmthShift + typed.warmthShift + (profile.warmth === 'cold' ? 0.5 : profile.warmth === 'hot' ? -0.5 : 0);
     let keepIds = [...new Set([...(opt.keepIds || []), ...typed.keepIds])].filter(id => closet.some(i => i.id === id));
 
     const weatherNeed = sgWeatherNeed(ctx.weather, warmthShift);
@@ -371,9 +387,12 @@ function suggestOutfits(ctx, options) {
         const d = sgDays(w.date, ctx.dateKey);
         if (d >= 1) (w.itemIds || []).forEach(id => { if (!sinceWorn.has(id) || d < sinceWorn.get(id)) sinceWorn.set(id, d); });
     });
-    const recentlyWorn = (p) => SUGGEST_RECENCY_CATEGORIES.includes(p.cat) && sinceWorn.has(p.id) && sinceWorn.get(p.id) <= SUGGEST_RECENT_DAYS;
+    const recentDays = profile.recentDays;
+    const recentlyWorn = (p) => recentDays > 0 && SUGGEST_RECENCY_CATEGORIES.includes(p.cat) && sinceWorn.has(p.id) && sinceWorn.get(p.id) <= recentDays;
+    const wearCounts = new Map();                                     // how often each piece was worn (outfits marked as worn)
+    (ctx.worn || []).forEach(w => (w.itemIds || []).forEach(id => wearCounts.set(id, (wearCounts.get(id) || 0) + 1)));
     const fresh = (p) => sinceWorn.has(p.id) ? Math.min(sinceWorn.get(p.id), SUGGEST_FRESH_DAYS) / SUGGEST_FRESH_DAYS : 0.85;
-    const recentOutfits = (ctx.worn || []).filter(w => { const d = sgDays(w.date, ctx.dateKey); return d >= 1 && d <= SUGGEST_RECENT_DAYS; }).map(w => new Set(w.itemIds || []));
+    const recentOutfits = (ctx.worn || []).filter(w => { const d = sgDays(w.date, ctx.dateKey); return recentDays > 0 && d >= 1 && d <= recentDays; }).map(w => new Set(w.itemIds || []));
     const weekendOutfits = (ctx.weekendPlanned || []).map(w => new Set(w.itemIds || []));
 
     // ---- combinations worn about 3-4 weeks ago ----
@@ -533,6 +552,13 @@ function suggestOutfits(ctx, options) {
         total = Math.max(0, total + patternFlags.adjust + colorFlags.adjust + weightFlags.adjust);
         const past = pastHit;
         if (past) total += SUGGEST_PAST_BONUS;                                        // a combination you wore 3-4 weeks ago: a nudge
+        // the person's own leanings: small nudges, never overrides
+        if (profile.style === 'dresses') total += o.dress ? 0.08 : 0;
+        else if (profile.style === 'separates') total += o.dress ? 0 : 0.08;
+        if (profile.novelty !== 'balanced' && mainPieces.length) {
+            const fav = mainPieces.reduce((a, p) => a + Math.min(wearCounts.get(p.id) || 0, 6) / 6, 0) / mainPieces.length;     // 0 = never worn .. 1 = a favorite
+            total += 0.08 * (profile.novelty === 'favorites' ? fav : 1 - fav);
+        }
         if (wornRecentlyAsOutfit || weekendRepeat) total *= 0.4;                      // a repeat is the last resort
         return { total, parts, flags: { wornRecentlyAsOutfit, weekendRepeat, insulation, outfitFormality, past, pattern: patternFlags, color: colorFlags, weight: weightFlags } };
     };
@@ -948,6 +974,6 @@ if (typeof module !== 'undefined') {
         warmthBalance, warmthCheck, SUGGEST_WARMTH_GAP_PENALTY, sgPieceColors, sgColorName, sgColorsCoordinate, colorAnalysis, colorCheck, SUGGEST_COLOR_CLASH, SUGGEST_COLOR_MAX_PENALTY, SUGGEST_MAX_COLORS,
         SUGGEST_PATTERNS, SUGGEST_PATTERNED, SUGGEST_PATTERN_STRENGTHS, SUGGEST_PATTERN_CLASH, SUGGEST_PATTERN_CLASH_SHARED, SUGGEST_PATTERN_SHARED_BONUS, SUGGEST_PATTERN_MAX_PENALTY,
         suggestOutfits, describePiece, SUGGEST_COVERAGES, parseRefineText, specialRunOthers, sgColor, sgColorScore, sgWeatherNeed, sgFormalityNeed,
-        SUGGEST_WEIGHTS, SUGGEST_RECENT_DAYS, SUGGEST_WARMTH_LABELS, SUGGEST_FORMALITY_LABELS
+        suggestProfile, SUGGEST_REPEAT_CHOICES, SUGGEST_WEIGHTS, SUGGEST_RECENT_DAYS, SUGGEST_WARMTH_LABELS, SUGGEST_FORMALITY_LABELS
     };
 }

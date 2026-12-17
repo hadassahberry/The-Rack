@@ -12,6 +12,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="The Rack">
+    <script src="js/appearance.js"></script>
     <link rel="stylesheet" href="css/variables.css">
     <link rel="stylesheet" href="css/layout.css">
     <link rel="stylesheet" href="css/components.css">
@@ -130,12 +131,12 @@
             <div class="planner-layout">
                 <div class="calendar-panel">
                     <div class="calendar-top-row">
-                        <button type="button" class="view-help-btn planner-help-btn" aria-label="About this screen" aria-pressed="false">?</button>
                         <div class="month-nav">
                             <button id="prev-month-btn" class="month-arrow" aria-label="Previous month">&lsaquo;</button>
                             <button id="next-month-btn" class="month-arrow" aria-label="Next month">&rsaquo;</button>
                             <button id="today-btn" class="today-btn" type="button" aria-label="Go to today">Today</button>
                             <button id="jump-btn" class="today-btn" type="button" aria-expanded="false" aria-controls="jump-row">Jump to&hellip;</button>
+                            <button type="button" class="view-help-btn planner-help-btn" aria-label="About this screen" aria-pressed="false">?</button>
                             <button id="trip-back-btn" class="today-btn trip-back-btn hidden" type="button">&larr; Back to trip</button>
                             <div class="month-title-block" aria-live="polite">
                                 <h2 id="month-label">Month Year</h2>
@@ -146,7 +147,20 @@
                             <button class="tab-btn" data-view="week" aria-pressed="false">Week</button>
                             <button class="tab-btn" data-view="2weeks" aria-pressed="false">2 weeks</button>
                             <button class="tab-btn active" data-view="month" aria-pressed="true">Month</button>
+                            <button type="button" id="planner-options-btn" class="tab-btn" aria-expanded="false" aria-controls="planner-options">View</button>
                         </div>
+                    </div>
+                    <!-- How the days look: remembered on this device (js/planner-options.js). -->
+                    <div id="planner-options" class="planner-options hidden" role="group" aria-label="View options">
+                        <span class="seg-group" role="group" aria-label="Day size">
+                            <button type="button" class="seg-btn" data-pdensity="comfortable" aria-pressed="true">Comfortable</button>
+                            <button type="button" class="seg-btn" data-pdensity="compact" aria-pressed="false">Compact</button>
+                        </span>
+                        <label class="chip-check"><input type="checkbox" data-popt="weekends" checked><span>Sat &amp; Sun</span></label>
+                        <label class="chip-check"><input type="checkbox" data-popt="weather" checked><span>Weather</span></label>
+                        <label class="chip-check"><input type="checkbox" data-popt="holidays" checked><span>Holidays</span></label>
+                        <label class="chip-check"><input type="checkbox" data-popt="activity" checked><span>Activity</span></label>
+                        <label class="chip-check"><input type="checkbox" data-popt="photos" checked><span>Photos</span></label>
                     </div>
 
                     <!-- Go straight to any month and year (js/calendar.js). -->
@@ -158,7 +172,7 @@
                     </div>
 
                     <div class="calendar-hint-row">
-                        <p class="calendar-hint"><span class="only-touch">Tap</span><span class="only-mouse">Click</span> any day to plan what to wear, or to log what you wore.</p>
+                        <p class="calendar-hint tip" data-tip="cal-hint"><span class="only-touch">Tap</span><span class="only-mouse">Click</span> any day to plan what to wear, or to log what you wore.</p>
                         <!-- Plans save as you go; this says so (as "Plan saved") when the day popup is closed (js/save-state.js). -->
                         <p id="calendar-save-status" class="save-status hidden" role="status" aria-live="polite"></p>
                     </div>
@@ -468,6 +482,7 @@
         <section id="settings-view" class="view-section">
             <div class="settings-page">
                 <h2>Settings <button type="button" class="view-help-btn" aria-label="About this screen" aria-pressed="false">?</button></h2>
+                <input type="search" id="settings-search" class="settings-search" placeholder="Search settings" aria-label="Search settings" autocomplete="off">
                 <!-- Settings save as you change them: Saving... / Saved / Couldn't save - try again. -->
                 <p id="settings-save-status" class="save-status settings-save-status hidden" role="status" aria-live="polite"></p>
 
@@ -509,6 +524,21 @@
                         </span>
                         <input type="checkbox" id="pref-hebrew-date" class="switch" role="switch">
                     </label>
+                    <details class="setting-sub" id="hebrew-more">
+                        <summary>Hebrew calendar details</summary>
+                    <label class="setting-row" for="pref-hebrew-candle">
+                        <span class="setting-text"><strong>Candle-lighting times</strong></span>
+                        <input type="checkbox" id="pref-hebrew-candle" class="switch" role="switch">
+                    </label>
+                    <label class="setting-row" for="pref-hebrew-minor">
+                        <span class="setting-text"><strong>Minor holidays and fasts</strong></span>
+                        <input type="checkbox" id="pref-hebrew-minor" class="switch" role="switch">
+                    </label>
+                    <label class="setting-row" for="pref-hebrew-parsha">
+                        <span class="setting-text"><strong>Weekly Torah portion</strong></span>
+                        <input type="checkbox" id="pref-hebrew-parsha" class="switch" role="switch">
+                    </label>
+                    </details>
                     <label class="setting-row" for="pref-public">
                         <span class="setting-text">
                             <strong>Public holidays</strong>
@@ -576,6 +606,10 @@
                         <input type="checkbox" id="pref-photos" class="switch" role="switch">
                     </label>
                     <div class="setting-row">
+                        <label class="setting-text" for="pref-timeformat"><strong>Time</strong></label>
+                        <select id="pref-timeformat" class="filter-dropdown"><option value="12">12-hour</option><option value="24">24-hour</option></select>
+                    </div>
+                    <div class="setting-row">
                         <label class="setting-text" for="pref-weekstart">
                             <strong>Week starts on</strong>
                         </label>
@@ -595,6 +629,62 @@
                             <option value="month">Month</option>
                         </select>
                     </div>
+                </div>
+
+                <div class="settings-card" id="appearance-card">
+                    <h3>Appearance</h3>
+                    <div class="setting-row">
+                        <label class="setting-text" for="pref-theme"><strong>Theme</strong></label>
+                        <select id="pref-theme" class="filter-dropdown"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">Match my device</option></select>
+                    </div>
+                    <div class="setting-row">
+                        <label class="setting-text" for="pref-accent"><strong>Color</strong></label>
+                        <select id="pref-accent" class="filter-dropdown"><option value="burgundy">Burgundy</option><option value="plum">Plum</option><option value="teal">Teal</option><option value="navy">Navy</option></select>
+                    </div>
+                    <div class="setting-row">
+                        <label class="setting-text" for="pref-textsize"><strong>Text size</strong></label>
+                        <select id="pref-textsize" class="filter-dropdown"><option value="small">Small</option><option value="default">Default</option><option value="large">Large</option><option value="xlarge">Larger</option></select>
+                    </div>
+                    <label class="setting-row" for="pref-colorblind">
+                        <span class="setting-text"><strong>Colorblind-safe calendar</strong></span>
+                        <input type="checkbox" id="pref-colorblind" class="switch" role="switch">
+                    </label>
+                    <div class="setting-row">
+                        <label class="setting-text" for="pref-planner-open"><strong>Open Planner in</strong></label>
+                        <select id="pref-planner-open" class="filter-dropdown"><option value="default">My default view</option><option value="last">Where I left off</option></select>
+                    </div>
+                </div>
+
+                <div class="settings-card collapsed" id="suggest-card">
+                    <h3>Suggestions</h3>
+                    <div class="setting-row">
+                        <label class="setting-text" for="pref-suggest-repeat"><strong>Rest worn pieces for</strong></label>
+                        <select id="pref-suggest-repeat" class="filter-dropdown"><option value="0">No rest</option><option value="3">3 days</option><option value="7">7 days</option><option value="14">14 days</option><option value="30">30 days</option></select>
+                    </div>
+                    <div class="setting-row">
+                        <label class="setting-text" for="pref-suggest-warmth"><strong>I run</strong></label>
+                        <select id="pref-suggest-warmth" class="filter-dropdown"><option value="cold">Cold</option><option value="normal">Normal</option><option value="hot">Hot</option></select>
+                    </div>
+                    <div class="setting-row">
+                        <label class="setting-text" for="pref-suggest-style"><strong>I prefer</strong></label>
+                        <select id="pref-suggest-style" class="filter-dropdown"><option value="either">Either</option><option value="dresses">Dresses</option><option value="separates">Separates</option></select>
+                    </div>
+                    <div class="setting-row">
+                        <label class="setting-text" for="pref-suggest-novelty"><strong>I like</strong></label>
+                        <select id="pref-suggest-novelty" class="filter-dropdown"><option value="favorites">Favorites</option><option value="balanced">A mix</option><option value="new">Trying new</option></select>
+                    </div>
+                </div>
+
+                <div class="settings-card collapsed" id="week-card">
+                    <h3>My week</h3>
+                    <p class="setting-hint tip" data-tip="week">A new outfit on that weekday starts with this activity.</p>
+                    <div class="setting-row"><label class="setting-text" for="pref-week-0"><strong>Sunday</strong></label><input type="text" id="pref-week-0" class="week-activity-input" data-dow="0" maxlength="40" placeholder="None"></div>
+                    <div class="setting-row"><label class="setting-text" for="pref-week-1"><strong>Monday</strong></label><input type="text" id="pref-week-1" class="week-activity-input" data-dow="1" maxlength="40" placeholder="None"></div>
+                    <div class="setting-row"><label class="setting-text" for="pref-week-2"><strong>Tuesday</strong></label><input type="text" id="pref-week-2" class="week-activity-input" data-dow="2" maxlength="40" placeholder="None"></div>
+                    <div class="setting-row"><label class="setting-text" for="pref-week-3"><strong>Wednesday</strong></label><input type="text" id="pref-week-3" class="week-activity-input" data-dow="3" maxlength="40" placeholder="None"></div>
+                    <div class="setting-row"><label class="setting-text" for="pref-week-4"><strong>Thursday</strong></label><input type="text" id="pref-week-4" class="week-activity-input" data-dow="4" maxlength="40" placeholder="None"></div>
+                    <div class="setting-row"><label class="setting-text" for="pref-week-5"><strong>Friday</strong></label><input type="text" id="pref-week-5" class="week-activity-input" data-dow="5" maxlength="40" placeholder="None"></div>
+                    <div class="setting-row"><label class="setting-text" for="pref-week-6"><strong>Saturday</strong></label><input type="text" id="pref-week-6" class="week-activity-input" data-dow="6" maxlength="40" placeholder="None"></div>
                 </div>
 
                 <div class="settings-card" id="repeat-card">
@@ -1187,7 +1277,9 @@
     <script src="js/first-run.js"></script>
     <script src="js/trips.js"></script>
     <script src="js/navigation.js"></script>
+    <script src="js/planner-options.js"></script>
     <script src="js/settings.js"></script>
+    <script src="js/settings-more.js"></script>
     <script src="js/account.js"></script>
     <script src="js/pwa.js"></script>
     <script src="js/app.js"></script>

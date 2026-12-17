@@ -91,6 +91,18 @@ const HelpChoose = (function () {
 
     const freshRefine = () => ({ formalityShift: 0, warmthShift: 0, keepIds: [], text: '' });
 
+    // The suggestion profile from Settings, with this use's "Tune" choices on top. Season Auto = the date, the place and the forecast;
+    // a chosen season stands in for the forecast (typical highs and lows for it).
+    const TUNE_SEASONS = ['auto', 'spring', 'summer', 'fall', 'winter'];
+    const TUNE_WEATHER = { spring: { high: 62, low: 48, code: 1 }, summer: { high: 85, low: 70, code: 1 }, fall: { high: 58, low: 44, code: 3 }, winter: { high: 34, low: 22, code: 3 } };
+    const TUNE_STYLES = ['either', 'dresses', 'separates'];
+    function applyTune(ctx, prefs, tune) {
+        const t = tune || {};
+        ctx.profile = suggestProfile({ recentDays: t.recentDays !== undefined && t.recentDays !== null ? t.recentDays : prefs.suggestRepeatDays, warmth: prefs.suggestWarmth, style: t.style || prefs.suggestStyle, novelty: prefs.suggestNovelty });
+        if (t.season && t.season !== 'auto' && TUNE_WEATHER[t.season]) ctx.weather = { ...TUNE_WEATHER[t.season] };
+    }
+    const nextOf = (list, cur) => list[(Math.max(0, list.indexOf(cur)) + 1) % list.length];
+
     function dayLabel(dateKey) {
         const d = new Date(dateKey + 'T00:00:00');
         return `${WEEKDAY_NAMES[d.getDay()]}, ${MONTH_NAMES[d.getMonth()]} ${d.getDate()}`;
@@ -108,7 +120,8 @@ const HelpChoose = (function () {
             bits.push(ctx.weatherPlace ? `no forecast for ${ctx.weatherPlace} on this day yet, so the weather wasn’t used` : 'no forecast for this day, so the weather wasn’t used');
         }
         result.need.formality.events.slice(0, 3).forEach(e => bits.push(e.text));
-        bits.push('nothing worn in the last 7 days');
+        const rd = ctx.profile ? ctx.profile.recentDays : 7;
+        if (rd > 0) bits.push(`nothing worn in the last ${rd} days`);
         return `Based on: ${bits.join(' · ')}.`;
     }
 
@@ -147,6 +160,7 @@ const HelpChoose = (function () {
         const mine = state;
         const env = liveEnv();
         const ctx = buildDayContext(mine.dateKey, env);
+        applyTune(ctx, env.prefs, mine.tune);
         const deps = liveVisionDeps();
         const visionOn = deps.enabled();
         const result = suggestOutfits(ctx, { ...mine.refine, exclude: mine.exclude, max: visionOn ? 5 : 3 });    // a few extra, so a vetoed one can be replaced
@@ -347,6 +361,22 @@ const HelpChoose = (function () {
         box.appendChild(cards);
 
         if (result.suggestions.length) {
+            // Per-use overrides, folded away: season (Auto = date + place + forecast), how long worn pieces rest, dresses or separates.
+            const tune = document.createElement('details');
+            tune.className = 'choose-tune';
+            const sum = document.createElement('summary'); sum.textContent = 'Tune';
+            tune.appendChild(sum);
+            const prof = state.ctx.profile || suggestProfile({});
+            const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+            const chips = document.createElement('div'); chips.className = 'choose-tune-chips';
+            chips.append(
+                button(`Season: ${cap((state.tune && state.tune.season) || 'auto')}`, 'tune:season'),
+                button(`Repeats: ${prof.recentDays ? prof.recentDays + ' days' : 'allowed'}`, 'tune:repeat'),
+                button(`Style: ${cap(prof.style)}`, 'tune:style'));
+            tune.appendChild(chips);
+            tune.open = !!state.tuneOpen;
+            tune.addEventListener('toggle', () => { state.tuneOpen = tune.open; });
+            box.appendChild(tune);
             const refine = document.createElement('div');
             refine.className = 'choose-refine';
             refine.setAttribute('role', 'group');
@@ -362,7 +392,8 @@ const HelpChoose = (function () {
             refine.append(button('Different ideas', 'more'));
             box.appendChild(refine);
             const what = document.createElement('p');
-            what.className = 'choose-basis choose-what';
+            what.className = 'choose-basis choose-what tip';
+            what.dataset.tip = 'choose-what';
             what.textContent = 'More casual, More dressy, Warmer and Lighter re-rank your closet. Keep… holds one piece and changes the rest. Different ideas swaps in other combinations. Nothing changes your plan until you press Use this outfit.';
             box.appendChild(what);
 
@@ -411,7 +442,14 @@ const HelpChoose = (function () {
         else if (action === 'lighter') r.warmthShift = clamp2(r.warmthShift - 1);
         else if (action === 'text') { const input = state.box.querySelector('input[type="text"]'); r.text = input ? input.value.trim() : ''; state.exclude = []; }
         else if (action === 'more') state.exclude = [...new Set([...state.exclude, ...state.result.suggestions.map(s => s.signature)])];
-        else if (action === 'reset') { state.refine = freshRefine(); state.exclude = []; }
+        else if (action === 'reset') { state.refine = freshRefine(); state.exclude = []; state.tune = {}; }
+        else if (action.startsWith('tune:')) {
+            const t = state.tune, prefs = Store.getPrefs();
+            if (action === 'tune:season') t.season = nextOf(TUNE_SEASONS, t.season || 'auto');
+            else if (action === 'tune:repeat') t.recentDays = nextOf(SUGGEST_REPEAT_CHOICES, t.recentDays !== undefined ? t.recentDays : suggestProfile({ recentDays: prefs.suggestRepeatDays }).recentDays);
+            else if (action === 'tune:style') t.style = nextOf(TUNE_STYLES, t.style || suggestProfile({ style: prefs.suggestStyle }).style);
+            state.exclude = [];
+        }
         else if (action.startsWith('keep:')) {
             const id = action.slice(5);
             r.keepIds = r.keepIds.includes(id) ? r.keepIds.filter(x => x !== id) : [...r.keepIds, id];
@@ -508,7 +546,7 @@ const HelpChoose = (function () {
     }
 
     function open(kind, button, box, dateKey) {
-        state = { kind, dateKey, box, button, refine: freshRefine(), exclude: [], result: null, ctx: null, token: 0, cache: {}, sent: false, visionNote: '', vetoNote: '', sameNote: '', compare: null };
+        state = { kind, dateKey, box, button, tune: {}, refine: freshRefine(), exclude: [], result: null, ctx: null, token: 0, cache: {}, sent: false, visionNote: '', vetoNote: '', sameNote: '', compare: null };
         run();
     }
 

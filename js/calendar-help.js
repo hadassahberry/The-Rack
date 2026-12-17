@@ -61,4 +61,25 @@ const CALENDAR_KEY_ROWS = [
     { swatch: 'key-worn', text: '✓ An outfit you marked as worn. A day with only plans has no checkmark.' }
 ];
 
-if (typeof module !== 'undefined') module.exports = { hebrewDateText, explainHoliday, HOLIDAY_EXPLAINERS, CALENDAR_KEY_ROWS };
+// "4:01 PM" as the person wants to read it ("16:01" for 24-hour).
+function formatClockText(text, timeFormat) {
+    const m = /^(\d{1,2}):(\d{2}) (AM|PM)$/.exec(String(text || ''));
+    if (!m || timeFormat !== '24') return text;
+    const h = (parseInt(m[1], 10) % 12) + (m[3] === 'PM' ? 12 : 0);
+    return String(h).padStart(2, '0') + ':' + m[2];
+}
+
+// A day's Jewish-calendar data as the Settings let it show: candle-lighting, minor holidays and fasts, the weekly portion.
+// Returns a copy; the cached data itself is never changed.
+function filterHolidayInfo(info, prefs) {
+    if (!info) return info;
+    const p = prefs || {};
+    const out = { ...info };
+    if (p.hebrewCandle === false) out.candleLighting = null;
+    else if (out.candleLighting) out.candleLighting = formatClockText(out.candleLighting, p.timeFormat);
+    if (p.hebrewMinor === false) out.holidays = (info.holidays || []).filter(h => !['minor', 'fast', 'modern'].includes(h.subcat));
+    if (p.hebrewParsha !== true) delete out.parsha;
+    return out;
+}
+
+if (typeof module !== 'undefined') module.exports = { hebrewDateText, explainHoliday, HOLIDAY_EXPLAINERS, CALENDAR_KEY_ROWS, formatClockText, filterHolidayInfo };

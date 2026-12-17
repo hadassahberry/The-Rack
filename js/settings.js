@@ -41,6 +41,7 @@ function syncSettingsUI(prefs) {
     $('pref-christian-style').value = prefs.christianStyle;
     $('pref-hijri').checked = prefs.hijriCalendar;
     $('pref-tips').checked = prefs.showTips !== false;
+    if (typeof syncMoreSettings === 'function') syncMoreSettings(prefs);
     if (typeof Tips !== 'undefined' && Tips.applyMaster) Tips.applyMaster();
     $('pref-hebrew-date').checked = prefs.showHebrewDate === true;
     const country = publicHolidayCountry(Location.get());

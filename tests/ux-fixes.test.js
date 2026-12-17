@@ -159,7 +159,7 @@ check('Help me choose states its assumptions up front, explains Different ideas,
     const hc = read('js/help-choose.js');
     assert(/function assumptionText\(/.test(hc) && /This uses today/.test(hc) && /everyday look/.test(hc));
     assert(/Different ideas swaps in other combinations/.test(hc));
-    assert(/\.help-choose-btn \{ background: #fff; color: var\(--primary\); border: 2px solid var\(--primary\)/.test(read('css/components.css')));
+    assert(/\.help-choose-btn \{ background: var\(--surface\); color: var\(--primary\); border: 2px solid var\(--primary\)/.test(read('css/components.css')));
     assert(/Help me choose for today/.test(html), 'the first-run button says which day it opens');
 });
 

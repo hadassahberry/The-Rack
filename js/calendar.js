@@ -99,7 +99,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('add-outfit-btn').addEventListener('click', () => {
         const id = newOutfitId();
         activeOutfitId = id;
-        updateDay(selectedDateKey, outfits => [...outfits, { id, label: '', itemIds: [], flagsOff: false, ...newOutfitExtras() }]);
+        updateDay(selectedDateKey, outfits => [...outfits, { id, label: weekdayActivityFor(selectedDateKey, Store.getPrefs().weekdayActivities), itemIds: [], flagsOff: false, ...newOutfitExtras() }]);
     });
     document.getElementById('past-worn-default').addEventListener('change', (e) => { pastWornDefault = e.target.checked; });
 
@@ -301,7 +301,10 @@ function scheduleMidnightRefresh() {
 function applyDefaultView(prefs, meta) {
     if (openingViewSettled) return;
     if (meta && meta.fromCache === false) openingViewSettled = true;
-    const mode = viewFromDefault({ prefs, current: viewMode, userPicked: viewPickedByUser });
+    // "Open Planner in → Where I left off": the view this device last showed, instead of the default one.
+    const last = typeof UIMemory !== 'undefined' ? UIMemory.get('plannerView', null) : null;
+    const effective = prefs && prefs.plannerOpenIn === 'last' && CALENDAR_VIEWS.includes(last) ? { ...prefs, defaultCalendarView: last } : prefs;
+    const mode = viewFromDefault({ prefs: effective, current: viewMode, userPicked: viewPickedByUser });
     if (mode) setViewMode(mode);
 }
 
@@ -326,6 +329,7 @@ async function setViewMode(mode) {
         todayKey: isoDateKey(new Date())
     });
     viewMode = mode;
+    if (typeof UIMemory !== 'undefined') UIMemory.set('plannerView', mode);
     renderCalendar();
     await refreshHolidaysForView(Store.getLocation());
     renderCalendar();
@@ -342,7 +346,8 @@ function getHolidayInfo(date, location, cache = {}) {
     const loc = location || Location.get();
     const k = `${date.getFullYear()}-${date.getMonth() + 1}_${loc.lat}_${loc.lon}`;       // per place: a trip's destination and home are different maps
     cache[k] = cache[k] || Holidays.getMap(date.getFullYear(), date.getMonth() + 1, loc);
-    return cache[k][isoDateKey(date)];
+    const info = cache[k][isoDateKey(date)];
+    return typeof filterHolidayInfo === 'function' ? filterHolidayInfo(info, Store.getPrefs()) : info;       // candle times, minor holidays and the weekly portion follow Settings
 }
 
 // The place a day's Jewish-calendar data is for: the destination on a day of a trip (so candle lighting and holidays are the
@@ -576,7 +581,7 @@ function renderCalendarGrid() {
     // Weekday header row follows the chosen first day of the week.
     const weekStart = weekStartIndex();
     document.querySelector('.weekday-row').innerHTML = Array.from({ length: 7 }, (_, i) =>
-        `<span>${WEEKDAY_NAMES[(weekStart + i) % 7].slice(0, 3).toUpperCase()}</span>`).join('');
+        `<span data-dow="${(weekStart + i) % 7}">${WEEKDAY_NAMES[(weekStart + i) % 7].slice(0, 3).toUpperCase()}</span>`).join('');
     const unit = viewMode === 'month' ? 'month' : 'week';          // the 2-week view also steps by one week
     document.getElementById('prev-month-btn').setAttribute('aria-label', `Previous ${unit}`);
     document.getElementById('next-month-btn').setAttribute('aria-label', `Next ${unit}`);
@@ -622,6 +627,7 @@ function renderCalendarGrid() {
         cell.type = 'button';
         cell.className = 'month-cell';
         cell.dataset.date = dateKey;
+        cell.dataset.dow = String(cellDate.getDay());
         cell.tabIndex = dateKey === tabStopKey ? 0 : -1;
         if (!isCurrentMonth) cell.classList.add('not-current');
         if (holidayTitles.length > 0) cell.classList.add('holiday');
@@ -753,7 +759,16 @@ function onCalendarKeydown(e) {
     const oneColumn = getComputedStyle(document.getElementById('month-grid')).gridTemplateColumns.trim().split(/\s+/).length === 1;
     if (oneColumn && key === 'ArrowUp') key = 'ArrowLeft';
     if (oneColumn && key === 'ArrowDown') key = 'ArrowRight';
-    const target = calendarKeyTarget({ key, dateKey: cell.dataset.date, viewMode, weekStart: weekStartIndex() });
+    let target = calendarKeyTarget({ key, dateKey: cell.dataset.date, viewMode, weekStart: weekStartIndex() });
+    // With Sat & Sun hidden, Left and Right skip over them.
+    const hidden = document.querySelector('.calendar-panel.opt-no-weekends');
+    if (hidden && target && (key === 'ArrowLeft' || key === 'ArrowRight')) {
+        for (let n = 0; n < 3 && target; n++) {
+            const dow = new Date(target + 'T12:00:00').getDay();
+            if (dow !== 0 && dow !== 6) break;
+            target = calendarKeyTarget({ key, dateKey: target, viewMode, weekStart: weekStartIndex() });
+        }
+    }
     if (!target) return;
     e.preventDefault();                       // the arrows and Page keys shouldn't also scroll the page
     focusCalendarDay(target);
@@ -908,7 +923,10 @@ function forgetRecentActivity(label) {
 // Saves an activity on one of the selected day's outfits. The time is kept so the list can show
 // the most recently used first. Only that outfit's label changes; the rest of the plan is as it was.
 function setOutfitActivity(outfitId, label) {
-    return updateDay(selectedDateKey, outfits => {
+    // Using an activity again brings it back to the recent list if it had been removed from it.
+    const hidden = Store.getPrefs().hiddenActivities || [];
+    if (label && hidden.includes(activityKey(label))) Store.savePrefs({ hiddenActivities: hidden.filter(k => k !== activityKey(label)) });
+    const saved = updateDay(selectedDateKey, outfits => {
         const o = outfits.find(x => x.id === outfitId);
         if (o) {
             o.label = label;
@@ -916,9 +934,20 @@ function setOutfitActivity(outfitId, label) {
         }
         return outfits;
     });
-    // Using an activity again brings it back to the recent list if it had been removed from it.
-    const hidden = Store.getPrefs().hiddenActivities || [];
-    if (label && hidden.includes(activityKey(label))) Store.savePrefs({ hiddenActivities: hidden.filter(k => k !== activityKey(label)) });
+    if (label) offerWeekdayDefault(selectedDateKey);
+    return saved;
+}
+
+// The same activity three weeks running on one weekday: offer, once, to make it that weekday's default (Settings → My week).
+function offerWeekdayDefault(dateKey) {
+    if (typeof learnWeekdayDefault !== 'function' || typeof showUndoToast !== 'function') return;
+    const prefs = Store.getPrefs();
+    const found = learnWeekdayDefault(plannerOutfits, dateKey, prefs.weekdayActivities, prefs.weekdayOffered);
+    if (!found) return;
+    Store.savePrefs({ weekdayOffered: [...(prefs.weekdayOffered || []), found.dow] });          // asked once per weekday, whatever the answer
+    showUndoToast(`Always ${found.label} on ${WEEKDAY_NAMES[found.dow]}s?`, async () => {
+        Store.savePrefs({ weekdayActivities: { ...(Store.getPrefs().weekdayActivities || {}), [found.dow]: found.label } });
+    }, { ms: 12000, actionLabel: 'Yes', doneText: 'Saved in Settings → My week.' });
 }
 
 function repeatContextFor(dateKey, outfit, prefs, labelOf) {
@@ -1479,7 +1508,7 @@ function renderPicker() {
             if (!active) {
                 const id = newOutfitId();
                 activeOutfitId = id;
-                updateDay(selectedDateKey, outfits => [...outfits, { id, label: '', itemIds: [item.id], flagsOff: false, ...newOutfitExtras() }]);
+                updateDay(selectedDateKey, outfits => [...outfits, { id, label: weekdayActivityFor(selectedDateKey, Store.getPrefs().weekdayActivities), itemIds: [item.id], flagsOff: false, ...newOutfitExtras() }]);
                 return;
             }
             updateDay(selectedDateKey, outfits => {
@@ -1574,7 +1603,8 @@ function renderPlanningPanel() {
         formatHijri(extra.hijri, 'full')
     ].filter(Boolean).join('\n');          // one line per calendar
     const hebrewLine = prefs.hebrewCalendarEnabled && prefs.showHebrewDate && typeof hebrewDateText === 'function' ? hebrewDateText(selectedDate, { withYear: true }) : '';
-    holidayLine.textContent = [hebrewLine ? `Hebrew date: ${hebrewLine}` : '', holidayText].filter(Boolean).join('\n');
+    const parshaLine = holidayInfo && holidayInfo.parsha ? `Parsha: ${holidayInfo.parsha}` : '';
+    holidayLine.textContent = [hebrewLine ? `Hebrew date: ${hebrewLine}` : '', parshaLine, holidayText].filter(Boolean).join('\n');
     holidayLine.classList.toggle('hidden', !holidayLine.textContent);
     // Tap a holiday for a short explanation (built in: nothing is fetched).
     const about = document.getElementById('planning-holiday-about');

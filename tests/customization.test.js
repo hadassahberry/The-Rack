@@ -1,0 +1,90 @@
+// Settings that shape the app: appearance, suggestion profile, My week, Hebrew calendar details, Planner view options, settings search.
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const { check, done, assert, read } = require('./_harness');
+const { resolveAppearance } = require('../js/appearance.js');
+const { settingMatches } = require('../js/settings-more.js');
+const { plannerOptionClasses } = require('../js/planner-options.js');
+const { formatClockText, filterHolidayInfo } = require('../js/calendar-help.js');
+const A = require('../js/activities.js');
+
+check('appearance: unknown values fall back, auto follows the device', () => {
+    assert.deepStrictEqual(resolveAppearance({}, false), { dark: false, accent: 'burgundy', text: 'default', colorblind: false });
+    assert.strictEqual(resolveAppearance({ theme: 'auto' }, true).dark, true);
+    assert.strictEqual(resolveAppearance({ theme: 'auto' }, false).dark, false);
+    assert.strictEqual(resolveAppearance({ theme: 'dark' }, false).dark, true);
+    assert.strictEqual(resolveAppearance({ accent: 'lime', textSize: 'huge' }).accent, 'burgundy');
+    assert.strictEqual(resolveAppearance({ accent: 'teal', textSize: 'large', colorblind: true }).text, 'large');
+});
+check('the dark theme and accents are variables, so no screen is left with a light box', () => {
+    const css = read('css/variables.css'), comp = read('css/components.css');
+    assert(/data-theme="dark"/.test(css) && /data-accent="plum"/.test(css) && /data-text="large"/.test(css));
+    const light = [...comp.split('\n').filter(l => !/colorblind/.test(l)).join('\n').matchAll(/background(?:-color)?: *(#[0-9a-f]{3,6})\b/gi)].map(m => m[1].toLowerCase()).filter(h => /^#f[0-9a-f]{5}$|^#fff$/.test(h));
+    assert.strictEqual(light.length, 0, 'hard-coded light backgrounds: ' + light.join(' '));
+});
+check('settings search: every word must match', () => {
+    assert(settingMatches('Hebrew calendar candle-lighting times', 'candle'));
+    assert(settingMatches('Hebrew calendar candle-lighting times', 'hebrew times'));
+    assert(!settingMatches('Hebrew calendar', 'dark'));
+    assert(settingMatches('anything', ''));
+});
+check('planner view options map to classes; defaults add none', () => {
+    assert.deepStrictEqual(plannerOptionClasses({}), []);
+    assert.deepStrictEqual(plannerOptionClasses({ density: 'compact', weekends: false, weather: false, holidays: false, activity: false }), ['opt-compact', 'opt-no-weekends', 'opt-no-weather', 'opt-no-holidays', 'opt-no-activity']);
+});
+check('Hebrew calendar details: candle times (12/24 hour), minor holidays and the weekly portion follow Settings', () => {
+    assert.strictEqual(formatClockText('4:01 PM', '24'), '16:01');
+    assert.strictEqual(formatClockText('12:05 AM', '24'), '00:05');
+    assert.strictEqual(formatClockText('12:05 PM', '24'), '12:05');
+    assert.strictEqual(formatClockText('4:01 PM', '12'), '4:01 PM');
+    const info = { holidays: [{ title: 'Chanukah', subcat: 'major' }, { title: 'Tu BiShvat', subcat: 'minor' }, { title: 'Fast', subcat: 'fast' }], candleLighting: '4:01 PM', parsha: 'Vayeshev' };
+    const dflt = filterHolidayInfo(info, {});
+    assert.strictEqual(dflt.holidays.length, 3); assert.strictEqual(dflt.candleLighting, '4:01 PM'); assert(!('parsha' in dflt), 'weekly portion is off until asked for');
+    const custom = filterHolidayInfo(info, { hebrewCandle: false, hebrewMinor: false, hebrewParsha: true });
+    assert.strictEqual(custom.candleLighting, null); assert.deepStrictEqual(custom.holidays.map(h => h.title), ['Chanukah']); assert.strictEqual(custom.parsha, 'Vayeshev');
+    assert.strictEqual(info.holidays.length, 3, 'the saved data is never changed');
+    assert.strictEqual(filterHolidayInfo(undefined, {}), undefined);
+});
+check('My week: the weekday default, and a weekday activity learned from three weeks running (offered once)', () => {
+    assert.strictEqual(A.weekdayActivityFor('2026-12-14', { 1: 'Work' }), 'Work');        // a Monday
+    assert.strictEqual(A.weekdayActivityFor('2026-12-15', { 1: 'Work' }), '');
+    const plan = { '2026-12-14': [{ label: 'Class' }], '2026-12-07': [{ label: ' class ' }], '2026-11-30': [{ label: 'Class' }] };
+    assert.deepStrictEqual(A.learnWeekdayDefault(plan, '2026-12-14', {}, []), { dow: 1, label: 'Class' });
+    assert.strictEqual(A.learnWeekdayDefault(plan, '2026-12-14', { 1: 'Work' }, []), null, 'already has a default');
+    assert.strictEqual(A.learnWeekdayDefault(plan, '2026-12-14', {}, [1]), null, 'offered once');
+    assert.strictEqual(A.learnWeekdayDefault({ ...plan, '2026-12-07': [{ label: 'Gym' }] }, '2026-12-14', {}, []), null, 'must be the same three weeks running');
+    assert.strictEqual(A.learnWeekdayDefault({ '2026-12-14': [{ label: 'Class' }] }, '2026-12-14', {}, []), null);
+});
+check('Settings has the new sections, saved as account settings with safe defaults', () => {
+    const html = read('index.html'), st = read('js/state.js');
+    for (const id of ['settings-search', 'appearance-card', 'suggest-card', 'week-card', 'pref-theme', 'pref-accent', 'pref-textsize', 'pref-colorblind', 'pref-planner-open', 'pref-suggest-repeat', 'pref-hebrew-candle', 'pref-hebrew-parsha', 'pref-timeformat', 'planner-options']) assert(new RegExp('id="' + id + '"').test(html), id);
+    for (const k of ['theme', 'accent', 'textSize', 'colorblind', 'timeFormat', 'plannerOpenIn', 'suggestRepeatDays', 'suggestWarmth', 'suggestStyle', 'suggestNovelty', 'weekdayActivities', 'hebrewCandle', 'hebrewParsha', 'hebrewMinor']) assert(new RegExp(k + ':').test(st), k);
+});
+
+// ---- the suggestion profile, in the same sandbox the engine tests use ----
+const ctx = vm.createContext({ console, Date, Math, JSON, Object, Array, Set, Map, Number, String, Promise });
+vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js/outfit-suggest.js'), 'utf8'), ctx);
+vm.runInContext('this.api = { suggestOutfits, suggestProfile };', ctx);
+const { suggestOutfits, suggestProfile } = ctx.api;
+const P = (id, name, category, color, extra = {}) => ({ id, name, category, color, season: 'all-season', occasion: 'casual', tagged: true, ...extra });
+const CLOSET = [P('t1', 'Tee', 'tops', '#f5f5f5'), P('t2', 'Blouse', 'tops', '#1f2a52'), P('b1', 'Jeans', 'bottoms', '#4a6fa5'), P('b2', 'Skirt', 'bottoms', '#222222'),
+    P('d1', 'Green dress', 'dresses', '#3f8f4f'), P('d2', 'Black dress', 'dresses', '#222222'), P('s1', 'Sneakers', 'shoes', '#f5f5f5')];
+const base = (over = {}) => ({ items: CLOSET, dateKey: '2026-11-12', weather: { high: 62, low: 50, code: 2 }, texts: [], isShabbat: false, isYomTov: false, worn: [], weekendPlanned: [], ...over });
+check('suggestion profile: always valid', () => {
+    assert.strictEqual(JSON.stringify(suggestProfile(null)), JSON.stringify({ recentDays: 7, warmth: 'normal', style: 'either', novelty: 'balanced' }));
+    assert.strictEqual(suggestProfile({ recentDays: 14, style: 'dresses', warmth: 'cold', novelty: 'new' }).recentDays, 14);
+    assert.strictEqual(suggestProfile({ recentDays: 5 }).recentDays, 7, 'an unlisted window is the default');
+    assert.strictEqual(suggestProfile({ style: 'x' }).style, 'either');
+});
+check('suggestion profile: dresses or separates nudge the ideas; the rest window can be turned off', () => {
+    const count = (style) => suggestOutfits(base({ profile: { style } })).suggestions.filter(s => s.itemIds.some(id => id.startsWith('d'))).length;
+    assert(count('dresses') >= count('either') && count('either') >= count('separates'), `dresses ${count('dresses')} either ${count('either')} separates ${count('separates')}`);
+    const wornYesterday = [{ date: '2026-11-11', itemIds: ['t1', 'b1', 's1'] }];
+    const first = (days) => suggestOutfits(base({ worn: wornYesterday, profile: { recentDays: days } })).suggestions;
+    assert(first(7).every(s => !s.itemIds.includes('t1') && !s.itemIds.includes('b1')), 'a piece worn yesterday rests for a week');
+    assert(first(0).length >= 1);
+});
+check('the Tune row and the profile reach Help me choose', () => {
+    const h = read('js/help-choose.js');
+    assert(/tune:season/.test(h) && /tune:repeat/.test(h) && /tune:style/.test(h) && /applyTune\(ctx/.test(h) && /choose-tune/.test(h));
+});
+done();

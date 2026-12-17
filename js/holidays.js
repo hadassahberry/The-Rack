@@ -57,7 +57,10 @@ const Holidays = {
                     map[dateKey].candleLighting = formatCandleTime(item.date);
                 } else if (item.category === 'holiday') {
                     map[dateKey] = map[dateKey] || { holidays: [], candleLighting: null };
-                    map[dateKey].holidays.push({ title: normalizeHolidayTitle(item.title), yomtov: !!item.yomtov });
+                    map[dateKey].holidays.push({ title: normalizeHolidayTitle(item.title), yomtov: !!item.yomtov, subcat: item.subcat || '' });
+                } else if (item.category === 'parashat') {
+                    map[dateKey] = map[dateKey] || { holidays: [], candleLighting: null };
+                    map[dateKey].parsha = String(item.title || '').replace(/^Parashat\s+/i, '');
                 }
             });
 

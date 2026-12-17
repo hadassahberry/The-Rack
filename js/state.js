@@ -252,6 +252,18 @@ const Store = {
         christianHolidays: false,
         christianStyle: 'western',   // 'western' | 'orthodox' (which Easter)
         hijriCalendar: false,
+        // Appearance (js/appearance.js) and how the day looks
+        theme: 'light',              // 'light' | 'dark' | 'auto' (match the device)
+        accent: 'burgundy',          // 'burgundy' | 'plum' | 'teal' | 'navy'
+        textSize: 'default',         // 'small' | 'default' | 'large' | 'xlarge'
+        colorblind: false,           // colorblind-safe palette, with a mark as well as a color for each kind of day
+        timeFormat: '12',            // candle-lighting times: '12' | '24'
+        plannerOpenIn: 'default',    // 'default' (the default calendar view) | 'last' (where it was left off)
+        // Suggestions (js/outfit-suggest.js suggestProfile)
+        suggestRepeatDays: 7, suggestWarmth: 'normal', suggestStyle: 'either', suggestNovelty: 'balanced',
+        weekdayOffered: [],          // weekdays already offered a learned default (asked once each)
+        weekdayActivities: {},       // { 0..6: 'Work' }: the activity a new outfit starts with on that weekday
+        hebrewCandle: true, hebrewParsha: false, hebrewMinor: true,       // the parts of the Hebrew calendar that show
         showTips: true,              // the master switch for tips and explanations (js/tips.js)
         showHebrewDate: false,       // the Hebrew date (7 Tevet) on each day, when the Hebrew calendar is on
         tempUnit: 'auto',      // 'auto' (by location) | 'F' | 'C'

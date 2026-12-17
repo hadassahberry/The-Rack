@@ -50,7 +50,7 @@
 
 .add-menu-list button:hover,
 .add-menu-list button:focus-visible {
-    background: #faf3ee;
+    background: var(--surface-2);
     color: var(--primary);
     outline: none;
 }
@@ -72,7 +72,7 @@
 }
 
 .danger-btn { background: #ef4444; color: white; border: none; padding: 8px; border-radius: 8px; cursor: pointer; font-weight: 500; }
-.secondary-btn { background: #f3f4f6; color: var(--text-main); border: none; padding: 8px; border-radius: 8px; cursor: pointer; }
+.secondary-btn { background: var(--surface-2); color: var(--text-main); border: none; padding: 8px; border-radius: 8px; cursor: pointer; }
 
 /* Category / tab pills (shared: Closet tabs + Planning "add a piece" tabs) */
 .category-tabs {
@@ -149,7 +149,7 @@
 .view-sublabel { margin: 1px 0 0; font-size: 0.75rem; font-weight: 600; color: var(--text-muted); }
 
 .month-arrow {
-    background: #faf3ee;
+    background: var(--surface-2);
     border: 1px solid var(--border);
     width: 28px;
     height: 28px;
@@ -167,10 +167,10 @@
 
 /* Weather: one quiet line under the calendar explaining empty spots, and a note in a day's popup */
 .weather-legend { margin: 10px 2px 0; font-size: 0.78rem; line-height: 1.4; color: var(--text-muted); }
-.weather-legend.is-error { color: #9a3b3b; font-weight: 600; }
+.weather-legend.is-error { color: var(--c-bad); font-weight: 600; }
 .weather-legend .link-btn, .planning-weather-note .link-btn { font-size: inherit; font-weight: 700; color: inherit; margin-left: 6px; padding: 8px 6px; }   /* roomy enough to tap */
 .planning-weather-note { margin: -6px 0 12px; font-size: 0.8rem; line-height: 1.4; color: var(--text-muted); }
-.planning-weather-note.is-error { color: #9a3b3b; font-weight: 600; }
+.planning-weather-note.is-error { color: var(--c-bad); font-weight: 600; }
 
 /* Text for screen readers only */
 .sr-only {
@@ -210,7 +210,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    background: #faf3ee;
+    background: var(--surface-2);
     border: 1px solid var(--border);
     border-radius: 20px;
     padding: 6px 14px;
@@ -245,7 +245,7 @@
 }
 
 .month-cell {
-    background: #faf3ee;
+    background: var(--surface-2);
     border: 1px solid var(--border);
     border-radius: 12px;
     padding: 8px;
@@ -356,7 +356,7 @@ button.month-cell {
 
 /* The other calendars: public holidays (green), Christian (warm brown),
    Islamic (teal), plus the Hijri date under the day number. */
-.month-cell.public-holiday { background: #e4f0e3; }
+.month-cell.public-holiday { background: var(--tint-good); }
 
 .cell-notes { display: flex; flex-direction: column; gap: 1px; }
 
@@ -368,13 +368,13 @@ button.month-cell {
     text-overflow: ellipsis;
     white-space: nowrap;
 }
-.cell-note-public { color: #2f6b3b; }
-.cell-note-christian { color: #9a5a22; }
-.cell-note-islamic { color: #1f6f78; }
+.cell-note-public { color: var(--c-good); }
+.cell-note-christian { color: var(--c-warn); }
+.cell-note-islamic { color: var(--c-info); }
 
 .cell-hijri {
     font-size: 0.65rem;
-    color: #1f6f78;
+    color: var(--c-info);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -457,7 +457,7 @@ button.month-cell {
     object-fit: contain;      /* the whole piece, not a crop of it */
     border-radius: 8px;
     border: 1px solid var(--border);
-    background: #fff;
+    background: var(--surface);
 }
 
 .cell-more {
@@ -467,7 +467,7 @@ button.month-cell {
     font-size: 0.7rem;
     font-weight: 700;
     color: var(--text-muted);
-    background: #fff;
+    background: var(--surface);
     border: 1px dashed var(--border);
     border-radius: 6px;
 }
@@ -545,7 +545,7 @@ button.month-cell {
     border: 1px solid var(--border);
     border-radius: 14px;
     padding: 10px;
-    background: #fffdfb;
+    background: var(--surface-2);
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -555,7 +555,7 @@ button.month-cell {
 .outfit-card.active {
     border: 2px solid var(--accent-pink);
     padding: 9px;
-    background: #fff;
+    background: var(--surface);
 }
 
 .outfit-card-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -568,11 +568,11 @@ button.month-cell {
     border-radius: 10px;
     font-size: 0.85rem;
     font-weight: 600;
-    background: #faf3ee;
+    background: var(--surface-2);
     outline: none;
 }
 
-.outfit-label:focus { border-color: var(--primary); background: #fff; }
+.outfit-label:focus { border-color: var(--primary); background: var(--surface); }
 
 /* The Activity dropdown: the field, a visible arrow, and a list of the person's own activities */
 .activity-combo { position: relative; flex: 1; min-width: 160px; }
@@ -592,7 +592,7 @@ button.month-cell {
     border-radius: 8px;
     cursor: pointer;
 }
-.activity-arrow:hover { background: #f1e6dd; }
+.activity-arrow:hover { background: var(--surface-2); }
 .activity-chevron {
     width: 8px;
     height: 8px;
@@ -609,7 +609,7 @@ button.month-cell {
     right: 0;
     top: calc(100% + 4px);
     z-index: 20;
-    background: #fff;
+    background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 12px;
     box-shadow: 0 12px 28px rgba(0, 0, 0, 0.16);
@@ -628,7 +628,7 @@ button.month-cell {
     cursor: pointer;
 }
 .activity-option-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.activity-option.is-active { background: #faf3ee; }
+.activity-option.is-active { background: var(--surface-2); }
 .activity-option.is-selected { font-weight: 700; color: var(--primary); }
 .activity-option.is-new { color: var(--accent-pink); font-weight: 600; }
 .activity-tick { flex: none; color: var(--primary); font-weight: 700; }
@@ -651,7 +651,7 @@ button.month-cell {
 .label-chips-lead { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); }
 
 .label-chip {
-    background: #fff;
+    background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 14px;
     padding: 3px 10px;
@@ -663,7 +663,7 @@ button.month-cell {
 .label-chip:hover { border-color: var(--primary); color: var(--primary); }
 
 .repeat-banner {
-    background: #fbe6ea;
+    background: var(--tint-bad);
     color: var(--accent-pink);
     font-size: 0.8rem;
     font-weight: 600;
@@ -673,8 +673,8 @@ button.month-cell {
 
 .repeat-tag {
     font-size: 0.65rem;
-    background: #fff1d6;
-    color: #9a5b00;
+    background: var(--tint-warn);
+    color: var(--c-warn);
     padding: 2px 8px;
     border-radius: 10px;
     font-weight: 600;
@@ -683,13 +683,13 @@ button.month-cell {
 
 .flag-toggle { font-size: 0.75rem; text-align: left; padding: 0; }
 .add-outfit-btn { font-size: 0.85rem; padding: 0; margin: -4px 0 14px; text-align: left; }
-.piece-card.is-repeat .piece-card-status { color: #9a5b00; font-weight: 600; }
+.piece-card.is-repeat .piece-card-status { color: var(--c-warn); font-weight: 600; }
 
 .planning-item-row {
     display: flex;
     align-items: center;
     gap: 8px;
-    background: #faf3ee;
+    background: var(--surface-2);
     border: 1px solid var(--border);
     border-radius: 12px;
     padding: 8px 12px;
@@ -702,7 +702,7 @@ button.month-cell {
     object-fit: cover;
     border-radius: 8px;
     border: 1px solid var(--border);
-    background: #fff;
+    background: var(--surface);
 }
 
 .planning-item-name {
@@ -713,7 +713,7 @@ button.month-cell {
 
 .gap-tag {
     font-size: 0.7rem;
-    background: #fbe6ea;
+    background: var(--tint-bad);
     color: var(--accent-pink);
     padding: 2px 8px;
     border-radius: 10px;
@@ -762,8 +762,8 @@ button.month-cell {
 }
 
 /* Already on this day */
-.outfit-pill.is-planned { border-color: #9cc79f; background: #f2f8f1; }
-.pill-planned { font-size: 0.65rem; font-weight: 700; color: #2f6b3b; white-space: nowrap; }
+.outfit-pill.is-planned { border-color: #9cc79f; background: var(--tint-good); }
+.pill-planned { font-size: 0.65rem; font-weight: 700; color: var(--c-good); white-space: nowrap; }
 
 /* What applying a saved outfit just did ("Already planned..." in amber), with an Undo */
 .apply-status {
@@ -776,11 +776,11 @@ button.month-cell {
     border-radius: 10px;
     font-size: 0.82rem;
     line-height: 1.4;
-    background: #eef6ee;
-    color: #2f5a38;
+    background: var(--tint-good);
+    color: var(--c-good);
     border: 1px solid #cfe3d0;
 }
-.apply-status.is-already { background: #fff7e6; color: #7a5200; border-color: #f1d9a6; }
+.apply-status.is-already { background: var(--tint-warn); color: var(--c-warn); border-color: #f1d9a6; }
 .apply-status .link-btn { margin-left: auto; font-weight: 700; color: inherit; }
 
 .outfit-pill-thumb {
@@ -789,7 +789,7 @@ button.month-cell {
     object-fit: cover;
     border-radius: 6px;
     border: 1px solid var(--border);
-    background: #fff;
+    background: var(--surface);
 }
 
 /* The piece picker: photo cards, as many per row as fit. */
@@ -839,7 +839,7 @@ button.piece-card {
     position: relative;
     aspect-ratio: 1;
     border-radius: 8px;
-    background: #fff;
+    background: var(--surface);
     overflow: hidden;
     display: flex;
     align-items: center;
@@ -894,7 +894,7 @@ button.piece-card {
     padding: 8px 12px;
     border: 1px solid var(--border);
     border-radius: 10px;
-    background: #faf3ee;
+    background: var(--surface-2);
     font-size: 0.85rem;
     outline: none;
 }
@@ -942,7 +942,7 @@ button.piece-card {
     aspect-ratio: 1;
     height: auto;
     object-fit: contain;
-    background: #fff;
+    background: var(--surface);
 }
 
 .closet-card-info {
@@ -999,28 +999,28 @@ button.piece-card {
 
 .badge {
     font-size: 0.65rem;
-    background: #f0eee6;
+    background: var(--surface-2);
     padding: 2px 6px;
     border-radius: 4px;
     color: var(--text-muted);
 }
 
 .badge-untagged {
-    background: #fbe6ea;
+    background: var(--tint-bad);
     color: var(--accent-pink);
     font-weight: 600;
 }
 
 /* A category that is only a guess: dashed and amber, so it never looks confirmed */
 .badge-guess {
-    background: #fff7e6;
-    color: #9a5b00;
+    background: var(--tint-warn);
+    color: var(--c-warn);
     border: 1px dashed #e0b45c;
     font-weight: 600;
     text-transform: capitalize;
 }
-.category-note { margin: -4px 0 2px; font-size: 0.78rem; line-height: 1.35; color: #9a5b00; font-weight: 600; }
-#modal-category.is-unconfirmed { border-color: #e0b45c; outline: 1px solid #e0b45c; background: #fffaf0; }
+.category-note { margin: -4px 0 2px; font-size: 0.78rem; line-height: 1.35; color: var(--c-warn); font-weight: 600; }
+#modal-category.is-unconfirmed { border-color: #e0b45c; outline: 1px solid #e0b45c; background: var(--surface-2); }
 
 .edit-icon-btn {
     background: none;
@@ -1069,12 +1069,12 @@ button.piece-card {
     align-items: center;
     gap: 6px;
     max-width: 230px;
-    background: #faf3ee;
+    background: var(--surface-2);
     border: 1px solid var(--border);
     border-radius: 18px;
     padding: 3px 4px 3px 4px;
 }
-.build-chip img { width: 28px; height: 28px; flex: none; object-fit: contain; background: #fff; border-radius: 8px; }
+.build-chip img { width: 28px; height: 28px; flex: none; object-fit: contain; background: var(--surface); border-radius: 8px; }
 .build-chip-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
 .build-chip-name { font-size: 0.8rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .build-chip-meta { font-size: 0.65rem; color: var(--text-muted); text-transform: capitalize; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1089,7 +1089,7 @@ button.piece-card {
     color: var(--text-muted);
     cursor: pointer;
 }
-.build-chip-remove:hover { background: #fbe6ea; color: var(--accent-pink); }
+.build-chip-remove:hover { background: var(--tint-bad); color: var(--accent-pink); }
 
 .build-bar-save { display: flex; gap: 8px; }
 .build-bar-save input {
@@ -1108,7 +1108,7 @@ button.piece-card {
 .closet-card.selectable { border: 2px solid var(--border); }
 .closet-card.selectable.selected {
     border-color: var(--accent-pink);
-    background: #fff4f7;
+    background: var(--tint-bad);
     box-shadow: 0 0 0 2px var(--accent-pink);
 }
 .select-mark {
@@ -1120,7 +1120,7 @@ button.piece-card {
     height: 28px;
     border-radius: 50%;
     border: 2px solid #b9aaa3;
-    background: #fff;
+    background: var(--surface);
     color: transparent;
     font-size: 0.95rem;
     font-weight: 700;
@@ -1130,7 +1130,7 @@ button.piece-card {
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
 }
 .closet-card.selected .select-mark { background: var(--accent-pink); border-color: var(--accent-pink); color: #fff; }
-.badge-category { background: #e6dcf3; color: #5b4a86; font-weight: 600; text-transform: capitalize; }
+.badge-category { background: var(--tint-lav); color: var(--c-lav); font-weight: 600; text-transform: capitalize; }
 
 .saved-outfits-list {
     display: grid;
@@ -1181,7 +1181,7 @@ button.piece-card {
 }
 
 .stat-card {
-    background: #faf3ee;
+    background: var(--surface-2);
     border: 1px solid var(--border);
     padding: 20px;
     border-radius: 12px;
@@ -1214,7 +1214,7 @@ button.piece-card {
 }
 
 .worn-card {
-    background: #faf3ee;
+    background: var(--surface-2);
     border: 1px solid var(--border);
     border-radius: 10px;
     padding: 8px;
@@ -1222,7 +1222,7 @@ button.piece-card {
 }
 
 .worn-card img {
-    width: 100%; height: 90px; object-fit: contain; background: #fff; border-radius: 6px; margin-bottom: 6px;
+    width: 100%; height: 90px; object-fit: contain; background: var(--surface); border-radius: 6px; margin-bottom: 6px;
 }
 
 .worn-card span { font-size: 0.8rem; font-weight: 500; display: block; }
@@ -1270,7 +1270,7 @@ button.piece-card {
     overflow: hidden;
     border-radius: 12px;
     border: 1px solid var(--border);
-    background: #fff;
+    background: var(--surface);
     cursor: grab;
     touch-action: none;          /* dragging moves the photo, not the page */
     user-select: none;
@@ -1307,13 +1307,13 @@ button.piece-card {
     color: var(--text-muted);
     cursor: pointer;
 }
-.modal-close-btn:hover { background: #f3f4f6; color: var(--text-main); }
+.modal-close-btn:hover { background: var(--surface-2); color: var(--text-main); }
 #edit-modal .modal-actions button { flex: 1; padding: 10px; }
 .modal-danger-zone { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 6px; }
 .danger-outline-btn {
     width: 100%;
     background: transparent;
-    color: #c81e1e;
+    color: var(--c-bad);
     border: 1px solid #f0b4b4;
     border-radius: 8px;
     padding: 9px;
@@ -1321,7 +1321,7 @@ button.piece-card {
     font-weight: 500;
     cursor: pointer;
 }
-.danger-outline-btn:hover { background: #fdecec; border-color: #ef4444; }
+.danger-outline-btn:hover { background: var(--tint-bad); border-color: #ef4444; }
 
 /* "Are you sure?" window (js/confirm.js) */
 .confirm-details { margin: 0 0 0 18px; font-size: 0.85rem; line-height: 1.5; color: var(--text-main); }
@@ -1330,8 +1330,8 @@ button.piece-card {
 
 /* Save outfit: why it didn't save (or that it did) */
 .builder-message { font-size: 0.85rem; line-height: 1.4; margin: 4px 0 0; }
-.builder-message.is-error { color: #c81e1e; font-weight: 600; }
-.builder-message.is-success { color: #2f6b3b; }
+.builder-message.is-error { color: var(--c-bad); font-weight: 600; }
+.builder-message.is-success { color: var(--c-good); }
 .build-bar input[aria-invalid="true"] { border-color: #ef4444; outline: 1px solid #ef4444; }
 
 /* "Mark as worn" on a planned outfit */
@@ -1347,7 +1347,7 @@ button.piece-card {
     cursor: pointer;
 }
 .worn-toggle:hover { border-color: #2f6b3b; }
-.worn-toggle.is-worn { background: #e4f0e3; border-color: #9cc79f; color: #2f6b3b; }
+.worn-toggle.is-worn { background: var(--tint-good); border-color: #9cc79f; color: var(--c-good); }
 
 /* Wear stats: past plans that haven't been marked */
 .wear-unmarked {
@@ -1355,7 +1355,7 @@ button.piece-card {
     align-items: center;
     gap: 14px;
     flex-wrap: wrap;
-    background: #fff7e6;
+    background: var(--tint-warn);
     border: 1px solid #f1d9a6;
     border-radius: 12px;
     padding: 12px 16px;
@@ -1449,7 +1449,7 @@ button.piece-card {
 }
 
 .auth-error {
-    background: #fbe6ea;
+    background: var(--tint-bad);
     color: var(--accent-pink);
     font-size: 0.8rem;
     padding: 8px 12px;
@@ -1601,7 +1601,7 @@ input.switch {
     width: 48px;
     height: 28px;
     border-radius: 14px;
-    background: #d9cfc8;
+    background: var(--surface-3);
     position: relative;
     cursor: pointer;
     transition: background 0.2s;
@@ -1617,7 +1617,7 @@ input.switch::after {
     width: 22px;
     height: 22px;
     border-radius: 50%;
-    background: #fff;
+    background: var(--surface);
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
     transition: transform 0.2s;
 }
@@ -1922,12 +1922,12 @@ body.planning-open .planning-panel { padding-top: 0; }
     aspect-ratio: 1;
     border: 2px solid var(--border);
     border-radius: 10px;
-    background: #fff;
+    background: var(--surface);
     overflow: hidden;
     display: flex; align-items: center; justify-content: center;
     font-size: 0.7rem; color: var(--text-muted); text-align: center; padding: 0;
 }
-.link-photo-box.is-missing { padding: 6px; background: #faf3ee; }
+.link-photo-box.is-missing { padding: 6px; background: var(--surface-2); }
 .modal-content .link-photo-box img { width: 100%; height: 100%; object-fit: contain; border-radius: 0; }
 .link-photo-label { font-size: 0.75rem; font-weight: 600; text-align: center; color: var(--text-main); }
 .link-photo:hover .link-photo-box { border-color: var(--accent-pink); }
@@ -1979,7 +1979,7 @@ body.planning-open .planning-panel { padding-top: 0; }
     background: var(--primary); color: #fff;
     font-size: 1rem; font-weight: 700; line-height: 1;
 }
-.help-btn:hover .help-btn-mark { background: #fff; color: var(--primary); }
+.help-btn:hover .help-btn-mark { background: var(--surface); color: var(--primary); }
 .help-menu .add-menu-list { min-width: 220px; }
 .help-menu .add-menu-list button[hidden] { display: none; }
 
@@ -2034,8 +2034,8 @@ body.planning-open .planning-panel { padding-top: 0; }
 
 /* Save state next to what autosaves: Saving... / Saved / Couldn't save - try again (js/save-state.js) */
 .save-status { margin: 6px 0; font-size: 0.85rem; line-height: 1.4; color: var(--text-muted); }
-.save-status[data-state="saved"] { color: #2f6b3b; }
-.save-status.is-error { color: #b42318; font-weight: 600; }
+.save-status[data-state="saved"] { color: var(--c-good); }
+.save-status.is-error { color: var(--c-bad); font-weight: 600; }
 .save-status .link-btn { font-size: inherit; font-weight: 700; color: inherit; text-decoration: underline; padding: 10px 6px; }
 .builder-message .save-status-retry { font-size: inherit; font-weight: 700; color: inherit; text-decoration: underline; padding: 10px 6px; }
 .settings-save-status { position: sticky; top: 0; z-index: 5; margin: 0 0 10px; padding: 6px 10px; border-radius: 8px; background: var(--bg-color); }
@@ -2075,7 +2075,7 @@ body.planning-open .planning-panel { padding-top: 0; }
 .choose-panel {
     margin: 8px 0 12px;
     padding: 12px;
-    background: #fff7f3;
+    background: var(--surface-2);
     border: 1px solid var(--border);
     border-radius: 12px;
 }
@@ -2087,7 +2087,7 @@ body.planning-open .planning-panel { padding-top: 0; }
 .choose-empty { margin: 8px 0; font-size: 0.85rem; }
 .choose-cards { display: flex; flex-direction: column; gap: 10px; }
 .choose-card {
-    background: #fff;
+    background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 10px;
     padding: 10px;
@@ -2096,13 +2096,13 @@ body.planning-open .planning-panel { padding-top: 0; }
     gap: 6px;
 }
 .choose-thumbs { display: flex; flex-wrap: wrap; gap: 4px; }
-.choose-thumb { width: 44px; height: 56px; object-fit: contain; background: #faf3ee; border-radius: 6px; }
+.choose-thumb { width: 44px; height: 56px; object-fit: contain; background: var(--surface-2); border-radius: 6px; }
 .choose-names { margin: 0; font-size: 0.82rem; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
 .choose-reason { margin: 0; font-size: 0.82rem; line-height: 1.4; color: var(--text-main); }
 .choose-card .primary-btn { align-self: flex-start; padding: 8px 14px; }
 .choose-past { margin: 0; font-size: 0.8rem; line-height: 1.4; color: var(--primary); font-weight: 600; }
-.choose-look { margin: 0; font-size: 0.8rem; line-height: 1.4; color: #2f6b3b; }
-.choose-look.is-flagged { color: #b42318; }
+.choose-look { margin: 0; font-size: 0.8rem; line-height: 1.4; color: var(--c-good); }
+.choose-look.is-flagged { color: var(--c-bad); }
 .choose-checking { margin: 8px 0; font-size: 0.85rem; font-weight: 600; color: var(--primary); }
 .choose-privacy { margin: 6px 0 4px; font-size: 0.72rem; line-height: 1.4; color: var(--text-muted); }
 .choose-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 4px; border-top: 1px dashed var(--border); }
@@ -2123,16 +2123,16 @@ body.planning-open .planning-panel { padding-top: 0; }
 
 /* ---------- First-run setup, demo pieces ---------- */
 /* The Demo label: wherever a demo piece's name is written out (the picture itself also says DEMO). */
-.badge-demo { background: #f6ead3; color: #7a5516; font-weight: 700; border: 1px solid #e0c58f; letter-spacing: 0.03em; }
+.badge-demo { background: var(--tint-warn); color: var(--c-warn); font-weight: 700; border: 1px solid #e0c58f; letter-spacing: 0.03em; }
 .demo-banner {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px;
-    background: #fbf3e1; border: 1px solid #e0c58f; color: #5a4210; border-radius: 12px;
+    background: var(--tint-warn); border: 1px solid #e0c58f; color: var(--c-warn); border-radius: 12px;
     padding: 10px 14px; margin-bottom: 14px; font-size: 0.9rem; line-height: 1.4;
 }
 .demo-banner.hidden { display: none; }
 .demo-banner .secondary-btn, .demo-banner .primary-btn { padding: 8px 14px; }
 .first-run-offer-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.choose-demo { margin: 4px 0 0; font-size: 0.8rem; color: #5a4210; }
+.choose-demo { margin: 4px 0 0; font-size: 0.8rem; color: var(--c-warn); }
 
 /* An empty closet: what to do next, instead of a blank grid. */
 .closet-empty { grid-column: 1 / -1; text-align: center; padding: 28px 16px; border: 1px dashed var(--border); border-radius: var(--radius); background: var(--card-bg); }
@@ -2153,10 +2153,10 @@ body.planning-open .planning-panel { padding-top: 0; }
 
 /* The starter closet form: one compact card per piece. */
 .starter-rows { display: flex; flex-direction: column; gap: 10px; }
-.starter-row { border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; background: #fffdfb; }
+.starter-row { border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; background: var(--surface-2); }
 .starter-row-top { display: flex; gap: 8px; align-items: center; }
 .starter-row-top select { flex: 1 1 0; min-width: 0; }
-.starter-remove { flex: 0 0 auto; min-width: 36px; height: 36px; padding: 0 12px; font-size: 0.8rem; font-weight: 600; border-radius: 18px; border: 1px solid var(--border); background: #fff; color: var(--text-muted); font-size: 1.2rem; line-height: 1; cursor: pointer; }
+.starter-remove { flex: 0 0 auto; min-width: 36px; height: 36px; padding: 0 12px; font-size: 0.8rem; font-weight: 600; border-radius: 18px; border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); font-size: 1.2rem; line-height: 1; cursor: pointer; }
 .starter-remove:hover { border-color: var(--accent-pink); color: var(--accent-pink); }
 .starter-colors { display: flex; flex-wrap: wrap; gap: 4px; }
 .swatch { position: relative; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
@@ -2166,7 +2166,7 @@ body.planning-open .planning-panel { padding-top: 0; }
 .swatch input:focus-visible + .swatch-dot { outline: 3px solid var(--primary); outline-offset: 2px; box-shadow: 0 0 0 5px #fff; }
 .starter-row-bottom { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .starter-row-bottom .starter-name { flex: 1 1 140px; min-width: 0; }
-.starter-photo-btn { position: relative; flex: 0 0 auto; padding: 8px 12px; border: 1px dashed var(--primary); border-radius: 8px; color: var(--primary); font-size: 0.82rem; font-weight: 600; cursor: pointer; background: #fff; }
+.starter-photo-btn { position: relative; flex: 0 0 auto; padding: 8px 12px; border: 1px dashed var(--primary); border-radius: 8px; color: var(--primary); font-size: 0.82rem; font-weight: 600; cursor: pointer; background: var(--surface); }
 .starter-photo-btn:focus-within { outline: 3px solid var(--primary); outline-offset: 2px; }
 .modal-content .starter-photo-btn input { position: absolute; width: 1px; height: 1px; opacity: 0; padding: 0; border: 0; overflow: hidden; }
 .modal-content .starter-photo-preview { width: 40px; height: 40px; object-fit: cover; border-radius: 6px; flex: 0 0 auto; }
@@ -2175,7 +2175,7 @@ body.planning-open .planning-panel { padding-top: 0; }
 
 /* One-pattern rule: what Help me choose did and did not check for an idea. An unchecked idea is amber, never reads as "fine". */
 .choose-pattern { margin: 4px 0 0; font-size: 0.8rem; color: var(--text-muted); line-height: 1.4; }
-.choose-pattern.is-incomplete, .choose-pattern.is-competing { color: #7a4b00; background: #fff7e6; border: 1px dashed #e0b45c; border-radius: 8px; padding: 6px 8px; }
+.choose-pattern.is-incomplete, .choose-pattern.is-competing { color: var(--c-warn); background: var(--tint-warn); border: 1px dashed #e0b45c; border-radius: 8px; padding: 6px 8px; }
 
 /* ---------- Trips ---------- */
 .trips-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
@@ -2202,10 +2202,10 @@ body.planning-open .planning-panel { padding-top: 0; }
 .trip-pack-group { margin: 14px 0 4px; font-size: 0.9rem; color: var(--primary); }
 .trip-pack-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .trip-pack-item { border: 1px solid var(--border); border-radius: 10px; }
-.trip-pack-item.is-packed { background: #f4f9f4; }
+.trip-pack-item.is-packed { background: var(--tint-good); }
 .trip-pack-label { display: flex; align-items: center; gap: 10px; padding: 8px 10px; cursor: pointer; }
 .trip-pack-label input[type="checkbox"] { width: 22px; height: 22px; flex: 0 0 auto; accent-color: var(--primary); }
-.trip-pack-thumb { width: 36px; height: 36px; object-fit: contain; background: #faf3ee; border-radius: 6px; flex: 0 0 auto; }
+.trip-pack-thumb { width: 36px; height: 36px; object-fit: contain; background: var(--surface-2); border-radius: 6px; flex: 0 0 auto; }
 .trip-pack-text { display: flex; flex-direction: column; min-width: 0; }
 .trip-pack-name { font-weight: 600; font-size: 0.92rem; }
 .trip-pack-item.is-packed .trip-pack-name { text-decoration: line-through; color: var(--text-muted); }
@@ -2229,9 +2229,9 @@ body.planning-open .planning-panel { padding-top: 0; }
 .trip-dest-chosen.is-set { color: var(--text-main); font-weight: 600; }
 .trip-error-line { display: block; }
 /* a day that is part of a trip, in the Planner */
-.month-cell .cell-trip { display: block; font-size: 0.66rem; font-weight: 700; color: #1f5a7a; background: #e3f0f7; border-radius: 4px; padding: 0 4px; margin-bottom: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.month-cell .cell-trip { display: block; font-size: 0.66rem; font-weight: 700; color: var(--c-info); background: var(--tint-info); border-radius: 4px; padding: 0 4px; margin-bottom: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .month-cell.in-trip { box-shadow: inset 0 0 0 2px #9cc4de; }
-.planning-trip { margin: 0 0 6px; font-size: 0.85rem; color: #1f5a7a; background: #e3f0f7; border-radius: 8px; padding: 6px 10px; line-height: 1.4; }
+.planning-trip { margin: 0 0 6px; font-size: 0.85rem; color: var(--c-info); background: var(--tint-info); border-radius: 8px; padding: 6px 10px; line-height: 1.4; }
 .planning-trip.hidden { display: none; }
 @media (max-width: 640px) {
     .month-grid.view-month .cell-trip-name { display: none; }          /* a phone's month cell only has room for the ✈ */
@@ -2243,7 +2243,7 @@ body.planning-open .planning-panel { padding-top: 0; }
 .other-colors:empty { display: none; }
 .other-color-row { display: inline-flex; align-items: center; gap: 4px; }
 .modal-content .other-color-row input[type="color"] { width: 52px; }
-.other-color-remove { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border); background: #fff; color: var(--text-muted); font-size: 1.1rem; line-height: 1; cursor: pointer; }
+.other-color-remove { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); font-size: 1.1rem; line-height: 1; cursor: pointer; }
 .other-color-remove:hover { border-color: var(--accent-pink); color: var(--accent-pink); }
 .other-colors-add { align-self: flex-start; }
 .other-colors-add.hidden { display: none; }
@@ -2255,7 +2255,7 @@ body.planning-open .planning-panel { padding-top: 0; }
 
 
 /* ---------- Sign in / Create account switch ---------- */
-.auth-mode { display: flex; gap: 3px; padding: 3px; background: #f3ece7; border-radius: 12px; }
+.auth-mode { display: flex; gap: 3px; padding: 3px; background: var(--surface-2); border-radius: 12px; }
 .auth-mode-btn { flex: 1; padding: 9px 10px; border: none; border-radius: 9px; background: transparent; color: var(--text-muted); font-size: 0.85rem; font-weight: 600; cursor: pointer; }
 .auth-mode-btn.active { background: var(--card-bg); color: var(--primary); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
 .auth-password-wrap { position: relative; display: flex; }
@@ -2293,8 +2293,8 @@ button.month-cell { position: relative; }
     border-radius: 999px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.03em;
     background: rgba(255, 255, 255, 0.85); color: var(--primary); border: 1px solid currentColor;
 }
-.secondary-btn .first-run-option-tag { background: #fff; }
-.first-run-option-tag.is-temporary { color: #8a5a00; }
+.secondary-btn .first-run-option-tag { background: var(--surface); }
+.first-run-option-tag.is-temporary { color: var(--c-warn); }
 
 
 .empty-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
@@ -2335,7 +2335,7 @@ input[aria-invalid], select[aria-invalid] { border-color: var(--accent-pink) !im
 
 
 /* Help me choose looks like the button it is (it used to read as a grey, disabled bar) */
-.help-choose-btn { background: #fff; color: var(--primary); border: 2px solid var(--primary); border-radius: 999px; padding: 9px 18px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+.help-choose-btn { background: var(--surface); color: var(--primary); border: 2px solid var(--primary); border-radius: 999px; padding: 9px 18px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
 .help-choose-btn::before { content: "✨ "; }
 .help-choose-btn:hover, .help-choose-btn:focus-visible { background: var(--primary); color: #fff; }
 .help-choose-btn[aria-expanded="true"] { background: var(--lavender); }
@@ -2344,7 +2344,7 @@ input[aria-invalid], select[aria-invalid] { border-color: var(--accent-pink) !im
 
 /* ---------- Closet: search, sort, count ---------- */
 .closet-find { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
-.closet-search { flex: 1 1 220px; min-width: 0; padding: 8px 14px; border: 1px solid var(--border); border-radius: 999px; background: #fff; font-size: 0.85rem; }
+.closet-search { flex: 1 1 220px; min-width: 0; padding: 8px 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); font-size: 0.85rem; }
 .closet-sort { display: inline-flex; align-items: center; gap: 6px; }
 .closet-sort-label { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; }
 .closet-count { margin: 2px 2px 10px; }
@@ -2354,7 +2354,7 @@ input[aria-invalid], select[aria-invalid] { border-color: var(--accent-pink) !im
 
 /* ---------- A piece's detail window, and an edit window whose Save/Cancel stay in reach ---------- */
 .detail-content { max-width: 460px; }
-.modal-content img.detail-img { height: auto; max-height: 280px; object-fit: contain; background: #faf3ee; }
+.modal-content img.detail-img { height: auto; max-height: 280px; object-fit: contain; background: var(--surface-2); }
 .detail-facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 4px 0; font-size: 0.9rem; }
 .detail-facts dt { color: var(--text-muted); font-weight: 600; }
 .detail-facts dd { margin: 0; }
@@ -2369,13 +2369,13 @@ input[aria-invalid], select[aria-invalid] { border-color: var(--accent-pink) !im
 
 
 /* ---------- After photos are added: what happened and the next step ---------- */
-.upload-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: var(--lavender); color: #3f3366; border: 1px solid #cfc3ea; }
-.upload-status.is-error { background: #fbe6ea; color: #8a1f35; border-color: #f0b8c4; }
+.upload-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: var(--lavender); color: var(--c-lav); border: 1px solid #cfc3ea; }
+.upload-status.is-error { background: var(--tint-bad); color: var(--c-bad); border-color: #f0b8c4; }
 .upload-status.hidden { display: none; }
 .upload-status-text { margin: 0; flex: 1 1 260px; font-size: 0.88rem; line-height: 1.45; }
 .upload-status-actions { display: flex; gap: 8px; }
 .upload-status-actions button { padding: 8px 14px; }
-.edit-tag-lead { background: var(--lavender); color: #3f3366; padding: 8px 12px; border-radius: 10px; margin: 0; }
+.edit-tag-lead { background: var(--lavender); color: var(--c-lav); padding: 8px 12px; border-radius: 10px; margin: 0; }
 .edit-tag-lead.hidden { display: none; }
 
 
@@ -2440,11 +2440,11 @@ button.worn-card:hover { border-color: var(--primary); }
 
 /* ---------- Planner: picked day, worn marks, copy/repeat, jump ---------- */
 .month-cell.selected { border: 1px solid var(--border); padding: 8px; }
-body.planning-open .month-cell.selected { border: 2px solid var(--select); padding: 7px; background-color: #f3f0fa; }
+body.planning-open .month-cell.selected { border: 2px solid var(--select); padding: 7px; background-color: var(--tint-lav); }
 body.planning-open .month-grid.view-month .month-cell.selected { padding: 3px 1px; }
 .outfit-card.active { border: 2px solid var(--select); }
 .piece-card.selected { border: 2px solid var(--select); }
-.outfit-target { font-size: 0.72rem; font-weight: 700; color: var(--select); background: #ece8f7; border-radius: 999px; padding: 2px 10px; }
+.outfit-target { font-size: 0.72rem; font-weight: 700; color: var(--select); background: var(--tint-lav); border-radius: 999px; padding: 2px 10px; }
 .cell-group { position: relative; }
 .cell-group.is-worn .cell-photos, .cell-group.is-worn .cell-item-row { outline: 2px solid #2f6b3b; outline-offset: 1px; border-radius: 4px; }
 .cell-worn-tick { position: absolute; top: -4px; right: -2px; z-index: 1; min-width: 16px; height: 16px; border-radius: 8px; background: #2f6b3b; color: #fff; font-size: 0.7rem; line-height: 16px; text-align: center; font-weight: 700; }
@@ -2470,15 +2470,15 @@ body.planning-open .month-grid.view-month .month-cell.selected { padding: 3px 1p
 /* ---------- Activity field: suggestions, removing a recent one, long names ---------- */
 .activity-suggested { flex: none; font-size: 0.72rem; color: var(--text-muted); }
 .activity-forget { flex: none; border: none; background: none; color: var(--text-muted); font-size: 1.1rem; line-height: 1; padding: 4px 8px; border-radius: 6px; cursor: pointer; }
-.activity-forget:hover { color: var(--accent-pink); background: #faf3ee; }
+.activity-forget:hover { color: var(--accent-pink); background: var(--surface-2); }
 .label-chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cell-group-label, .cell-empty-outfit, .outfit-auto-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 .repeat-banner, .repeat-tag { overflow-wrap: anywhere; }
 
 
 /* ---------- Help me choose: one summary for unfinished checks, feedback on top, long button text wraps ---------- */
-.choose-feedback { margin: 4px 0 8px; padding: 8px 10px; border-radius: 8px; background: var(--lavender); color: #3f3366; font-size: 0.82rem; line-height: 1.4; }
-.choose-gap { margin: 4px 0 10px; padding: 8px 10px; border-radius: 8px; background: #fff7e6; border: 1px dashed #e0b45c; color: #7a4b00; font-size: 0.8rem; line-height: 1.4; }
+.choose-feedback { margin: 4px 0 8px; padding: 8px 10px; border-radius: 8px; background: var(--lavender); color: var(--c-lav); font-size: 0.82rem; line-height: 1.4; }
+.choose-gap { margin: 4px 0 10px; padding: 8px 10px; border-radius: 8px; background: var(--tint-warn); border: 1px dashed #e0b45c; color: var(--c-warn); font-size: 0.8rem; line-height: 1.4; }
 .choose-ask .choose-btn, .choose-refine .choose-btn, .choose-card .choose-btn { white-space: normal; max-width: 100%; overflow-wrap: anywhere; text-align: left; height: auto; line-height: 1.3; }
 .choose-card { min-width: 0; overflow-wrap: anywhere; }
 
@@ -2489,10 +2489,10 @@ body.planning-open .month-grid.view-month .month-cell.selected { padding: 3px 1p
 .build-save-hint { margin: 2px 0 0; }
 .build-save-hint:empty { display: none; }
 .build-count.is-zero { color: var(--text-muted); }
-.build-gap-note { color: #7a4b00; }
+.build-gap-note { color: var(--c-warn); }
 .outfit-modal-pieces { display: flex; flex-wrap: wrap; gap: 8px; }
-.outfit-modal-piece { display: flex; align-items: center; gap: 8px; border: 1px solid var(--border); border-radius: 10px; padding: 6px 10px 6px 6px; background: #faf3ee; font-size: 0.85rem; }
-.outfit-modal-piece img { width: 40px; height: 48px; object-fit: contain; background: #fff; border-radius: 6px; }
+.outfit-modal-piece { display: flex; align-items: center; gap: 8px; border: 1px solid var(--border); border-radius: 10px; padding: 6px 10px 6px 6px; background: var(--surface-2); font-size: 0.85rem; }
+.outfit-modal-piece img { width: 40px; height: 48px; object-fit: contain; background: var(--surface); border-radius: 6px; }
 .outfit-modal-row { display: flex; gap: 8px; align-items: center; }
 .outfit-modal-row input { flex: 1; min-width: 0; }
 .saved-outfit-open { background: none; border: none; padding: 0; font: inherit; font-weight: 700; color: var(--primary); text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: transparent; overflow-wrap: anywhere; }
@@ -2505,7 +2505,7 @@ body.planning-open .month-grid.view-month .month-cell.selected { padding: 3px 1p
 .swatch-row .swatch-current { outline: 1px dashed var(--border); border-radius: 50%; }
 .also-occasions { margin-bottom: 4px; }
 .edit-history { margin: 0; }
-.badge.badge-status { background: #fff7e6; color: #7a4b00; }
+.badge.badge-status { background: var(--tint-warn); color: var(--c-warn); }
 #duplicate-item-btn { margin-left: auto; }
 .swatch-row .swatch-dot { border-color: rgba(0, 0, 0, 0.35); }
 .also-occasions { display: flex; flex-wrap: wrap; gap: 4px 14px; }
@@ -2522,15 +2522,15 @@ body.planning-open .month-grid.view-month .month-cell.selected { padding: 3px 1p
 .undo-toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 3000; display: flex; align-items: center; gap: 10px; max-width: min(92vw, 460px); background: #2d2430; color: #fff; padding: 10px 12px 10px 16px; border-radius: 12px; box-shadow: 0 6px 22px rgba(0, 0, 0, 0.3); font-size: 0.92rem; }
 .undo-toast.hidden { display: none; }
 .undo-toast-text { flex: 1; overflow-wrap: anywhere; }
-.undo-toast-btn { background: #fff; color: #2d2430; border: none; border-radius: 8px; padding: 8px 14px; min-height: 40px; font-weight: 700; cursor: pointer; }
+.undo-toast-btn { background: var(--surface); color: #2d2430; border: none; border-radius: 8px; padding: 8px 14px; min-height: 40px; font-weight: 700; cursor: pointer; }
 .undo-toast-close { background: none; border: none; color: #fff; font-size: 1.4rem; line-height: 1; min-width: 40px; min-height: 40px; cursor: pointer; }
 
 
 .data-danger { margin-top: 14px; }
 .danger-outline-btn { min-height: 40px; }
-.outfit-delete { opacity: 1; font-size: 1rem; color: #8a1f35; padding: 6px 8px; }
-.saved-outfit-card .edit-icon-btn { color: #8a1f35; font-size: 0.9rem; border-color: #d9a3ad; padding: 5px 10px; }
-.saved-outfit-card .edit-icon-btn:hover { background: #fdecef; }
+.outfit-delete { opacity: 1; font-size: 1rem; color: var(--c-bad); padding: 6px 8px; }
+.saved-outfit-card .edit-icon-btn { color: var(--c-bad); font-size: 0.9rem; border-color: #d9a3ad; padding: 5px 10px; }
+.saved-outfit-card .edit-icon-btn:hover { background: var(--tint-bad); }
 
 
 .trip-countdown { font-weight: 700; color: var(--primary); }
@@ -2554,20 +2554,20 @@ body.planning-open .month-grid.view-month .month-cell.selected { padding: 3px 1p
 .calendar-key summary { cursor: pointer; color: var(--primary); font-weight: 600; padding: 6px 0; }
 .calendar-key-list { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 6px; }
 .calendar-key-list li { display: flex; gap: 10px; align-items: center; }
-.key-swatch { flex: 0 0 34px; height: 24px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem; background: #fff; border: 1px solid var(--border); }
+.key-swatch { flex: 0 0 34px; height: 24px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem; background: var(--surface); border: 1px solid var(--border); }
 .key-swatch.key-today { border-top: 4px solid var(--primary); }
 .key-swatch.key-selected { border: 2px solid var(--accent-pink); }
 .key-swatch.key-holiday { background: var(--lavender); }
-.key-swatch.key-public { background: #e4f0e3; }
-.key-swatch.key-note { color: #9a5a22; font-weight: 700; }
+.key-swatch.key-public { background: var(--tint-good); }
+.key-swatch.key-note { color: var(--c-warn); font-weight: 700; }
 .cell-hebrew-date { display: block; font-size: 0.6rem; color: var(--text-muted); line-height: 1.2; }
 .month-grid.view-month .cell-hebrew-date { font-size: 0.5rem; text-align: center; }
 .holiday-about { margin: 4px 0 8px; font-size: 0.85rem; }
 .holiday-about summary { cursor: pointer; color: var(--primary); padding: 4px 0; }
 .holiday-about p { margin: 2px 0 6px; color: var(--text-muted); }
-.city-suggest-list { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin: -4px 0 10px; background: #fff; }
+.city-suggest-list { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin: -4px 0 10px; background: var(--surface); }
 .city-suggest-list.hidden { display: none; }
-.city-suggest-item { text-align: left; background: #fff; border: none; border-bottom: 1px solid var(--border); padding: 11px 12px; min-height: 44px; font: inherit; cursor: pointer; }
+.city-suggest-item { text-align: left; background: var(--surface); border: none; border-bottom: 1px solid var(--border); padding: 11px 12px; min-height: 44px; font: inherit; cursor: pointer; }
 .city-suggest-item:last-child { border-bottom: none; }
 .city-suggest-item:hover, .city-suggest-item:focus-visible { background: var(--lavender); }
 .help-more { margin-top: 10px; }
@@ -2580,7 +2580,7 @@ body.planning-open .month-grid.view-month .month-cell.selected { padding: 3px 1p
 body.tips-off .tip:not(.hidden), .tip.tip-retired { display: none !important; }
 .view-section.tips-forced .tip:not(.hidden) { display: block !important; }
 body.tips-off #settings-view .setting-text small { display: none; }
-.view-help-btn { width: 30px; height: 30px; min-width: 30px; border-radius: 50%; border: 1px solid var(--primary); background: #fff; color: var(--primary); font-weight: 700; cursor: pointer; padding: 0; }
+.view-help-btn { width: 30px; height: 30px; min-width: 30px; border-radius: 50%; border: 1px solid var(--primary); background: var(--surface); color: var(--primary); font-weight: 700; cursor: pointer; padding: 0; }
 .view-help-btn[aria-pressed="true"] { background: var(--primary); color: #fff; }
 .trips-header .view-help-btn { margin-left: 8px; }
 
@@ -2593,7 +2593,7 @@ body.tips-off #settings-view .setting-text small { display: none; }
 /* ---------- Closet: Pieces | Outfits, Filters panel, card size ---------- */
 .closet-mode, .seg-group { display: inline-flex; border: 1px solid var(--primary); border-radius: 999px; overflow: hidden; margin: 0 0 12px; }
 .seg-group { margin: 0; }
-.seg-btn { border: 0; background: #fff; color: var(--primary); padding: 8px 18px; font: inherit; font-weight: 600; cursor: pointer; min-height: 40px; }
+.seg-btn { border: 0; background: var(--surface); color: var(--primary); padding: 8px 18px; font: inherit; font-weight: 600; cursor: pointer; min-height: 40px; }
 .seg-group .seg-btn { padding: 6px 12px; min-height: 36px; }
 .seg-btn.active, .seg-btn[aria-pressed="true"] { background: var(--primary); color: #fff; }
 #closet-view[data-closet-mode="outfits"] .pieces-only, #closet-view[data-closet-mode="pieces"] .outfits-only { display: none !important; }
@@ -2608,3 +2608,49 @@ body.tips-off #settings-view .setting-text small { display: none; }
 
 /* The data credits belong with the weather and holidays (Planner, Trips, Settings), not on every screen. */
 #app-shell:has(#closet-view.active, #analytics-view.active) .app-footer { display: none; }
+
+
+.choose-tune { margin: 8px 0; }
+.choose-tune summary { cursor: pointer; font-weight: 600; color: var(--primary); min-height: 36px; display: flex; align-items: center; }
+.choose-tune-chips { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 6px; }
+
+
+/* ---------- Settings: search, folding sections, sub-sections ---------- */
+.settings-search { width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; font: inherit; background: var(--surface); color: var(--text-main); }
+.settings-card h3 { font-size: 0.95rem; color: var(--primary); margin-bottom: 0; }
+.card-toggle { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: flex; justify-content: space-between; align-items: center; min-height: 44px; font-weight: 700; }
+.card-toggle::after { content: '▾'; font-size: 0.9rem; transition: transform 0.15s; }
+.settings-card.collapsed .card-toggle::after { transform: rotate(-90deg); }
+.card-toggle:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; border-radius: 6px; }
+.settings-card .card-toggle + * { margin-top: 0; }
+.settings-card h3 { margin-bottom: 6px; }
+.settings-card.collapsed > :not(h3) { display: none !important; }
+.settings-card.search-hidden, .search-hidden { display: none !important; }
+.setting-sub { margin: 4px 0 8px 12px; border-left: 3px solid var(--border); padding-left: 12px; }
+.setting-sub summary { cursor: pointer; font-weight: 600; color: var(--primary); min-height: 40px; display: flex; align-items: center; }
+.week-activity-input { max-width: 170px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; font: inherit; background: var(--surface); color: var(--text-main); }
+
+
+/* ---------- Planner "View" options ---------- */
+.planner-options { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; margin-bottom: 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; }
+.calendar-panel.opt-no-weather .cell-weather, .calendar-panel.opt-no-weather .cm-weather { display: none; }
+.calendar-panel.opt-no-holidays .cell-holiday-label, .calendar-panel.opt-no-holidays .cell-candle-label, .calendar-panel.opt-no-holidays .cell-notes,
+.calendar-panel.opt-no-holidays .cell-hebrew-date, .calendar-panel.opt-no-holidays .cell-hijri, .calendar-panel.opt-no-holidays .cm-holiday, .calendar-panel.opt-no-holidays .cm-candle { display: none; }
+.calendar-panel.opt-no-activity .cell-group-label { display: none; }
+.calendar-panel.opt-compact .month-grid .month-cell { min-height: 64px; padding: 5px; }
+.calendar-panel.opt-compact .month-grid.view-2weeks .month-cell { min-height: 100px; }
+.calendar-panel.opt-compact .month-grid.view-week .month-cell { min-height: 150px; }
+.calendar-panel.opt-no-weekends .month-grid [data-dow="0"], .calendar-panel.opt-no-weekends .month-grid [data-dow="6"],
+.calendar-panel.opt-no-weekends .weekday-row [data-dow="0"], .calendar-panel.opt-no-weekends .weekday-row [data-dow="6"] { display: none; }
+.calendar-panel.opt-no-weekends .month-grid, .calendar-panel.opt-no-weekends .weekday-row { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+/* ---------- Colorblind-safe calendar: a mark and a blue/orange palette, never color alone ---------- */
+html.colorblind .month-cell.holiday { background: #d6e4ff; }
+html.colorblind .month-cell.public-holiday { background: #ffe2bd; }
+html.colorblind[data-theme="dark"] .month-cell.holiday { background: #26395c; }
+html.colorblind[data-theme="dark"] .month-cell.public-holiday { background: #5c3f1e; }
+html.colorblind .cell-holiday-label::before { content: '✦ '; }
+html.colorblind .cell-note-public::before { content: '▲ '; }
+html.colorblind .cell-note-christian::before { content: '✚ '; }
+html.colorblind .cell-note-islamic::before { content: '☾ '; }
+html.colorblind .month-cell.in-trip .cell-trip { font-weight: 700; }

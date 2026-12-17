@@ -11,7 +11,7 @@ function hideUndoToast() {
 }
 
 // message: what happened ("Deleted “Navy top”."). onUndo: async function that puts it back; if it throws, the toast says so.
-function showUndoToast(message, onUndo, { ms = UNDO_TOAST_MS } = {}) {
+function showUndoToast(message, onUndo, { ms = UNDO_TOAST_MS, actionLabel = 'Undo', doneText = 'Put back.' } = {}) {
     if (typeof document === 'undefined') return;
     if (!undoToastEl) {
         undoToastEl = document.createElement('div');
@@ -27,7 +27,7 @@ function showUndoToast(message, onUndo, { ms = UNDO_TOAST_MS } = {}) {
     text.className = 'undo-toast-text';
     text.textContent = message;
     const undo = document.createElement('button');
-    undo.type = 'button'; undo.className = 'undo-toast-btn'; undo.textContent = 'Undo';
+    undo.type = 'button'; undo.className = 'undo-toast-btn'; undo.textContent = actionLabel;
     const close = document.createElement('button');
     close.type = 'button'; close.className = 'undo-toast-close'; close.textContent = '×';
     close.setAttribute('aria-label', 'Dismiss');
@@ -36,7 +36,7 @@ function showUndoToast(message, onUndo, { ms = UNDO_TOAST_MS } = {}) {
         undo.disabled = true;
         try {
             await onUndo();
-            text.textContent = 'Put back.';
+            text.textContent = doneText;
         } catch (err) {
             console.error('Undo failed', err);
             text.textContent = 'Couldn’t undo that. Please try again from your closet.';
