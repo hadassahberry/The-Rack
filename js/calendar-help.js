@@ -58,7 +58,7 @@ const CALENDAR_KEY_ROWS = [
     { swatch: 'key-weather', text: 'Weather icon and the day’s high, in your chosen unit (°F or °C).' },
     { swatch: 'key-candle', text: '🕯 Candle-lighting time.' },
     { swatch: 'key-trip', text: '✈ A day of a trip: the weather shown is the destination’s.' },
-    { swatch: 'key-worn', text: '✓ An outfit you marked as worn. A day with only plans has no tick.' }
+    { swatch: 'key-worn', text: '✓ An outfit you marked as worn. A day with only plans has no checkmark.' }
 ];
 
 if (typeof module !== 'undefined') module.exports = { hebrewDateText, explainHoliday, HOLIDAY_EXPLAINERS, CALENDAR_KEY_ROWS };

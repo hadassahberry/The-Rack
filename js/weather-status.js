@@ -30,10 +30,11 @@ function forecastLastDay(todayKey) {
     return wsKey(new Date(t.getFullYear(), t.getMonth(), t.getDate() + FORECAST_DAYS - 1));
 }
 
-// "Nov 22"
-function shortDayLabel(key) {
+// "Nov 22"; with today's date given, "Jan 3, 2027" when it is in another year than today.
+function shortDayLabel(key, todayKey = '') {
     const d = wsParse(key);
-    return `${WS_MONTHS[d.getMonth()]} ${d.getDate()}`;
+    const year = todayKey && key.slice(0, 4) !== todayKey.slice(0, 4) ? `, ${d.getFullYear()}` : '';
+    return `${WS_MONTHS[d.getMonth()]} ${d.getDate()}${year}`;
 }
 
 // { kind, text, stale? } for one date. hasForecast: is there a forecast entry for it.
@@ -43,7 +44,7 @@ function weatherAvailability({ dateKey, todayKey, hasForecast, status }) {
     }
     const last = forecastLastDay(todayKey);
     if (dateKey > last) {
-        return { kind: 'beyond', text: `Forecast not available yet. Forecasts are available from today through ${shortDayLabel(last)}.` };
+        return { kind: 'beyond', text: `Forecast not available yet. Forecasts are available from today through ${shortDayLabel(last, todayKey)}.` };
     }
     if (hasForecast) return { kind: 'available', text: '', stale: status === 'failed' };
     if (status === 'failed') return { kind: 'failed', text: 'Couldn’t load the forecast. Check your connection and try again.' };
@@ -72,7 +73,7 @@ function weatherLegend({ visibleKeys, todayKey, hasForecastFor, status }) {
     if (kinds.has('loading')) return { text: 'Loading the weather forecast…', retry: false };
     if (kinds.has('past') || kinds.has('beyond') || kinds.has('missing')) {
         return {
-            text: `Forecasts are available from today through ${shortDayLabel(forecastLastDay(todayKey))}.`,
+            text: `Forecasts are available from today through ${shortDayLabel(forecastLastDay(todayKey), todayKey)}.`,
             retry: false
         };
     }

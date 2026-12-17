@@ -319,9 +319,9 @@ check('the item editor has Pattern (Unknown + five choices) and Pattern strength
     const options = (id) => [...(new RegExp(`<select id="${id}"[^>]*>([\\s\\S]*?)</select>`).exec(html)[1]).matchAll(/<option value="([^"]*)">([^<]*)</g)];
     const pat = options('modal-pattern'), str = options('modal-pattern-strength');
     assert.deepStrictEqual(pat.map(m => m[1]), ['', ...SUGGEST_PATTERNS]);
-    assert.strictEqual(pat[0][2], 'Unknown (not set)');
+    assert.strictEqual(pat[0][2], 'Not set');
     assert.deepStrictEqual(str.map(m => m[1]), ['', ...SUGGEST_PATTERN_STRENGTHS]);
-    assert.strictEqual(str[0][2], 'Unknown (not set)');
+    assert.strictEqual(str[0][2], 'Not set');
     assert(/<label for="modal-pattern">Pattern<\/label>/.test(html) && /<label for="modal-pattern-strength">Pattern strength<\/label>/.test(html));
 });
 check('the editor hint explains soft scoring and unknowns, in plain words', () => {

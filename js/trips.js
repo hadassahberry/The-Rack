@@ -494,7 +494,7 @@ const Trips = (function () {
         if (!trip) return;
         const sure = await confirmDialog({
             title: `Delete “${tripTitle(trip)}”?`,
-            message: 'The trip, its saved ticks and its weather are removed. Outfits you planned on its days stay in the Planner, and your pieces are not touched.',
+            message: 'The trip, its packing checkmarks and its weather are removed. Outfits you planned on its days stay in the Planner, and your pieces are not touched.',
             confirmLabel: 'Delete trip'
         });
         if (!sure) return;

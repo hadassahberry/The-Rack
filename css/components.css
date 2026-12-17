@@ -2570,3 +2570,5 @@ body.planning-open .month-grid.view-month .month-cell.selected { padding: 3px 1p
 .city-suggest-item { text-align: left; background: #fff; border: none; border-bottom: 1px solid var(--border); padding: 11px 12px; min-height: 44px; font: inherit; cursor: pointer; }
 .city-suggest-item:last-child { border-bottom: none; }
 .city-suggest-item:hover, .city-suggest-item:focus-visible { background: var(--lavender); }
+.help-more { margin-top: 10px; }
+.help-more > summary { cursor: pointer; color: var(--primary); font-weight: 600; padding: 8px 0; }

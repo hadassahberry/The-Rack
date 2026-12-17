@@ -103,8 +103,8 @@ check('the link feature is only mentioned when it exists', () => {
 });
 
 // ---- the tours ----
-check('a tour for Planner, Closet and Wear stats (and none for Settings)', () => {
-    assert.deepStrictEqual(Object.keys(TOURS).sort(), ['analytics-view', 'calendar-view', 'closet-view']);
+check('a tour for Planner, Closet and Wear stats and Trips (and none for Settings)', () => {
+    assert.deepStrictEqual(Object.keys(TOURS).sort(), ['analytics-view', 'calendar-view', 'closet-view', 'trips-view']);
 });
 check('each tour is short, and every step has a title, a plain explanation and a way to find its target', () => {
     for (const [page, tour] of Object.entries(TOURS)) {

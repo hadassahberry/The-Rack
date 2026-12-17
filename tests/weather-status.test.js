@@ -68,4 +68,10 @@ check('the one line under the calendar: only when some visible day has none, and
     assert.strictEqual(legend(['2026-11-10', '2026-11-12'], { hasForecastFor: k => k !== '2026-11-12', status: 'failed' }).retry, true);
 });
 
+check("the forecast note adds the year when the last forecast day is in another year than today", () => {
+    assert.strictEqual(W.shortDayLabel("2027-01-03", "2026-12-25"), "Jan 3, 2027");
+    assert.strictEqual(W.shortDayLabel("2026-12-30", "2026-12-25"), "Dec 30");
+    assert(/through Jan 9, 2027\./.test(W.weatherAvailability({ dateKey: "2027-02-01", todayKey: "2026-12-25", hasForecast: false, status: "ok" }).text));
+});
+
 done();

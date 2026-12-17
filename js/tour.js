@@ -25,13 +25,25 @@ const TOURS = {
             { target: () => document.getElementById('add-clothes-btn'), title: 'Add a piece',
               text: 'Use + Add clothes to upload or take a photo.' },
             { target: () => document.getElementById('category-tabs'), title: 'Find things',
-              text: 'Filter by category here, and by season with the menu above.' },
+              text: 'Filter by category here, and by season, occasion, color or status with the menus above.' },
             { target: () => [...document.querySelectorAll('.build-trigger')].find(b => b.getClientRects().length), title: 'New saved outfit',
               text: 'Pick pieces, name the outfit and save it. Then you can apply it to any day in the Planner.' },
             { target: () => document.querySelector('#full-closet-grid .closet-card'), title: 'Open a piece',
               text: 'Click a piece to change its name, category or how its photo is framed.' },
             { target: () => !document.querySelector('#full-closet-grid .closet-card') ? document.getElementById('full-closet-grid') : null, title: 'Your clothes appear here',
               text: 'Nothing is here yet. Add some with + Add clothes and they will show up in this space.' }
+        ]
+    },
+    'trips-view': {
+        steps: [
+            { target: () => document.getElementById('trip-add-btn'), title: 'Add a trip',
+              text: 'Choose a destination and dates. Each day then shows that place’s forecast.' },
+            { target: () => document.querySelector('#trips-list .trip-card'), title: 'Your trips',
+              text: 'Tap a trip to see its days and packing list. It also says how soon it starts.' },
+            { target: () => { const d = document.getElementById('trip-detail'); return d && !d.classList.contains('hidden') ? document.getElementById('trip-days') : null; }, title: 'Plan each day',
+              text: 'Press Plan this day to choose outfits. A Back to trip button brings you here again.' },
+            { target: () => { const d = document.getElementById('trip-detail'); return d && !d.classList.contains('hidden') ? document.getElementById('trip-extra-form') : null; }, title: 'Other things to pack',
+              text: 'Add anything that is not an outfit piece, with how many, then print or share the list.' }
         ]
     },
     'analytics-view': {

@@ -39,6 +39,16 @@ const HELP_CONTENT = {
     ]
 };
 
+// More topics, each folded away under "More help" so the quick guide above stays short. Only shown in the full window.
+HELP_CONTENT.topics = [
+    { heading: 'Saved outfits', text: 'In the Closet, press New saved outfit, tap the pieces, name it and save. Tap a saved outfit to rename it, add it to a day, change its pieces or delete it. Open a day in the Planner and tap a saved outfit there to use it.' },
+    { heading: 'Trips and packing', text: 'In Trips, add a destination and dates. Each trip day shows the destination’s forecast. Use Plan this day to choose outfits, and the packing list fills itself with the pieces you planned. You can add other things to pack (with how many), tick things off, and print or share the list.' },
+    { heading: 'Settings: location, weather and calendars', text: 'In Settings, set your city once and it is used for the weather forecast, candle-lighting times and your country’s holidays. Turn on only the calendars you want (Hebrew, public, Christian, Hijri). Anything switched off is hidden and never requested.' },
+    { heading: 'Photo tips', text: 'Lay the piece flat, or hang it against a plain background in good light, with the whole piece in the frame. The Rack does not remove backgrounds. In the piece’s window you can drag and zoom the photo to focus on just that piece, or replace it. Photos stay in your account and are not sent to any picture service.' },
+    { heading: 'Repeat warnings', text: 'The Planner can warn when you plan a piece you wore or planned recently. In Settings you choose how far back to look and which kinds of piece count. A warning is only a heads-up; you can switch it off for one outfit.' },
+    { heading: 'Deleting', text: 'Deleting a piece also takes it out of planned days and saved outfits, and the confirmation says how many. Right after any deletion a message with Undo stays for a few seconds. Settings → Your data can export everything to a file, import it again, or clear your closet.' }
+];
+
 // Draws the help into `container`. full: false = just the three steps (the welcome card);
 // true = the steps and the explanations. Built with text nodes, never HTML strings.
 function renderGettingStarted(container, { full = false, link = false } = {}) {
@@ -62,6 +72,20 @@ function renderGettingStarted(container, { full = false, link = false } = {}) {
         block.append(h, p);
         container.appendChild(block);
     });
+    const more = document.createElement('details');
+    more.className = 'help-more';
+    const sum = document.createElement('summary');
+    sum.textContent = 'More help: saved outfits, trips, settings, photos, deleting';
+    more.appendChild(sum);
+    HELP_CONTENT.topics.forEach(t => {
+        const block = document.createElement('div');
+        block.className = 'help-detail';
+        const h = document.createElement('h4'); h.textContent = t.heading;
+        const p = document.createElement('p'); p.textContent = t.text;
+        block.append(h, p);
+        more.appendChild(block);
+    });
+    container.appendChild(more);
 }
 
 if (typeof module !== 'undefined') {
