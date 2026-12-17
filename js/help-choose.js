@@ -126,20 +126,9 @@ const HelpChoose = (function () {
         }
         result.need.formality.events.slice(0, 3).forEach(e => bits.push(e.text));
         const rd = ctx.profile ? ctx.profile.recentDays : 7;
-        if (rd > 0) bits.push(`nothing worn in the last ${rd} days`);
+        if (rd > 0) bits.push(`not worn in ${rd} days`);
+        if (!result.need.formality.events.length) bits.push('no activity set');
         return `Based on: ${bits.join(' · ')}.`;
-    }
-
-    // The assumptions behind the ideas, in plain words. The Closet's builder has no day of its own, so it uses today;
-    // a day with no activity or holiday gets an everyday look. (The weather and place are in the "Based on" line above.)
-    function assumptionText(st, result) {
-        if (!(st.ctx.items || []).length) return '';                 // nothing to choose from: the message below says what to do
-        const bits = [];
-        if (st.kind === 'builder') {
-            bits.push(`This uses today (${dayLabel(st.dateKey || isoDateKey(new Date()))}) and your saved location. For another day, open that day in the Planner and press Help me choose there.`);
-        }
-        if (!result.need.formality.events.length) bits.push('No activity or holiday is set, so these aim for an everyday look. Type what you’re doing below to change that.');
-        return bits.join(' ');
     }
 
     // After a refinement button: if the ideas are the same as before, say so (instead of quietly showing the same choices).
@@ -206,7 +195,8 @@ const HelpChoose = (function () {
         title.id = `${box.id}-title`;
         title.tabIndex = -1;
         title.textContent = `Ideas from your closet for ${state.kind === 'builder' ? 'today' : dayLabel(state.dateKey)}`;
-        head.append(title, button('Close', 'close', 'link-btn'));
+        const closeBtn = button('×', 'close', 'link-btn'); closeBtn.setAttribute('aria-label', 'Close'); closeBtn.classList.add('choose-close');
+        head.append(title, closeBtn);
         box.appendChild(head);
         box.setAttribute('aria-labelledby', title.id);
         const p = document.createElement('p');
@@ -248,7 +238,7 @@ const HelpChoose = (function () {
         title.id = `${box.id}-title`;
         title.tabIndex = -1;
         title.textContent = `Ideas from your closet for ${state.kind === 'builder' ? 'today' : dayLabel(state.dateKey)}`;
-        const close = button('Close', 'close', 'link-btn');
+        const close = button('×', 'close', 'link-btn'); close.setAttribute('aria-label', 'Close'); close.classList.add('choose-close');
         head.append(title, close);
         box.appendChild(head);
         box.setAttribute('aria-labelledby', title.id);
@@ -258,13 +248,6 @@ const HelpChoose = (function () {
         basis.textContent = basisText(result, state.ctx);
         box.appendChild(basis);
         // What was assumed, up front (not only after the ideas): which day, and what "no activity" means.
-        const assume = assumptionText(state, result);
-        if (assume) {
-            const a = document.createElement('p');
-            a.className = 'choose-basis choose-assumptions';
-            a.textContent = assume;
-            box.appendChild(a);
-        }
 
         // What the person just did (the ideas are the same, or this is what was used) is said at the TOP, where the ideas are.
         const feedback = [];
@@ -313,7 +296,7 @@ const HelpChoose = (function () {
             const thumbs = document.createElement('div');
             thumbs.className = 'choose-thumbs';
             thumbs.setAttribute('aria-hidden', 'true');
-            s.itemIds.forEach(id => { const item = closetById[id]; if (item) thumbs.appendChild(itemThumb(item, 'choose-thumb', '')); });
+            s.pieces.forEach(p => { const item = closetById[p.id]; if (item) thumbs.appendChild(itemThumb(item, 'choose-thumb', '')); });      // same order as the names below
             const names = document.createElement('p');
             names.className = 'choose-names';
             names.textContent = s.pieces.map(p => p.name).join(' · ');
@@ -386,7 +369,7 @@ const HelpChoose = (function () {
             refine.className = 'choose-refine';
             refine.setAttribute('role', 'group');
             refine.setAttribute('aria-label', 'Change these ideas');
-            refine.append(button('More casual', 'casual'), button('More dressy', 'dressy'), button('Warmer', 'warmer'), button('Lighter', 'lighter'));
+            refine.append(button('More casual', 'casual'), button('More dressy', 'dressy'), button('Warmer', 'warmer'), button('Lighter', 'lighter'));      // (these live inside Tune)
             const first = result.suggestions[0];
             // the pieces an outfit is built around: the dress, or the bottom and the top (not its cardigan or coat)
             const main = first.pieces.filter(p => p.category === 'dresses' || p.category === 'bottoms' || p.category === 'tops').sort((a, b) => ['dresses', 'bottoms', 'tops'].indexOf(a.category) - ['dresses', 'bottoms', 'tops'].indexOf(b.category)).slice(0, 2);
@@ -395,11 +378,11 @@ const HelpChoose = (function () {
                 refine.appendChild(button(kept ? `Stop keeping the ${p.name}` : `Keep the ${p.name}, change the rest`, `keep:${p.id}`));
             });
             refine.append(button('Different ideas', 'more'));
-            box.appendChild(refine);
+            tune.appendChild(refine);
             const what = document.createElement('p');
             what.className = 'choose-basis choose-what tip';
             what.dataset.tip = 'choose-what';
-            what.textContent = 'More casual, More dressy, Warmer and Lighter re-rank your closet. Keep… holds one piece and changes the rest. Different ideas swaps in other combinations. Nothing changes your plan until you press Use this outfit.';
+            what.textContent = 'Nothing changes your plan until you press Use this outfit.';
             box.appendChild(what);
 
             const textRow = document.createElement('div');

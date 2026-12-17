@@ -323,7 +323,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     document.getElementById('detail-close-btn').addEventListener('click', () => closeDetailModal());
-    document.getElementById('detail-close2-btn').addEventListener('click', () => closeDetailModal());
     document.getElementById('detail-edit-btn').addEventListener('click', () => { const id = detailItemId; closeDetailModal(); if (id) openEditModal(id); });
     document.getElementById('detail-delete-btn').addEventListener('click', () => { if (detailItemId) deletePiece(detailItemId, 'detail'); });
     closeOnBackdrop(document.getElementById('detail-modal'), () => closeDetailModal());
@@ -455,7 +454,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('modal-occasion').addEventListener('change', () => renderAlsoOccasions());
     // a saved outfit's own window
     document.getElementById('outfit-close-btn').addEventListener('click', closeOutfitModal);
-    document.getElementById('outfit-close2-btn').addEventListener('click', closeOutfitModal);
     document.getElementById('outfit-rename-btn').addEventListener('click', renameOpenOutfit);
     document.getElementById('outfit-rename-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); renameOpenOutfit(); } });
     document.getElementById('outfit-plan-btn').addEventListener('click', planOpenOutfit);
@@ -1589,8 +1587,9 @@ function outfitBuilderProblem(name, pieceCount) {
 // "Saved" only appears once the server has confirmed the outfit (not the moment Save outfit is pressed).
 let lastBuilderOutfitName = '';
 const outfitSaves = createSaveTracker({ onChange: (state) => {
+    if (!buildMode && state.status !== 'failed') return;             // the builder was left: nothing to say in it
     if (state.status === 'saving') setBuilderMessage(state.slow ? SAVE_TEXT.slow : `Saving “${lastBuilderOutfitName}”…`);
-    else if (state.status === 'saved') setBuilderMessage(`Saved “${lastBuilderOutfitName}”. Pick more pieces to build another outfit, or press Done.`, 'success');
+    else if (state.status === 'saved') setBuilderMessage(`Saved “${lastBuilderOutfitName}”. Pick more pieces to build another outfit.`, 'success');
     else if (state.status === 'failed') setBuilderMessage('Couldn’t save the outfit –', 'error', () => outfitSaves.retryFailed());
 } });
 warnBeforeLeavingWhileSaving(outfitSaves);
@@ -1635,13 +1634,20 @@ async function saveOutfitFromBuilder() {
     // The id is fixed here, so "try again" overwrites this same saved outfit instead of adding a second one.
     const outfit = { id: editingId || 'outfit_' + Date.now() + Math.random().toString(36).slice(2, 6), name, itemIds };
     lastBuilderOutfitName = name;
-    outfitBuilderEditingId = null;
     const saving = outfitSaves.run(outfit.id, () => Store.addSavedOutfit(outfit));
-    nameInput.value = '';
-    outfitBuilderSelectedIds = [];
-    renderCloset();
-    renderBuildBar();
-    outfitBuilderBusy = false;
+    if (editingId) {
+        // A changed outfit goes back to the Outfits list. The builder closes as it is (never re-titled "New saved outfit" first).
+        outfitBuilderBusy = false;
+        setBuildMode(false);
+        setClosetMode('outfits');
+    } else {
+        outfitBuilderEditingId = null;
+        nameInput.value = '';
+        outfitBuilderSelectedIds = [];
+        renderCloset();
+        renderBuildBar();
+        outfitBuilderBusy = false;
+    }
 
     // If the save fails, give the user their pieces and name back.
     saving.then(ok => {
@@ -1851,10 +1857,8 @@ function renderSavedOutfitsList() {
             <button type="button" class="saved-outfit-open" data-outfit-open="${escapeHtml(outfit.id)}" aria-label="Open saved outfit ${escapeHtml(outfit.name)}">${escapeHtml(outfit.name)}</button>
             <span class="sr-only saved-outfit-pieces"></span>
             <button type="button" class="pin-btn" aria-pressed="${outfit.pinned === true}" aria-label="${outfit.pinned === true ? 'Unpin' : 'Pin'} ${escapeHtml(outfit.name)}" title="${outfit.pinned === true ? 'Unpin' : 'Pin to the top'}"><span aria-hidden="true">${outfit.pinned === true ? 'Pinned' : 'Pin'}</span></button>
-            <button class="edit-icon-btn" type="button" aria-label="Delete saved outfit ${escapeHtml(outfit.name)}" title="Delete this saved outfit" data-outfit-id="${escapeHtml(outfit.id)}"><span aria-hidden="true">🗑️</span> <span class="icon-label" aria-hidden="true">Delete</span></button>
         `;
         card.querySelector('.saved-outfit-pieces').textContent = outfitPiecesSummary(pieces.map(i => i.name));
-        card.querySelector('.edit-icon-btn').addEventListener('click', () => deleteSavedOutfit(outfit));
         card.querySelector('.pin-btn').addEventListener('click', () => { Store.addSavedOutfit({ ...outfit, pinned: outfit.pinned !== true }).catch(err => console.error('Pinning failed', err)); });
         card.addEventListener('click', (e) => { if (!e.target.closest('.edit-icon-btn') && !e.target.closest('.pin-btn')) openOutfitModal(outfit.id); });
         list.appendChild(card);

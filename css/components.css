@@ -2748,3 +2748,24 @@ html[data-theme="dark"] .brand-logo { filter: brightness(0) invert(0.9) sepia(0.
 #planning-category-tabs .tab-btn, #category-tabs .tab-btn { width: 100%; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .picker-tools { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: stretch; }
 .picker-tools .filter-dropdown, .picker-tools .secondary-btn { height: 44px; min-height: 44px; box-sizing: border-box; width: 100%; padding-left: 10px; padding-right: 10px; }
+
+
+/* Help me choose: the change chips sit in a two-column grid inside Tune; the free-text row lines up with it */
+.choose-tune-chips, .choose-refine { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0 0; }
+.choose-tune-chips .choose-btn, .choose-refine .choose-btn { width: 100%; justify-content: center; text-align: center; border-radius: 999px; min-height: 32px; padding: 6px 12px; }
+.choose-text { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin: 8px 0 6px; }
+.choose-text input { min-width: 0; height: 44px; box-sizing: border-box; }
+.choose-text .choose-btn { height: 44px; }
+
+
+.wear-customize > summary, .wear-advanced > summary, .modal-details > summary, .choose-tune > summary, .trip-prefs > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.wear-customize > summary::-webkit-details-marker, .wear-advanced > summary::-webkit-details-marker, .modal-details > summary::-webkit-details-marker, .choose-tune > summary::-webkit-details-marker, .trip-prefs > summary::-webkit-details-marker { display: none; }
+.wear-customize > summary::after, .wear-advanced > summary::after, .modal-details > summary::after, .choose-tune > summary::after, .trip-prefs > summary::after { content: '▾'; font-size: 0.9rem; transition: transform 0.15s; }
+.wear-customize:not([open]) > summary::after, .wear-advanced:not([open]) > summary::after, .modal-details:not([open]) > summary::after, .choose-tune:not([open]) > summary::after, .trip-prefs:not([open]) > summary::after { transform: rotate(-90deg); }
+.stat-card { display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+.stat-card .stat-number { min-height: 1.3em; line-height: 1.3; }
+.stat-card .stat-label { min-height: 2.6em; line-height: 1.3; }
+
+
+/* Trips: the card above already names the trip and its dates, so the open trip does not say them again on screen (print still does) */
+@media screen { #trip-detail-title, #trip-detail-sub { display: none; } .trip-detail-head { justify-content: flex-end; } }

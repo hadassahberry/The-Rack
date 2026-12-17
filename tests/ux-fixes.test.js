@@ -157,8 +157,8 @@ check('save-status labels can be overridden without touching the defaults', () =
 // ================= 11. Help me choose =================
 check('Help me choose states its assumptions up front, explains Different ideas, and is styled as an active button', () => {
     const hc = read('js/help-choose.js');
-    assert(/function assumptionText\(/.test(hc) && /This uses today/.test(hc) && /everyday look/.test(hc));
-    assert(/Different ideas swaps in other combinations/.test(hc));
+    assert(/'no activity set'/.test(hc), 'one "Based on" line carries the assumptions');
+    assert(!/function assumptionText\(/.test(hc) && /Nothing changes your plan until you press Use this outfit/.test(hc));
     assert(/\.help-choose-btn \{ background: var\(--surface\); color: var\(--primary\); border: 2px solid var\(--primary\)/.test(read('css/components.css')));
     assert(/Help me choose for today/.test(html), 'the first-run button says which day it opens');
 });
@@ -234,7 +234,6 @@ check('a card opens the read-only details first; Edit and Delete are there; Save
 check('trash and close icons have words or tooltips, the help "?" has the word Help, and the month keeps its row height', () => {
     const cal = read('js/calendar.js'), css = read('css/components.css');
     assert(/remove\.title = 'Remove this outfit from this day'/.test(cal) && /remove\.textContent = 'Remove'/.test(cal));
-    assert(/title="Delete this saved outfit"/.test(read('js/closet.js')));
     assert(/x\.title = 'Remove from this outfit'/.test(cal));
     assert(/\.month-grid\.view-month \{ --stack: 96px/.test(css), 'a planned outfit no longer stretches its month row');
 });

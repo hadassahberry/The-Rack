@@ -191,7 +191,7 @@
                 </div>
 
                 <aside class="planning-panel">
-                    <button id="back-to-calendar-btn" class="link-btn back-to-calendar" type="button">&times; Close</button>
+                    <button id="back-to-calendar-btn" class="modal-close-btn back-to-calendar" type="button" aria-label="Close">&times;</button>
                     <button id="planning-trip-back" class="secondary-btn trip-back-btn hidden" type="button">&larr; Back to trip</button>
                     <p id="planning-eyebrow" class="eyebrow">Planning</p>
                     <h2 id="planning-date">&mdash;</h2>
@@ -365,7 +365,7 @@
                         <strong class="build-title">New saved outfit</strong>
                         <span id="build-count" class="build-count" aria-live="polite">0 pieces selected</span>
                     </div>
-                    <button id="build-done-btn" class="secondary-btn" type="button">Done</button>
+                    <button id="build-done-btn" class="modal-close-btn" type="button" aria-label="Close outfit builder">&times;</button>
                 </div>
                 <p class="build-hint"><span class="only-touch">Tap</span><span class="only-mouse">Click</span> the pieces below to add them to this outfit, and again to take one out. (Here it selects a piece; it doesn&rsquo;t open it.)</p>
                 <div id="build-selected" class="build-selected" aria-label="Selected pieces"></div>
@@ -451,15 +451,18 @@
             <details class="wear-customize">
                 <summary>Customize</summary>
                 <div class="wear-customize-body">
-                    <label>Not worn lately means
-                        <select id="wear-lately" class="filter-dropdown">
-                            <option value="0">Not worn in the range</option>
-                            <option value="30">30 days</option><option value="60">60 days</option><option value="90">90 days</option><option value="180">180 days</option>
-                        </select>
-                    </label>
                     <label class="chip-check"><input type="checkbox" data-wear-module="totals" checked><span>Totals</span></label>
                     <label class="chip-check"><input type="checkbox" data-wear-module="most" checked><span>Most worn</span></label>
                     <label class="chip-check"><input type="checkbox" data-wear-module="least" checked><span>Not worn lately</span></label>
+                    <details class="setting-sub wear-advanced">
+                        <summary>Advanced</summary>
+                        <label>Not worn lately means
+                            <select id="wear-lately" class="filter-dropdown">
+                                <option value="0">Not worn in the range</option>
+                                <option value="30">30 days</option><option value="60">60 days</option><option value="90">90 days</option><option value="180">180 days</option>
+                            </select>
+                        </label>
+                    </details>
                 </div>
             </details>
             <div class="stats-grid" data-wear-box="totals">
@@ -892,7 +895,6 @@
                 <p id="first-run-missing-text" class="first-run-lead"></p>
                 <div class="modal-actions">
                     <button type="button" id="first-run-add-more-btn" class="primary-btn">Add more pieces</button>
-                    <button type="button" id="first-run-close-btn" class="secondary-btn">Close</button>
                 </div>
             </div>
         </div>
@@ -954,11 +956,9 @@
         <div class="modal-content help-content-box">
             <div class="modal-header-row">
                 <h3 id="help-title">How to use The Rack</h3>
+                <button type="button" id="help-close-btn" class="modal-close-btn" aria-label="Close">&times;</button>
             </div>
             <div id="help-content"></div>
-            <div class="modal-actions">
-                <button type="button" id="help-close-btn" class="primary-btn">Close</button>
-            </div>
         </div>
     </div>
 
@@ -1040,8 +1040,7 @@
             <div class="modal-actions detail-actions">
                 <button type="button" id="detail-edit-btn" class="primary-btn">Edit</button>
                 <button type="button" id="detail-duplicate-btn" class="secondary-btn">Duplicate</button>
-                <button type="button" id="detail-close2-btn" class="secondary-btn">Close</button>
-                <button type="button" id="detail-delete-btn" class="danger-outline-btn">Delete&hellip;</button>
+                <button type="button" id="detail-delete-btn" class="link-btn danger-link">Delete&hellip;</button>
             </div>
         </div>
     </div>
@@ -1073,7 +1072,6 @@
             <p id="outfit-plan-msg" class="setting-hint" role="status"></p>
             <div class="modal-actions">
                 <button type="button" id="outfit-edit-btn" class="secondary-btn">Change its pieces</button>
-                <button type="button" id="outfit-close2-btn" class="secondary-btn">Close</button>
             </div>
             <div class="modal-danger-zone">
                 <button id="outfit-delete-btn" class="danger-outline-btn" type="button">Delete this outfit&hellip;</button>

@@ -101,10 +101,20 @@ const Trips = (function () {
         note.classList.toggle('hidden', !text);
     }
 
+    // One short packing nudge from a day's forecast (°F values), or ''.
+    function packHint(f) {
+        if (!f) return '';
+        const info = weatherInfo(f.code, f.high);
+        if (/rain|drizzle|shower|storm|snow/i.test(info.label)) return 'Pack rain gear.';
+        if (f.low <= 40) return 'Pack warm layers.';
+        if (f.high >= 82) return 'Pack light layers.';
+        return '';
+    }
     function renderList() {
         const list = $('trips-list');
         list.innerHTML = '';
         $('trips-empty').classList.toggle('hidden', state.trips.length > 0);
+        $('trip-add-btn').classList.toggle('hidden', state.trips.length === 0);          // with no trips the empty state carries the one "Add trip"
         state.trips.forEach(trip => {
             const card = el('button', 'trip-card' + (trip.id === state.selectedId ? ' selected' : ''));
             card.type = 'button';
@@ -145,7 +155,7 @@ const Trips = (function () {
         // where the weather comes from, always said
         const src = $('trip-weather-source');
         src.textContent = weatherOn()
-            ? `Weather for each day is the forecast for ${trip.destination.label} (from Open-Meteo), never your home location.`
+            ? `Weather is for ${trip.destination.label}, not home.`
             : 'Weather is switched off in Settings, so no forecast is shown for this trip.';
         const failed = weatherOn() && state.statuses[trip.id] === 'failed';
         $('trip-weather-retry-btn').classList.toggle('hidden', !failed);
@@ -159,7 +169,7 @@ const Trips = (function () {
             row.appendChild(el('strong', 'trip-day-date', day.label));
             const w = weatherFor(trip, day.date);
             const wtext = el('span', 'trip-day-weather' + (w.forecast ? '' : ' is-missing'));
-            if (w.forecast) wtext.textContent = `${weatherInfo(w.forecast.code, w.forecast.high).icon} ${formatTemp(w.forecast.high, true)} / ${formatTemp(w.forecast.low)} · ${weatherInfo(w.forecast.code, w.forecast.high).label}`;
+            if (w.forecast) wtext.textContent = `${weatherInfo(w.forecast.code, w.forecast.high).icon} ${formatTemp(w.forecast.high, true)} / ${formatTemp(w.forecast.low)} · ${weatherInfo(w.forecast.code, w.forecast.high).label}${packHint(w.forecast) ? ' · ' + packHint(w.forecast) : ''}`;
             else wtext.textContent = w.avail.text;
             row.appendChild(wtext);
             if (w.avail.detail) row.appendChild(el('span', 'trip-day-detail', w.avail.detail));

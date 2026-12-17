@@ -625,7 +625,7 @@ check('the live listeners say whether an answer came from the server (the loadin
 // ================= the page =================
 const html = read('index.html');
 check('the page has the setup window, its four steps, two Demo banners and the offer bar', () => {
-    for (const id of ['first-run-modal', 'first-run-title', 'first-run-quick', 'quick-city', 'quick-unit', 'quick-week', 'quick-repeat', 'quick-next-btn', 'quick-skip-btn', 'first-run-choose', 'first-run-starter', 'first-run-ready', 'first-run-missing', 'first-run-starter-btn', 'first-run-demo-btn', 'first-run-photos-btn', 'first-run-skip-btn', 'starter-rows', 'starter-add-row-btn', 'starter-save-btn', 'starter-back-btn', 'first-run-help-btn', 'first-run-notnow-btn', 'first-run-add-more-btn', 'first-run-close-btn', 'first-run-offer', 'first-run-offer-btn', 'first-run-offer-dismiss-btn', 'wear-demo-note'])
+    for (const id of ['first-run-modal', 'first-run-title', 'first-run-quick', 'quick-city', 'quick-unit', 'quick-week', 'quick-repeat', 'quick-next-btn', 'quick-skip-btn', 'first-run-choose', 'first-run-starter', 'first-run-ready', 'first-run-missing', 'first-run-starter-btn', 'first-run-demo-btn', 'first-run-photos-btn', 'first-run-skip-btn', 'starter-rows', 'starter-add-row-btn', 'starter-save-btn', 'starter-back-btn', 'first-run-help-btn', 'first-run-notnow-btn', 'first-run-add-more-btn', 'first-run-offer', 'first-run-offer-btn', 'first-run-offer-dismiss-btn', 'wear-demo-note'])
         assert(html.includes(`id="${id}"`), id);
     assert.strictEqual((html.match(/data-demo-banner/g) || []).length, 2, 'one in the Planner, one in the Closet');
     assert.strictEqual((html.match(/data-first-run="remove-demo"/g) || []).length, 2);

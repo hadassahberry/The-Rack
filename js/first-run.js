@@ -464,7 +464,6 @@ const FirstRun = (function () {
         $('first-run-help-btn').addEventListener('click', startHelpChoose);
         $('first-run-notnow-btn').addEventListener('click', () => { closeModal(); });
         $('first-run-add-more-btn').addEventListener('click', addMore);
-        $('first-run-close-btn').addEventListener('click', requestClose);
         if ($('first-run-offer-btn')) {
             $('first-run-offer-btn').addEventListener('click', startHelpChoose);
             $('first-run-offer-dismiss-btn').addEventListener('click', hideOffer);
