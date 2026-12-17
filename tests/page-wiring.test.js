@@ -98,7 +98,7 @@ check('the optional fields offer "Not set" and only values Help me choose unders
 check('the category, occasion and season choices match what the rest of the app expects', () => {
     assert.deepStrictEqual(optionValues('modal-category'), ['tops', 'bottoms', 'outerwear', 'shoes', 'dresses', 'accessories']);
     assert.deepStrictEqual(optionValues('modal-occasion'), ['casual', 'work', 'formal', 'workout']);
-    assert.deepStrictEqual(optionValues('modal-season'), ['all-season', 'summer', 'winter']);
+    assert.deepStrictEqual(optionValues('modal-season'), ['all-season', 'summer', 'winter', 'spring', 'fall']);
     assert(/const CATEGORIES = \['tops', 'bottoms', 'outerwear', 'shoes', 'dresses', 'accessories'\]/.test(read('js/closet.js')));
 });
 check('the editor reads, saves and refills the same fields (unset is saved as null so it is estimated again)', () => {

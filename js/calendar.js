@@ -1399,7 +1399,7 @@ function renderPicker() {
     // Piece grid
     pieceGrid.innerHTML = '';
     const anyPlannedIds = new Set(Object.values(plannerSchedule).flat());
-    const pieces = plannerCloset.filter(i => i.category === planningActiveCategory);
+    const pieces = plannerCloset.filter(i => i.category === planningActiveCategory && i.status !== 'archived');
     if (pieces.length === 0) {
         pieceGrid.innerHTML = '';
         const none = document.createElement('p');

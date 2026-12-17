@@ -225,10 +225,12 @@
                 <h2>Your closet</h2>
                 <div class="closet-header-controls">
                     <select id="season-filter" class="filter-dropdown" aria-label="Filter by season">
-                        <option value="all">Any season</option>
+                        <option value="all">Show every season</option>
                         <option value="summer">Summer (and all-season)</option>
                         <option value="winter">Winter (and all-season)</option>
-                        <option value="all-season">All-season only</option>
+                        <option value="spring">Spring (and all-season)</option>
+                        <option value="fall">Fall (and all-season)</option>
+                        <option value="all-season">Only the all-season pieces</option>
                     </select>
                     <button type="button" class="primary-btn build-trigger" aria-controls="build-bar" aria-expanded="false" title="Pick pieces and save them together as an outfit you can reuse on any day">New saved outfit</button>
                 </div>
@@ -264,6 +266,28 @@
                     </select>
                 </span>
             </div>
+            <!-- More ways to narrow the closet (js/closet.js). -->
+            <div class="closet-filters">
+                <select id="occasion-filter" class="filter-dropdown" aria-label="Filter by occasion">
+                    <option value="all">Any occasion</option>
+                    <option value="casual">Casual</option>
+                    <option value="work">Work / professional</option>
+                    <option value="formal">Formal / evening</option>
+                    <option value="workout">Workout / active</option>
+                </select>
+                <select id="color-filter" class="filter-dropdown" aria-label="Filter by color">
+                    <option value="all">Any color</option>
+                    <option>Black</option><option>White</option><option>Gray</option><option>Beige</option><option>Brown</option><option>Navy</option>
+                    <option>Blue</option><option>Green</option><option>Red</option><option>Pink</option><option>Purple</option><option>Yellow</option>
+                </select>
+                <select id="status-filter" class="filter-dropdown" aria-label="Filter by status">
+                    <option value="all">Every piece</option>
+                    <option value="needs-tagging">Needs tagging</option>
+                    <option value="never-worn">Never worn</option>
+                    <option value="laundry">In the laundry</option>
+                    <option value="archived">Archived</option>
+                </select>
+            </div>
             <p id="closet-count" class="setting-hint closet-count" role="status" aria-live="polite"></p>
 
             <div class="category-tabs" id="category-tabs">
@@ -282,7 +306,7 @@
             <div id="build-bar" class="build-bar hidden" role="region" aria-label="Outfit builder" tabindex="-1">
                 <div class="build-bar-top">
                     <div>
-                        <strong class="build-title">Building an outfit</strong>
+                        <strong class="build-title">New saved outfit</strong>
                         <span id="build-count" class="build-count" aria-live="polite">0 pieces selected</span>
                     </div>
                     <button id="build-done-btn" class="secondary-btn" type="button">Done</button>
@@ -295,6 +319,7 @@
                     <input type="text" id="outfit-name-input" placeholder="Name this outfit (e.g. Studio casual)" aria-label="Outfit name" aria-describedby="outfit-builder-message" />
                     <button id="save-outfit-btn" class="primary-btn" type="button">Save outfit</button>
                 </div>
+                <p id="build-save-hint" class="setting-hint build-save-hint" role="status"></p>
                 <p id="outfit-builder-message" class="builder-message hidden" role="status" aria-live="polite"></p>
             </div>
 
@@ -304,6 +329,7 @@
                 <h2 class="section-subhead-lg">Saved outfits</h2>
                 <button type="button" class="secondary-btn build-trigger" aria-controls="build-bar" aria-expanded="false">New saved outfit</button>
             </div>
+            <p id="saved-outfits-note" class="setting-hint hidden">The filters above are for pieces. Saved outfits are always listed in full.</p>
             <div id="saved-outfits-list" class="saved-outfits-list"></div>
         </section>
 
@@ -817,8 +843,40 @@
             <ul id="detail-used-list" class="detail-list"></ul>
             <div class="modal-actions detail-actions">
                 <button type="button" id="detail-edit-btn" class="primary-btn">Edit</button>
+                <button type="button" id="detail-duplicate-btn" class="secondary-btn">Duplicate</button>
                 <button type="button" id="detail-close2-btn" class="secondary-btn">Close</button>
                 <button type="button" id="detail-delete-btn" class="danger-outline-btn">Delete&hellip;</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- A saved outfit: its pieces, and what you can do with it (js/closet.js). -->
+    <div id="outfit-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="outfit-modal-title">
+        <div class="modal-content">
+            <div class="modal-header-row">
+                <h3 id="outfit-modal-title">Saved outfit</h3>
+                <button type="button" id="outfit-close-btn" class="modal-close-btn" aria-label="Close">&times;</button>
+            </div>
+            <div id="outfit-modal-pieces" class="outfit-modal-pieces"></div>
+            <p id="outfit-modal-note" class="setting-hint"></p>
+            <label for="outfit-rename-input">Name</label>
+            <div class="outfit-modal-row">
+                <input type="text" id="outfit-rename-input" maxlength="60">
+                <button type="button" id="outfit-rename-btn" class="secondary-btn">Rename</button>
+            </div>
+            <p id="outfit-rename-msg" class="setting-hint" role="status"></p>
+            <label for="outfit-plan-date">Plan it on a day</label>
+            <div class="outfit-modal-row">
+                <input type="date" id="outfit-plan-date">
+                <button type="button" id="outfit-plan-btn" class="primary-btn">Add to this day</button>
+            </div>
+            <p id="outfit-plan-msg" class="setting-hint" role="status"></p>
+            <div class="modal-actions">
+                <button type="button" id="outfit-edit-btn" class="secondary-btn">Change its pieces</button>
+                <button type="button" id="outfit-close2-btn" class="secondary-btn">Close</button>
+            </div>
+            <div class="modal-danger-zone">
+                <button id="outfit-delete-btn" class="danger-outline-btn" type="button">Delete this outfit&hellip;</button>
             </div>
         </div>
     </div>
@@ -841,6 +899,12 @@
                 <input type="range" id="crop-zoom" min="100" max="400" value="100" step="1">
             </div>
             <p class="setting-hint crop-hint">Drag the photo to choose what shows. Zoom in to focus on one piece, like just the shirt.</p>
+            <div class="photo-actions">
+                <button type="button" id="replace-photo-btn" class="secondary-btn">Replace photo&hellip;</button>
+                <button type="button" id="remove-photo-btn" class="secondary-btn">Remove photo</button>
+                <input type="file" id="replace-photo-input" accept="image/*" class="hidden" aria-label="Choose a new photo for this piece">
+            </div>
+            <p id="photo-action-msg" class="setting-hint" role="status"></p>
             <label for="modal-name">Name</label>
             <input type="text" id="modal-name">
             <label for="modal-category">Category</label>
@@ -861,15 +925,28 @@
                 <option value="formal">Formal / evening</option>
                 <option value="workout">Workout / active</option>
             </select>
+            <span id="modal-also-label" class="modal-label">Also good for (optional)</span>
+            <div id="modal-also-occasions" class="also-occasions" role="group" aria-labelledby="modal-also-label"></div>
             <label for="modal-season">Season</label>
             <select id="modal-season" aria-describedby="modal-season-hint">
                 <option value="all-season">All-season</option>
                 <option value="summer">Summer</option>
                 <option value="winter">Winter</option>
+                <option value="spring">Spring</option>
+                <option value="fall">Fall</option>
             </select>
-            <p id="modal-season-hint" class="setting-hint">Help me choose never puts a summer piece and a winter piece in one outfit. All-season goes with both.</p>
-            <label for="modal-color">Color</label>
-            <input type="color" id="modal-color" value="#cccccc">
+            <p id="modal-season-hint" class="setting-hint">Help me choose never puts a summer piece and a winter piece in one outfit. All-season goes with both. Spring and fall pieces go with either.</p>
+            <label for="modal-status">Status</label>
+            <select id="modal-status">
+                <option value="ready">Ready to wear</option>
+                <option value="laundry">In the laundry</option>
+                <option value="archived">Archived</option>
+            </select>
+            <p class="setting-hint">Help me choose skips pieces in the laundry. Archived pieces are left out of Help me choose, the builder and the Planner’s piece list; nothing is deleted.</p>
+            <span id="modal-color-label" class="modal-label">Color <span id="modal-color-name" class="color-name"></span></span>
+            <div id="modal-color-swatches" class="swatch-row" role="radiogroup" aria-labelledby="modal-color-label"></div>
+            <button type="button" id="modal-custom-color-btn" class="link-btn">Pick another color&hellip;</button>
+            <input type="color" id="modal-color" value="#cccccc" class="sr-only" tabindex="-1" aria-hidden="true">
             <!-- A piece can have more than one color (the blue in a tan-and-blue stripe). Help me choose checks that a solid piece goes with every one. -->
             <span id="modal-other-colors-label" class="modal-label">Other colors in this piece (optional)</span>
             <div id="modal-other-colors" class="other-colors" role="group" aria-labelledby="modal-other-colors-label"></div>
@@ -895,6 +972,18 @@
                 <option value="bold">Bold</option>
             </select>
             <p id="modal-pattern-hint" class="setting-hint">Help me choose ranks two bold patterns together lower, and treats a bold pattern with a subtle one as fine. Nothing is ruled out. Anything left as Unknown is never guessed: it will say when it couldn’t check how patterns fit.</p>
+            <details id="modal-care" class="modal-details">
+                <summary>Brand, size, price and notes (optional)</summary>
+                <label for="modal-brand">Brand</label>
+                <input type="text" id="modal-brand" maxlength="60" autocomplete="off">
+                <label for="modal-size">Size</label>
+                <input type="text" id="modal-size" maxlength="20" autocomplete="off">
+                <label for="modal-price">Price</label>
+                <input type="text" id="modal-price" maxlength="12" inputmode="decimal" autocomplete="off">
+                <label for="modal-notes">Notes</label>
+                <textarea id="modal-notes" rows="3" maxlength="300"></textarea>
+            </details>
+            <p id="edit-history" class="setting-hint edit-history"></p>
             <!-- Used by Help me choose. Anything left as "Not set" is estimated from the category, season and occasion. -->
             <details id="modal-details" class="modal-details">
                 <summary>More details (optional)</summary>
@@ -952,6 +1041,7 @@
             <div class="modal-actions">
                 <button id="save-item-btn" class="primary-btn" type="button">Save</button>
                 <button id="cancel-item-btn" class="secondary-btn" type="button">Cancel</button>
+                <button id="duplicate-item-btn" class="secondary-btn" type="button">Duplicate</button>
             </div>
             <!-- Kept apart from Save on purpose. -->
             <div class="modal-danger-zone">
@@ -1006,6 +1096,7 @@
     <script src="js/help-content.js"></script>
     <script src="js/item-name.js"></script>
     <script src="js/piece-detail.js"></script>
+    <script src="js/closet-filters.js"></script>
     <script src="js/category-guess.js"></script>
     <script src="js/link-import.js"></script>
     <script src="js/welcome.js"></script>

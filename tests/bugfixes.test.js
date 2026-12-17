@@ -78,7 +78,7 @@ check('a snow code on a warm day is shown as rain; cold days keep snow; every co
 
 check('saved outfits keep only piece ids, and their list is drawn again when a piece changes', () => {
     const c = read('js/closet.js');
-    assert(/const outfit = \{ id: 'outfit_' \+ [^}]*name, itemIds \}/.test(c), 'only name and ids are saved');
+    assert(/const outfit = \{ id: [^}]*name, itemIds \}/.test(c), 'only name and ids are saved');
     const live = c.slice(c.indexOf('function initClosetLiveData'), c.indexOf('Store.onSavedOutfitsChange'));
     assert(/renderSavedOutfitsList\(\)/.test(live), 'a renamed piece updates the saved outfits at once');
 });

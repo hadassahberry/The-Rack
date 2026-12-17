@@ -213,8 +213,8 @@ check('an outfit you made by hand from opposite seasons is never changed or bloc
 check('the item editor tells the owner what Season does', () => {
     const html = read('index.html');
     assert(/<select id="modal-season" aria-describedby="modal-season-hint">/.test(html));
-    assert(/<p id="modal-season-hint" class="setting-hint">Help me choose never puts a summer piece and a winter piece in one outfit\. All-season goes with both\.<\/p>/.test(html));
-    assert.deepStrictEqual([...(/<select id="modal-season"[^>]*>([\s\S]*?)<\/select>/.exec(html)[1]).matchAll(/value="([^"]+)"/g)].map(m => m[1]), ['all-season', 'summer', 'winter'], 'the season choices are unchanged');
+    assert(/<p id="modal-season-hint" class="setting-hint">Help me choose never puts a summer piece and a winter piece in one outfit\. All-season goes with both\. Spring and fall pieces go with either\.<\/p>/.test(html));
+    assert.deepStrictEqual([...(/<select id="modal-season"[^>]*>([\s\S]*?)<\/select>/.exec(html)[1]).matchAll(/value="([^"]+)"/g)].map(m => m[1]), ['all-season', 'summer', 'winter', 'spring', 'fall'], 'all-season, summer and winter are unchanged; spring and fall were added');
 });
 check('Help me choose shows the weight line, amber', () => {
     const src = read('js/help-choose.js');

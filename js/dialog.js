@@ -81,6 +81,8 @@ const ModalDialogs = (function () {
         };
         if (!existing) stack.push(entry);
         else if (opts.returnTo) entry.returnTo = opts.returnTo;
+        // A window that is opened afresh starts at its top, not wherever the last one was scrolled to.
+        if (!existing) { el.scrollTop = 0; const inner = el.querySelector && el.querySelector('.modal-content'); if (inner) inner.scrollTop = 0; }
 
         let target = typeof opts.initialFocus === 'function' ? opts.initialFocus() : opts.initialFocus;
         if (!target || !el.contains(target) || target.disabled) target = focusables(el)[0];

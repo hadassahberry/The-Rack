@@ -522,7 +522,7 @@ function suggestOutfits(ctx, options) {
             season = sgClamp(1 - bad / Math.max(1, ms.length) * 1.5, 0, 1);
         }
         const wantTag = need.occasion;
-        const tag = mainPieces.length ? mainPieces.filter(p => p.occasion === wantTag).length / mainPieces.length : 0.5;
+        const tag = mainPieces.length ? mainPieces.filter(p => p.occasion === wantTag || (p.item && Array.isArray(p.item.alsoOccasions) && p.item.alsoOccasions.includes(wantTag))).length / mainPieces.length : 0.5;
         const parts = { weather, formality, recency, color, fit, season, tag };
         let total = 0;
         Object.keys(SUGGEST_WEIGHTS).forEach(k => { total += SUGGEST_WEIGHTS[k] * parts[k]; });
@@ -917,7 +917,8 @@ function sgCanMakeOutfit(items) {
     return has('dresses') || (has('tops') && has('bottoms'));
 }
 function suggestionPool(items) {
-    const all = (items || []).filter(i => i && i.id);
+    // Archived pieces and pieces in the laundry are not offered.
+    const all = (items || []).filter(i => i && i.id && i.status !== 'archived' && i.status !== 'laundry');
     const own = all.filter(i => i.demo !== true);
     return sgCanMakeOutfit(own.filter(i => i.tagged !== false)) ? own : all;
 }

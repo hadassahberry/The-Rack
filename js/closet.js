@@ -28,6 +28,9 @@ function escapeHtml(text) {
 
 let activeCategory = 'all';
 let activeSeason = 'all';
+let activeOccasion = 'all';
+let activeColor = 'all';
+let activeStatus = 'all';      // 'all' | 'needs-tagging' | 'never-worn' | 'laundry' | 'archived'
 let activeSearch = '';          // the Closet's search box (a piece matches when every word is in its name, kind, occasion, season or color name)
 let activeSort = 'default';     // 'default' | 'name' | 'category'
 let currentEditingItemId = null;
@@ -60,6 +63,7 @@ function renderClosetSaveStatus() {
 }
 let outfitBuilderSelectedIds = [];
 let outfitBuilderBusy = false;
+let outfitBuilderEditingId = null;   // a saved outfit being changed: Save writes over it instead of adding another
 let buildMode = false;            // "Build an outfit": tapping a card selects it instead of opening it
 
 // Kept in sync by Firestore's live listeners (see initLiveData below) so
@@ -328,6 +332,9 @@ document.addEventListener('DOMContentLoaded', () => {
         activeSeason = e.target.value;
         renderCloset();
     });
+    document.getElementById('occasion-filter').addEventListener('change', (e) => { activeOccasion = e.target.value; renderCloset(); });
+    document.getElementById('color-filter').addEventListener('change', (e) => { activeColor = e.target.value; renderCloset(); });
+    document.getElementById('status-filter').addEventListener('change', (e) => { activeStatus = e.target.value; renderCloset(); });
     document.getElementById('closet-search').addEventListener('input', (e) => { activeSearch = e.target.value; renderCloset(); });
     document.getElementById('closet-sort').addEventListener('change', (e) => { activeSort = e.target.value; renderCloset(); });
 
@@ -398,7 +405,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // typing a name keeps the suggested pattern in step; choosing a pattern yourself ends the suggestions for this window
     document.getElementById('modal-name').addEventListener('input', () => {
         const item = liveCloset.find(i => i.id === currentEditingItemId);
-        if (item) { applyPatternFromName(item.pattern); applyColorsFromName(item.otherColors); }
+        if (item) { applyPatternFromName(item.pattern); applyColorsFromName(item.otherColors); updatePatternStrengthState(); }
     });
     document.getElementById('modal-color').addEventListener('input', () => {
         const item = liveCloset.find(i => i.id === currentEditingItemId);
@@ -421,13 +428,37 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('cancel-item-btn').addEventListener('click', requestCloseEditModal);
     document.getElementById('edit-close-btn').addEventListener('click', requestCloseEditModal);
     document.getElementById('delete-item-btn').addEventListener('click', deleteEditingItem);
+    document.getElementById('duplicate-item-btn').addEventListener('click', () => duplicateItem(currentEditingItemId, 'edit'));
+    document.getElementById('detail-duplicate-btn').addEventListener('click', () => duplicateItem(detailItemId, 'detail'));
+    document.getElementById('replace-photo-btn').addEventListener('click', () => document.getElementById('replace-photo-input').click());
+    document.getElementById('replace-photo-input').addEventListener('change', replacePiecePhoto);
+    document.getElementById('remove-photo-btn').addEventListener('click', removePiecePhoto);
+    document.getElementById('modal-custom-color-btn').addEventListener('click', () => document.getElementById('modal-color').click());
+    document.getElementById('modal-color').addEventListener('input', () => { if (!swatchPicking) renderColorSwatches(); });
+    document.getElementById('modal-pattern').addEventListener('change', updatePatternStrengthState);
+    document.getElementById('modal-occasion').addEventListener('change', () => renderAlsoOccasions());
+    // a saved outfit's own window
+    document.getElementById('outfit-close-btn').addEventListener('click', closeOutfitModal);
+    document.getElementById('outfit-close2-btn').addEventListener('click', closeOutfitModal);
+    document.getElementById('outfit-rename-btn').addEventListener('click', renameOpenOutfit);
+    document.getElementById('outfit-rename-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); renameOpenOutfit(); } });
+    document.getElementById('outfit-plan-btn').addEventListener('click', planOpenOutfit);
+    document.getElementById('outfit-edit-btn').addEventListener('click', changeOpenOutfitPieces);
+    document.getElementById('outfit-delete-btn').addEventListener('click', async () => {
+        const outfit = liveSavedOutfits.find(o => o.id === openOutfitId);
+        if (outfit && await deleteSavedOutfit(outfit)) closeOutfitModal();
+    });
+    closeOnBackdrop(document.getElementById('outfit-modal'), () => closeOutfitModal());
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !document.getElementById('outfit-modal').classList.contains('hidden') && ModalDialogs.isOpen(document.getElementById('outfit-modal'))) closeOutfitModal();
+    });
 
     watchCardGrid();
     document.querySelectorAll('.build-trigger').forEach(btn => btn.addEventListener('click', () => setBuildMode(true)));
     document.getElementById('build-done-btn').addEventListener('click', requestExitBuildMode);
     document.getElementById('save-outfit-btn').addEventListener('click', saveOutfitFromBuilder);
     // Typing a name clears an old complaint about it.
-    document.getElementById('outfit-name-input').addEventListener('input', () => setBuilderMessage(''));
+    document.getElementById('outfit-name-input').addEventListener('input', () => { setBuilderMessage(''); updateBuilderSaveState(); });
     document.getElementById('outfit-name-input').addEventListener('keydown', (e) => {
         if (e.key === 'Enter') { e.preventDefault(); saveOutfitFromBuilder(); }
     });
@@ -470,7 +501,8 @@ function sortPieces(items, how) {
     }
     return items;
 }
-const filtersAreOn = () => activeCategory !== 'all' || activeSeason !== 'all' || !!activeSearch.trim();
+const extraFiltersOn = () => activeOccasion !== 'all' || activeColor !== 'all' || activeStatus !== 'all';
+const filtersAreOn = () => activeCategory !== 'all' || activeSeason !== 'all' || !!activeSearch.trim() || extraFiltersOn();
 function renderClosetCount(shown) {
     const el = document.getElementById('closet-count');
     if (!el) return;
@@ -484,7 +516,8 @@ function renderClosetCount(shown) {
     }
 }
 function clearClosetFilters() {
-    activeCategory = 'all'; activeSeason = 'all'; activeSearch = '';
+    activeCategory = 'all'; activeSeason = 'all'; activeSearch = ''; activeOccasion = 'all'; activeColor = 'all'; activeStatus = 'all';
+    ['occasion-filter', 'color-filter', 'status-filter'].forEach(id => { document.getElementById(id).value = 'all'; });
     document.querySelectorAll('#category-tabs .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.category === 'all'));
     document.getElementById('season-filter').value = 'all';
     document.getElementById('closet-search').value = '';
@@ -506,6 +539,9 @@ function renderCloset() {
 
     let filtered = activeCategory === 'all' ? liveCloset : liveCloset.filter(i => i.category === activeCategory);
     if (activeSeason !== 'all') filtered = filtered.filter(i => i.season === activeSeason || i.season === 'all-season');
+    if (extraFiltersOn()) filtered = filtered.filter(i => matchesClosetFilters(i, { occasion: activeOccasion, color: activeColor, status: activeStatus }, wornPieceIds()));
+    if (buildMode && activeStatus !== 'archived') filtered = filtered.filter(i => itemStatus(i) !== 'archived');      // archived pieces are not used in outfits
+    document.getElementById('saved-outfits-note').classList.toggle('hidden', !filtersAreOn());
     filtered = searchPieces(filtered, activeSearch);
     filtered = sortPieces(filtered, activeSort);
     renderClosetCount(filtered.length);
@@ -527,8 +563,8 @@ function renderCloset() {
         // Never a dead end: say what is filtered, and offer to clear it or to add something.
         const kind = activeCategory === 'all' ? 'pieces' : activeCategory;
         // Only a kind is picked (no search, no season): that kind is simply empty, so explain it and offer to add one.
-        const about = !activeSearch.trim() && activeSeason === 'all' ? CATEGORY_ABOUT[activeCategory] : null;
-        const why = [activeSearch.trim() ? `matching “${activeSearch.trim()}”` : '', activeSeason !== 'all' ? `for ${activeSeason === 'all-season' ? 'all-season' : activeSeason}` : ''].filter(Boolean).join(' ');
+        const about = !activeSearch.trim() && activeSeason === 'all' && !extraFiltersOn() ? CATEGORY_ABOUT[activeCategory] : null;
+        const why = [activeSearch.trim() ? `matching “${activeSearch.trim()}”` : '', activeSeason !== 'all' ? `for ${activeSeason === 'all-season' ? 'all-season' : activeSeason}` : '', activeOccasion !== 'all' ? `for ${activeOccasion}` : '', activeColor !== 'all' ? `in ${activeColor.toLowerCase()}` : '', activeStatus !== 'all' ? ({ 'needs-tagging': 'that need tagging', 'never-worn': 'never worn', laundry: 'in the laundry', archived: 'archived' })[activeStatus] : ''].filter(Boolean).join(' ');
         const box = document.createElement('div');
         box.className = 'closet-empty closet-filtered-empty';
         const h = document.createElement('h3');
@@ -579,6 +615,7 @@ function renderCloset() {
                     ${item.demo === true ? '<span class="badge badge-demo" title="A sample piece. Remove all demo pieces with one button above.">Demo</span>' : ''}
                     <span class="badge">${item.occasion}</span>
                     <span class="badge">${item.season}</span>
+                    ${itemStatus(item) !== 'ready' ? `<span class="badge badge-status">${itemStatus(item) === 'laundry' ? 'in the laundry' : 'archived'}</span>` : ''}
                     ${!item.tagged && item.categoryGuess ? `<span class="badge badge-guess" title="Guessed from the name. Open the piece and save it to confirm.">guessed: ${escapeHtml(item.category)}</span>` : ''}
                     ${!item.tagged ? '<span class="badge badge-untagged">needs tagging</span>' : ''}
                 </div>
@@ -675,6 +712,123 @@ function openNextUntaggedItem() {
     }
 }
 
+// ---- the editor's extra controls: color swatches, other occasions, photo, duplicate ----
+let swatchPicking = false;
+function renderColorSwatches() {
+    const box = document.getElementById('modal-color-swatches');
+    const input = document.getElementById('modal-color');
+    const current = String(input.value || '').toLowerCase();
+    box.innerHTML = '';
+    const exact = CLOSET_COLOR_FAMILIES.find(c => c.hex.toLowerCase() === current);
+    const list = exact ? CLOSET_COLOR_FAMILIES : [...CLOSET_COLOR_FAMILIES, { name: 'Custom color', hex: current }];
+    list.forEach(c => {
+        const label = document.createElement('label');
+        label.className = 'swatch';
+        const radio = document.createElement('input');
+        radio.type = 'radio'; radio.name = 'piece-color'; radio.value = c.hex;
+        radio.checked = c.hex.toLowerCase() === current;
+        radio.setAttribute('aria-label', c.name === 'Custom color' ? `Custom color, close to ${colorFamily(c.hex).name}` : c.name);
+        const dot = document.createElement('span');
+        dot.className = 'swatch-dot'; dot.style.background = c.hex; dot.title = c.name;
+        radio.addEventListener('change', () => {
+            swatchPicking = true;
+            input.value = c.hex;
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            swatchPicking = false;
+            document.getElementById('modal-color-name').textContent = c.name === 'Custom color' ? `custom, close to ${colorFamily(c.hex).name}` : c.name;
+        });
+        label.append(radio, dot);
+        box.appendChild(label);
+    });
+    document.getElementById('modal-color-name').textContent = exact ? exact.name : `custom, close to ${colorFamily(current).name}`;
+}
+function renderAlsoOccasions(selected) {
+    const box = document.getElementById('modal-also-occasions');
+    const keep = selected || readAlsoOccasions();
+    const primary = document.getElementById('modal-occasion').value;
+    box.innerHTML = '';
+    OCCASION_CHOICES.filter(o => o.value !== primary).forEach(o => {
+        const label = document.createElement('label');
+        const cb = document.createElement('input');
+        cb.type = 'checkbox'; cb.value = o.value; cb.checked = keep.includes(o.value);
+        label.append(cb, ' ' + o.label);
+        box.appendChild(label);
+    });
+}
+function readAlsoOccasions() {
+    return [...document.querySelectorAll('#modal-also-occasions input:checked')].map(i => i.value);
+}
+function updatePhotoButtons(item) {
+    const drawing = item.noPhoto === true;
+    document.getElementById('replace-photo-btn').textContent = drawing ? 'Add a photo…' : 'Replace photo…';
+    document.getElementById('remove-photo-btn').classList.toggle('hidden', drawing);
+    document.querySelector('#edit-modal .crop-controls').classList.toggle('hidden', drawing);
+    document.querySelector('#edit-modal .crop-hint').classList.toggle('hidden', drawing);
+    document.getElementById('photo-action-msg').textContent = '';
+}
+async function replacePiecePhoto(e) {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    const id = currentEditingItemId;
+    const msg = document.getElementById('photo-action-msg');
+    if (!file || !id) return;
+    const session = editSession;
+    msg.textContent = 'Adding the new photo…';
+    try {
+        const image = await compressImage(file);
+        const patch = { image, thumb: null, crop: null, noPhoto: false };
+        await Store.updateClosetItem(id, patch);
+        if (editSession !== session || currentEditingItemId !== id) return;
+        const item = { ...liveCloset.find(i => i.id === id), ...patch };
+        PhotoFrame.load(item);
+        updatePhotoButtons(item);
+        msg.textContent = 'Photo replaced. This is saved already; the other fields still need Save.';
+    } catch (err) {
+        console.error('Replacing the photo failed', err);
+        if (editSession === session) msg.textContent = 'Couldn’t use that photo. Try another one.';
+    }
+}
+async function removePiecePhoto() {
+    const id = currentEditingItemId;
+    const item = liveCloset.find(i => i.id === id);
+    if (!item) return;
+    const ok = await confirmDialog({ title: 'Remove this photo?', message: 'The piece stays in your closet and is shown as a simple drawing. You can add a photo again any time.', confirmLabel: 'Remove photo', cancelLabel: 'Keep it' });
+    if (!ok || currentEditingItemId !== id) return;
+    const patch = { image: placeholderImage({ category: item.category, color: item.color }), noPhoto: true, thumb: null, crop: null };
+    try {
+        await Store.updateClosetItem(id, patch);
+        const next = { ...item, ...patch };
+        PhotoFrame.load(next);
+        updatePhotoButtons(next);
+        document.getElementById('photo-action-msg').textContent = 'Photo removed. The piece is shown as a drawing.';
+    } catch (err) {
+        console.error('Removing the photo failed', err);
+        document.getElementById('photo-action-msg').textContent = 'Couldn’t remove the photo. Try again.';
+    }
+}
+async function duplicateItem(id, from) {
+    const item = liveCloset.find(i => i.id === id);
+    if (!item) return;
+    if (from === 'edit' && isEditDirty()) {
+        const go = await confirmDialog({ title: 'Duplicate the saved version?', message: 'Changes you haven’t saved won’t be in the copy.', confirmLabel: 'Duplicate', cancelLabel: 'Cancel', danger: false });
+        if (!go) return;
+    }
+    const copy = JSON.parse(JSON.stringify(item));
+    copy.id = 'item_' + Date.now() + Math.random().toString(36).slice(2, 7);
+    copy.name = `${item.name} (copy)`;
+    delete copy.demo;                      // the copy is the owner's own piece
+    try {
+        await Store.addClosetItem(copy);
+    } catch (err) {
+        console.error('Duplicating a piece failed', err);
+        await confirmDialog({ title: 'Couldn’t duplicate it', message: 'Something went wrong. Please try again.', confirmLabel: 'OK', cancelLabel: '', danger: false });
+        return;
+    }
+    if (from === 'edit') closeEditModal(); else closeDetailModal();
+    for (let n = 0; n < 20 && !liveCloset.find(i => i.id === copy.id); n++) await new Promise(r => setTimeout(r, 100));
+    if (liveCloset.find(i => i.id === copy.id)) openEditModal(copy.id);       // open so it can be renamed
+}
+
 function openEditModal(itemId) {
     const item = liveCloset.find(i => i.id === itemId);
     if (!item) return;
@@ -718,6 +872,17 @@ function openEditModal(itemId) {
         if (document.getElementById(id).value !== '' && detailShown(field)) anyDetail = true;
     });
     document.getElementById('modal-details').open = anyDetail;
+    document.getElementById('modal-status').value = itemStatus(item);
+    ['brand', 'size', 'price', 'notes'].forEach(k => { document.getElementById('modal-' + k).value = item[k] || ''; });
+    document.getElementById('modal-care').open = !!(item.brand || item.size || item.price || item.notes);
+    renderAlsoOccasions(Array.isArray(item.alsoOccasions) ? item.alsoOccasions : []);
+    renderColorSwatches();
+    updatePatternStrengthState();
+    updatePhotoButtons(item);
+    if (item.tagged) {
+        const h = pieceHistory({ itemId, schedule: typeof plannerOutfits !== 'undefined' ? plannerOutfits : {}, saved: liveSavedOutfits, todayKey: isoDateKey(new Date()) });
+        document.getElementById('edit-history').textContent = [wornSentence(h), h.savedOutfits.length ? `In ${pluralize(h.savedOutfits.length, 'saved outfit')}.` : '', h.plannedCount ? `Planned on ${pluralize(h.plannedCount, 'upcoming day')}.` : ''].filter(Boolean).join(' ');
+    } else document.getElementById('edit-history').textContent = '';
 
     // A piece that is new (not yet tagged) says so, and says where it is in the queue; Save moves on to the next one.
     const untagged = liveCloset.filter(i => !i.tagged);
@@ -791,7 +956,11 @@ function readEditForm() {
         length: document.getElementById('modal-length').value,
         fit: document.getElementById('modal-fit').value,
         layer: document.getElementById('modal-layer').value,
-        coverage: document.getElementById('modal-coverage').value
+        coverage: document.getElementById('modal-coverage').value,
+        status: document.getElementById('modal-status').value,
+        alsoOccasions: readAlsoOccasions().join(','),
+        brand: document.getElementById('modal-brand').value, size: document.getElementById('modal-size').value,
+        price: document.getElementById('modal-price').value, notes: document.getElementById('modal-notes').value
     };
 }
 
@@ -821,6 +990,14 @@ async function requestCloseEditModal() {
 // The Pattern field follows the name while nothing is saved and the owner hasn't picked one: "Striped navy top" pre-fills
 // Striped (labeled as a suggestion); a name with no pattern word, or two different ones, leaves it Unknown. A pattern that is
 // already saved, or one the owner chose, is never replaced. Strength is never suggested. Nothing here saves anything.
+// Pattern strength only means something for a patterned piece: it is greyed out for Unknown and Solid (what was chosen stays).
+function updatePatternStrengthState() {
+    const p = document.getElementById('modal-pattern').value;
+    const on = p !== '' && p !== 'solid';
+    const sel = document.getElementById('modal-pattern-strength');
+    sel.disabled = !on;
+    sel.title = on ? '' : 'Choose a pattern (not Solid) to set how strong it is';
+}
 // Opening the editor on an item: the Pattern field shows what is saved (Unknown when nothing, or an Unknown, is saved), and only an
 // item whose pattern was NEVER set can then be given a labeled suggestion from its name (applyPatternFromName).
 function initPatternField(item) {
@@ -909,14 +1086,17 @@ function openDetailModal(itemId) {
     $('detail-img').src = item.image || itemPhoto(item);
     $('detail-img').alt = item.noPhoto === true ? `Drawing of ${item.name}` : `Photo of ${item.name}`;
     const OCC = { casual: 'Casual', work: 'Work / professional', formal: 'Formal / evening', workout: 'Workout / active' };
-    const SEASON = { 'all-season': 'All-season', summer: 'Summer', winter: 'Winter' };
+    const SEASON = { 'all-season': 'All-season', summer: 'Summer', winter: 'Winter', spring: 'Spring', fall: 'Fall' };
     const colorName = (hex) => (typeof starterColorName === 'function' && starterColorName(hex)) || (typeof nameOfColor === 'function' ? nameOfColor(hex) : hex);
     const facts = [
         ['Kind', (item.category || '').replace(/^./, c => c.toUpperCase())],
         ['Occasion', OCC[item.occasion] || item.occasion],
         ['Season', SEASON[item.season] || item.season],
         ['Color', [item.color, ...cleanOtherColors(item.otherColors, item.color)].filter(Boolean).map(colorName).join(', ')],
-        ['Pattern', item.pattern ? item.pattern.replace(/^./, c => c.toUpperCase()) : 'Not set']
+        ['Pattern', item.pattern ? item.pattern.replace(/^./, c => c.toUpperCase()) : 'Not set'],
+        ['Also good for', (Array.isArray(item.alsoOccasions) ? item.alsoOccasions : []).map(o => OCC[o] || o).join(', ')],
+        ['Status', itemStatus(item) === 'laundry' ? 'In the laundry' : itemStatus(item) === 'archived' ? 'Archived' : ''],
+        ['Brand', item.brand], ['Size', item.size], ['Price', item.price], ['Notes', item.notes]
     ].filter(([, v]) => v);
     const dl = $('detail-facts');
     dl.innerHTML = '';
@@ -987,6 +1167,9 @@ async function saveEditModal() {
         ...(detailShown('fit') ? { fit: document.getElementById('modal-fit').value || null } : {}),
         ...(detailShown('layer') ? { layer: document.getElementById('modal-layer').value || null } : {}),
         ...(detailShown('coverage') ? { coverage: document.getElementById('modal-coverage').value || null } : {}),        // shoes: open / closed / boot (a sandal is not worn in the cold)
+        ...(document.getElementById('modal-status').value !== itemStatus(existing) ? { status: document.getElementById('modal-status').value } : {}),
+        ...alsoOccasionsPatch(existing, readAlsoOccasions(), document.getElementById('modal-occasion').value),
+        ...carePatch(existing, { brand: document.getElementById('modal-brand').value, size: document.getElementById('modal-size').value, price: document.getElementById('modal-price').value, notes: document.getElementById('modal-notes').value }),
         tagged: true,
         ...(existing.categoryGuess ? { categoryGuess: null } : {}),   // saving confirms it: no longer a guess
         ...PhotoFrame.buildPatch()      // the framed picture, only if it was changed
@@ -1094,6 +1277,7 @@ function setBuildMode(on) {
     if (!on) {
         if (typeof HelpChoose !== 'undefined') HelpChoose.reset();
         outfitBuilderSelectedIds = [];
+        outfitBuilderEditingId = null;
         document.getElementById('outfit-name-input').value = '';
         setBuilderMessage('');
     }
@@ -1144,6 +1328,7 @@ function renderBuildBar() {
 
     const n = outfitBuilderSelectedIds.length;
     document.getElementById('build-count').textContent = `${pluralize(n, 'piece')} selected`;
+    updateBuilderSaveState();
     document.getElementById('build-bar').classList.toggle('has-selection', n > 0);   // phones then hide the long hint
 
     const box = document.getElementById('build-selected');
@@ -1189,6 +1374,28 @@ function renderBuildBar() {
         chip.append(img, label, remove);
         box.appendChild(chip);
     });
+}
+
+// Save outfit is only pressable with a piece and a name; the line under it says what is missing, or warns softly about a repeated name
+// or a missing bottom / shoes (never a block).
+function updateBuilderSaveState() {
+    const btn = document.getElementById('save-outfit-btn');
+    const hint = document.getElementById('build-save-hint');
+    if (!btn || !hint) return;
+    const n = outfitBuilderSelectedIds.length;
+    const name = document.getElementById('outfit-name-input').value.trim();
+    document.getElementById('build-count').classList.toggle('is-zero', n === 0);
+    btn.disabled = n === 0 || !name;
+    const bits = [];
+    if (n === 0) bits.push('Pick at least one piece to save this outfit.');
+    else if (!name) bits.push('Give it a name to save it.');
+    if (name && liveSavedOutfits.some(o => o.id !== outfitBuilderEditingId && sameOutfitName(o.name, name))) bits.push(`You already have an outfit called “${name}”. You can still save this one.`);
+    if (n > 0) {
+        const gaps = outfitGaps(outfitBuilderSelectedIds.map(id => liveCloset.find(i => i.id === id)).filter(Boolean));
+        if (gaps.length) bits.push(`No ${gaps.join(' or ')} yet. That's fine if it's on purpose.`);
+    }
+    hint.textContent = bits.join(' ');
+    document.querySelector('#build-bar .build-title').textContent = outfitBuilderEditingId ? 'Changing a saved outfit' : 'New saved outfit';
 }
 
 // The line under the pieces that says why Save outfit didn't save, or that it did.
@@ -1247,20 +1454,30 @@ async function saveOutfitFromBuilder() {
     }
 
     outfitBuilderBusy = true;
+    const editingId = outfitBuilderEditingId;
+    const others = liveSavedOutfits.filter(o => o.id !== editingId);
     // The same name with the same pieces is already saved: saving again would be a silent duplicate, so ask first.
-    if (findDuplicateSavedOutfit(liveSavedOutfits, name, outfitBuilderSelectedIds)) {
+    if (findDuplicateSavedOutfit(others, name, outfitBuilderSelectedIds)) {
         const again = await confirmDialog({
             title: 'You already saved this outfit',
             message: `“${name}” with these same pieces is already in your saved outfits. Save another copy?`,
             confirmLabel: 'Save another copy', cancelLabel: 'Don’t save', danger: false
         });
         if (!again) { outfitBuilderBusy = false; return; }                 // nothing is cleared: the pieces and name stay
+    } else if (others.some(o => sameOutfitName(o.name, name))) {
+        const same = await confirmDialog({
+            title: 'Another outfit has this name',
+            message: `You already have a saved outfit called “${name}”, with different pieces. Use the same name anyway?`,
+            confirmLabel: 'Use this name', cancelLabel: 'Change the name', danger: false
+        });
+        if (!same) { outfitBuilderBusy = false; nameInput.focus(); return; }
     }
     const itemIds = [...outfitBuilderSelectedIds];
     const rawName = nameInput.value;
     // The id is fixed here, so "try again" overwrites this same saved outfit instead of adding a second one.
-    const outfit = { id: 'outfit_' + Date.now() + Math.random().toString(36).slice(2, 6), name, itemIds };
+    const outfit = { id: editingId || 'outfit_' + Date.now() + Math.random().toString(36).slice(2, 6), name, itemIds };
     lastBuilderOutfitName = name;
+    outfitBuilderEditingId = null;
     const saving = outfitSaves.run(outfit.id, () => Store.addSavedOutfit(outfit));
     nameInput.value = '';
     outfitBuilderSelectedIds = [];
@@ -1275,6 +1492,7 @@ async function saveOutfitFromBuilder() {
         if (!nameInput.value && outfitBuilderSelectedIds.length === 0) {
             setBuildMode(true);                  // (in case they pressed Done in the meantime)
             nameInput.value = rawName;
+            outfitBuilderEditingId = editingId;
             outfitBuilderSelectedIds = itemIds;
             renderCloset();
             renderBuildBar();
@@ -1284,6 +1502,123 @@ async function saveOutfitFromBuilder() {
             setBuilderMessage(`Couldn’t save “${name}”. Your pieces and the name are back – press Save outfit to try again.`, 'error');
         }
     });
+}
+
+async function deleteSavedOutfit(outfit) {
+    const sure = await confirmDialog({
+        title: `Delete “${outfit.name}”?`,
+        message: 'This saved outfit will be deleted. Your clothing pieces and any days you already planned with it are not affected.',
+        confirmLabel: 'Delete outfit'
+    });
+    if (!sure) return false;
+    try {
+        await Store.deleteSavedOutfit(outfit.id);
+        return true;
+    } catch (err) {
+        console.error('Deleting a saved outfit failed', err);
+        await confirmDialog({ title: 'Couldn’t delete the outfit', message: 'Something went wrong. Please try again.', confirmLabel: 'OK', cancelLabel: '', danger: false });
+        return false;
+    }
+}
+
+// The ids of pieces that were ever marked as worn (for the "Never worn" filter).
+function wornPieceIds() {
+    const ids = new Set();
+    if (typeof plannerOutfits === 'undefined') return ids;
+    Object.values(plannerOutfits).forEach(list => (list || []).forEach(o => { if (o.worn === true) (o.itemIds || []).forEach(id => ids.add(id)); }));
+    return ids;
+}
+
+// ---- A saved outfit's own window: its pieces, rename, plan it, change its pieces, delete ----
+let openOutfitId = null;
+function openOutfitModal(outfitId) {
+    const outfit = liveSavedOutfits.find(o => o.id === outfitId);
+    if (!outfit) return;
+    openOutfitId = outfitId;
+    const $ = (id) => document.getElementById(id);
+    $('outfit-modal-title').textContent = outfit.name;
+    const pieces = sortHeadToToe(outfit.itemIds.map(id => liveCloset.find(i => i.id === id)).filter(Boolean));
+    const box = $('outfit-modal-pieces');
+    box.innerHTML = '';
+    pieces.forEach(p => {
+        const row = document.createElement('div');
+        row.className = 'outfit-modal-piece';
+        const img = document.createElement('img'); img.src = itemPhoto(p); img.alt = '';
+        const name = document.createElement('span'); name.textContent = p.name;
+        row.append(img, name);
+        box.appendChild(row);
+    });
+    const missing = outfit.itemIds.length - pieces.length;
+    const gaps = outfitGaps(pieces);
+    $('outfit-modal-note').textContent = [
+        pieces.length ? '' : 'None of this outfit’s pieces are in your closet any more.',
+        missing && pieces.length ? `${pluralize(missing, 'piece')} from this outfit ${missing === 1 ? 'is' : 'are'} no longer in your closet.` : '',
+        gaps.length ? `No ${gaps.join(' or ')} in this outfit. That's fine if it's on purpose.` : ''
+    ].filter(Boolean).join(' ');
+    $('outfit-rename-input').value = outfit.name;
+    $('outfit-rename-msg').textContent = '';
+    $('outfit-plan-msg').textContent = '';
+    $('outfit-plan-date').value = typeof isoDateKey === 'function' ? isoDateKey(new Date()) : '';
+    const modal = $('outfit-modal');
+    modal.classList.remove('hidden');
+    ModalDialogs.open(modal, {
+        initialFocus: $('outfit-plan-date'),
+        returnTo: () => document.querySelector(`[data-outfit-open="${outfitId}"]`) || document.querySelector('.nav-btn[data-tab="closet-view"]')
+    });
+}
+function closeOutfitModal() {
+    const modal = document.getElementById('outfit-modal');
+    if (modal.classList.contains('hidden')) return;
+    modal.classList.add('hidden');
+    ModalDialogs.close(modal);
+    openOutfitId = null;
+}
+async function renameOpenOutfit() {
+    const outfit = liveSavedOutfits.find(o => o.id === openOutfitId);
+    const msg = document.getElementById('outfit-rename-msg');
+    if (!outfit) return;
+    const name = document.getElementById('outfit-rename-input').value.trim();
+    if (!name) { msg.textContent = 'Type a name first.'; return; }
+    if (name === outfit.name) { msg.textContent = 'That is already its name.'; return; }
+    if (liveSavedOutfits.some(o => o.id !== outfit.id && sameOutfitName(o.name, name))) {
+        const ok = await confirmDialog({ title: 'Another outfit has this name', message: `You already have a saved outfit called “${name}”. Use the same name anyway?`, confirmLabel: 'Use this name', cancelLabel: 'Change the name', danger: false });
+        if (!ok) return;
+    }
+    try {
+        await Store.addSavedOutfit({ ...outfit, name });
+        document.getElementById('outfit-modal-title').textContent = name;
+        msg.textContent = `Renamed to “${name}”.`;
+    } catch (err) {
+        console.error('Renaming a saved outfit failed', err);
+        msg.textContent = 'Couldn’t rename it. Try again.';
+    }
+}
+function planOpenOutfit() {
+    const outfit = liveSavedOutfits.find(o => o.id === openOutfitId);
+    const msg = document.getElementById('outfit-plan-msg');
+    const date = document.getElementById('outfit-plan-date').value;
+    if (!outfit) return;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { msg.textContent = 'Pick a day first.'; return; }
+    if (typeof copyOutfitToDates !== 'function') { msg.textContent = 'The Planner isn’t ready yet. Try again in a moment.'; return; }
+    const r = copyOutfitToDates({ label: '', itemIds: outfit.itemIds, flagsOff: false }, [date]);
+    msg.textContent = r.added ? `Added to ${shortDate(date)}. Open the Planner to see it.` : `${shortDate(date)} already has this outfit.`;
+}
+async function changeOpenOutfitPieces() {
+    const outfit = liveSavedOutfits.find(o => o.id === openOutfitId);
+    if (!outfit) return;
+    if (buildMode && (outfitBuilderSelectedIds.length || document.getElementById('outfit-name-input').value.trim())) {
+        const go = await confirmDialog({ title: 'Replace the outfit you are building?', message: 'What you have selected now won’t be saved.', confirmLabel: 'Replace it', cancelLabel: 'Keep building', danger: false });
+        if (!go) return;
+    }
+    closeOutfitModal();
+    document.getElementById('closet-view').classList.contains('hidden') && document.querySelector('.nav-btn[data-tab="closet-view"]').click();
+    setBuildMode(true);
+    outfitBuilderEditingId = outfit.id;
+    outfitBuilderSelectedIds = outfit.itemIds.filter(id => liveCloset.some(i => i.id === id));
+    document.getElementById('outfit-name-input').value = outfit.name;
+    setBuilderMessage('');
+    renderCloset();
+    renderBuildBar();
 }
 
 function renderSavedOutfitsList() {
@@ -1321,25 +1656,13 @@ function renderSavedOutfitsList() {
         // ("Pieces: Blue top, Black skirt"), and the pictures themselves stay silent.
         card.innerHTML = `
             <div class="saved-outfit-thumbs" aria-hidden="true">${thumbs}</div>
-            <div class="saved-outfit-name">${escapeHtml(outfit.name)}</div>
+            <button type="button" class="saved-outfit-open" data-outfit-open="${escapeHtml(outfit.id)}" aria-label="Open saved outfit ${escapeHtml(outfit.name)}">${escapeHtml(outfit.name)}</button>
             <span class="sr-only saved-outfit-pieces"></span>
             <button class="edit-icon-btn" type="button" aria-label="Delete saved outfit ${escapeHtml(outfit.name)}" title="Delete this saved outfit" data-outfit-id="${escapeHtml(outfit.id)}"><span aria-hidden="true">🗑️</span> <span class="icon-label" aria-hidden="true">Delete</span></button>
         `;
         card.querySelector('.saved-outfit-pieces').textContent = outfitPiecesSummary(pieces.map(i => i.name));
-        card.querySelector('button').addEventListener('click', async () => {
-            const sure = await confirmDialog({
-                title: `Delete “${outfit.name}”?`,
-                message: 'This saved outfit will be deleted. Your clothing pieces and any days you already planned with it are not affected.',
-                confirmLabel: 'Delete outfit'
-            });
-            if (!sure) return;
-            try {
-                await Store.deleteSavedOutfit(outfit.id);
-            } catch (err) {
-                console.error('Deleting a saved outfit failed', err);
-                await confirmDialog({ title: 'Couldn’t delete the outfit', message: 'Something went wrong. Please try again.', confirmLabel: 'OK', cancelLabel: '', danger: false });
-            }
-        });
+        card.querySelector('.edit-icon-btn').addEventListener('click', () => deleteSavedOutfit(outfit));
+        card.addEventListener('click', (e) => { if (!e.target.closest('.edit-icon-btn')) openOutfitModal(outfit.id); });
         list.appendChild(card);
     });
 }

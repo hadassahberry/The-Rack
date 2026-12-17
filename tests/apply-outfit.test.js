@@ -143,7 +143,7 @@ check('the builder asks first, keeps the pieces and name if declined, and saves 
     const { read } = require('./_harness');
     const src = read('js/closet.js');
     const fn = src.slice(src.indexOf('async function saveOutfitFromBuilder'), src.indexOf('function renderSavedOutfitsList'));
-    assert(/findDuplicateSavedOutfit\(liveSavedOutfits, name, outfitBuilderSelectedIds\)/.test(fn));
+    assert(/findDuplicateSavedOutfit\(others, name, outfitBuilderSelectedIds\)/.test(fn));
     assert(/You already saved this outfit/.test(fn) && /Save another copy/.test(fn) && /Don’t save/.test(fn));
     assert(fn.indexOf('findDuplicateSavedOutfit') < fn.indexOf('outfitSaves.run'), 'asked before anything is saved');
     assert(/if \(!again\) \{ outfitBuilderBusy = false; return; \}/.test(fn), 'declining saves nothing and clears nothing');
