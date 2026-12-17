@@ -33,7 +33,7 @@ check('already at the limit of the setting: says so directly', () => {
 });
 check('the panel shows that message first, and only after a refinement button was pressed', () => {
     const src = read('js/help-choose.js');
-    assert(/notes\.unshift\(state\.sameNote\)/.test(src));
+    assert(/feedback\.push\(state\.sameNote\)/.test(src), 'said at the top of the ideas');
     assert(/state\.compare = kind \? \{ action: kind, before, clamped \} : null/.test(src));
     assert(/noteIfUnchanged\(mine, /.test(src), 'compared after the new ideas are known');
     assert(/clamp2\(r\.formalityShift - 1\)/.test(src), 'the limit is +-2');

@@ -38,10 +38,14 @@ function dayAccessibleName({ date, isToday, isSelected, outfits, holidayNames, h
     if (planned.length > 0) {
         const empty = planned.filter(o => !(o.itemIds && o.itemIds.length > 0)).length;
         const allEmpty = empty === planned.length;
+        const wornCount = planned.filter(o => o.worn === true && o.itemIds && o.itemIds.length > 0).length;
+        const withPieces = planned.length - empty;
         const labels = [...new Set(planned.map(o => String(o.label || '').trim()).filter(Boolean))];
         const shown = labels.slice(0, 3).join(', ');
         const more = labels.length > 3 ? `, and ${labels.length - 3} more` : '';
-        parts.push(`${planned.length} ${planned.length === 1 ? 'outfit' : 'outfits'} planned${allEmpty ? ', no pieces yet' : ''}${labels.length ? `: ${shown}${more}` : ''}.`);
+        const everyWorn = wornCount > 0 && wornCount === withPieces && empty === 0;
+        parts.push(`${planned.length} ${planned.length === 1 ? 'outfit' : 'outfits'} ${everyWorn ? 'worn' : 'planned'}${allEmpty ? ', no pieces yet' : ''}${labels.length ? `: ${shown}${more}` : ''}.`);
+        if (wornCount > 0 && !everyWorn) parts.push(`${wornCount} marked as worn.`);
         if (empty > 0 && !allEmpty) parts.push(`${empty} ${empty === 1 ? 'has' : 'have'} no pieces yet.`);
     }
 
@@ -55,7 +59,7 @@ function dayAccessibleName({ date, isToday, isSelected, outfits, holidayNames, h
 }
 
 // The same day-of-month one month earlier/later (a 31st becomes the 28th, 29th or 30th when needed),
-// or the same weekday one or two weeks away, depending on the view.
+// or the same weekday one week away (the Week and 2-week views both step a week, like the arrows).
 function caShiftPeriod(dateKey, viewMode, direction) {
     const d = caParse(dateKey);
     if (viewMode === 'month') {
@@ -63,7 +67,7 @@ function caShiftPeriod(dateKey, viewMode, direction) {
         const lastDay = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
         return caKey(new Date(first.getFullYear(), first.getMonth(), Math.min(d.getDate(), lastDay)));
     }
-    return caAddDays(dateKey, direction * (viewMode === '2weeks' ? 14 : 7));
+    return caAddDays(dateKey, direction * 7);       // Week and 2 weeks both page by ONE week, exactly like the Previous / Next arrows
 }
 
 // Where focus goes for a key, or null for a key the calendar doesn't use.

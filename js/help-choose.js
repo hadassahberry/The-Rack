@@ -246,6 +246,30 @@ const HelpChoose = (function () {
             box.appendChild(a);
         }
 
+        // What the person just did (the ideas are the same, or this is what was used) is said at the TOP, where the ideas are.
+        const feedback = [];
+        if (state.sameNote) feedback.push(state.sameNote);
+        if (result.heard.length) feedback.push(`I used: ${result.heard.join(', ')}.`);
+        if (feedback.length) {
+            const fb = document.createElement('p');
+            fb.className = 'choose-feedback';
+            fb.setAttribute('role', 'status');
+            fb.textContent = feedback.join(' ');
+            box.appendChild(fb);
+        }
+        // Checks that couldn't be completed are said ONCE, here, instead of as a yellow box on every idea.
+        const total = result.suggestions.length;
+        const patternGaps = result.suggestions.filter(s => s.pattern && s.pattern.status === 'incomplete').length;
+        const colorGaps = result.suggestions.filter(s => s.color && s.color.status === 'incomplete').length;
+        if (patternGaps || colorGaps) {
+            const what = [patternGaps ? 'patterns' : '', colorGaps ? 'colors' : ''].filter(Boolean).join(' and ');
+            const most = Math.max(patternGaps, colorGaps);
+            const gap = document.createElement('p');
+            gap.className = 'choose-gap';
+            gap.textContent = `${most === total ? (total === 1 ? 'This idea' : 'These ideas') : `${most} of ${total} ideas`} couldn’t be fully checked for ${what}, because some pieces don’t have that set. Open those pieces in the Closet and fill it in for a full check.`;
+            box.appendChild(gap);
+        }
+
         if (result.suggestions.length === 0) {
             const none = document.createElement('p');
             none.className = 'choose-empty';
@@ -282,7 +306,7 @@ const HelpChoose = (function () {
                 past.textContent = s.past.text;
             }
             const patternLine = document.createElement('p');                     // what the one-pattern rule did and did not check
-            patternLine.className = 'choose-pattern' + (s.pattern && s.pattern.status === 'incomplete' ? ' is-incomplete' : '') + (s.pattern && s.pattern.competing.length ? ' is-competing' : '');
+            patternLine.className = 'choose-pattern' + (s.pattern && s.pattern.competing.length ? ' is-competing' : '');
             patternLine.textContent = s.pattern ? s.pattern.text : '';
             let demo = null;
             if (s.itemIds.some(id => closetById[id] && closetById[id].demo === true)) {       // sample pieces from the first-run setup: say so
@@ -300,14 +324,14 @@ const HelpChoose = (function () {
             use.setAttribute('aria-label', `Use idea ${n + 1}: ${s.pieces.map(p => p.name).join(', ')}`);
             card.append(thumbs, names, reason);
             if (past) card.appendChild(past);
-            if (s.pattern) card.appendChild(patternLine);
+            if (s.pattern && s.pattern.status !== 'incomplete') card.appendChild(patternLine);       // an incomplete check is in the summary above
             if (s.weight && s.weight.text) {                                      // a light top with a heavy bottom (or the reverse)
                 const weightLine = document.createElement('p');
                 weightLine.className = 'choose-pattern is-competing';
                 weightLine.textContent = s.weight.text;
                 card.appendChild(weightLine);
             }
-            if (s.color && s.color.text) {                                        // what the color check found (clashing colors, or colors it couldn't check)
+            if (s.color && s.color.text && s.color.status !== 'incomplete') {      // what the color check found (clashing colors); one that couldn't finish is in the summary above
                 const colorLine = document.createElement('p');
                 colorLine.className = 'choose-pattern' + (s.color.status === 'clash' ? ' is-competing' : s.color.status === 'incomplete' ? ' is-incomplete' : '');
                 colorLine.textContent = s.color.text;
@@ -360,8 +384,6 @@ const HelpChoose = (function () {
         const notes = [...result.notes.slice(result.suggestions.length === 0 ? 1 : 0)];
         if (state.vetoNote) notes.push(state.vetoNote);
         if (state.visionNote) notes.push(state.visionNote);
-        if (state.sameNote) notes.unshift(state.sameNote);
-        if (result.heard.length) notes.unshift(`I used: ${result.heard.join(', ')}.`);
         if (notes.length) {
             const p = document.createElement('p');
             p.className = 'choose-notes';

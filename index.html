@@ -132,6 +132,7 @@
                             <button id="prev-month-btn" class="month-arrow" aria-label="Previous month">&lsaquo;</button>
                             <button id="next-month-btn" class="month-arrow" aria-label="Next month">&rsaquo;</button>
                             <button id="today-btn" class="today-btn" type="button" aria-label="Go to today">Today</button>
+                            <button id="jump-btn" class="today-btn" type="button" aria-expanded="false" aria-controls="jump-row">Jump to&hellip;</button>
                             <div class="month-title-block" aria-live="polite">
                                 <h2 id="month-label">Month Year</h2>
                                 <p id="view-sublabel" class="view-sublabel"></p>
@@ -144,8 +145,16 @@
                         </div>
                     </div>
 
+                    <!-- Go straight to any month and year (js/calendar.js). -->
+                    <div id="jump-row" class="jump-row hidden">
+                        <label>Month <select id="jump-month"></select></label>
+                        <label>Year <input type="number" id="jump-year" min="2000" max="2100" inputmode="numeric"></label>
+                        <button type="button" id="jump-go" class="primary-btn">Go</button>
+                        <button type="button" id="jump-cancel" class="link-btn">Cancel</button>
+                    </div>
+
                     <div class="calendar-hint-row">
-                        <p class="calendar-hint"><span class="only-touch">Tap</span><span class="only-mouse">Click</span> any day to plan what to wear.</p>
+                        <p class="calendar-hint"><span class="only-touch">Tap</span><span class="only-mouse">Click</span> any day to plan what to wear, or to log what you wore.</p>
                         <!-- Plans save as you go; this says so (as "Plan saved") when the day popup is closed (js/save-state.js). -->
                         <p id="calendar-save-status" class="save-status hidden" role="status" aria-live="polite"></p>
                     </div>
@@ -153,7 +162,7 @@
                     <div class="weekday-row">
                         <span>SUN</span><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span>
                     </div>
-                    <p id="calendar-keys-hint" class="sr-only">Calendar days. Use the arrow keys to move between days, Home and End for the start and end of the week, Page Up and Page Down for the previous or next period, and Enter or Space to open a day.</p>
+                    <p id="calendar-keys-hint" class="sr-only">Calendar days. Use the arrow keys to move between days, Home and End for the start and end of the week, Page Up and Page Down for the previous or next month (or week in the Week and 2-week views), and Enter or Space to open a day.</p>
                     <div id="month-grid" class="month-grid" role="group" aria-labelledby="month-label" aria-describedby="calendar-keys-hint"></div>
                     <!-- Phone month view only: what the tiny markers on the days mean. -->
                     <p id="marker-key" class="marker-key hidden"></p>
@@ -171,7 +180,7 @@
 
                 <aside class="planning-panel">
                     <button id="back-to-calendar-btn" class="link-btn back-to-calendar" type="button">&times; Close</button>
-                    <p class="eyebrow">Planning</p>
+                    <p id="planning-eyebrow" class="eyebrow">Planning</p>
                     <h2 id="planning-date">&mdash;</h2>
                     <p id="planning-weather" class="planning-weather"></p>
                     <p id="planning-weather-note" class="planning-weather-note hidden" role="status">
@@ -187,6 +196,8 @@
                     <div id="planning-items" class="planning-items"></div>
                     <!-- Shown when an outfit on today or a past day can be marked as worn (js/calendar.js). -->
                     <p id="worn-explainer" class="setting-hint worn-explainer hidden"><strong>Mark as worn</strong> adds an outfit to your Wear stats. Planning an outfit on its own doesn’t count.</p>
+                    <!-- Past days only: an outfit added to a day that has passed starts as worn, unless this is off. -->
+                    <label id="past-worn-row" class="past-worn-row hidden"><input type="checkbox" id="past-worn-default" checked> Mark outfits I add to this past day as worn</label>
                     <button id="add-outfit-btn" class="link-btn add-outfit-btn" type="button">+ Add an outfit</button>
                     <!-- Suggestions built only from pieces you own (js/outfit-suggest.js); nothing is added until you press Use this outfit. -->
                     <button id="help-choose-btn" class="secondary-btn help-choose-btn" type="button" aria-controls="choose-panel">Help me choose</button>

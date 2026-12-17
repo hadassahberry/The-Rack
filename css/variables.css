@@ -13,3 +13,6 @@
     --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.06);
     --radius: 16px;
 }
+
+
+:root { --select: #3f3366; }   /* a day or outfit that is picked: deep violet, not the pink that means "problem" */

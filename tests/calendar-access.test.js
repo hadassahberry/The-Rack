@@ -62,7 +62,7 @@ check('Page Up / Page Down move by the period on screen', () => {
     assert.strictEqual(target('PageUp', '2026-03-31', 'month'), '2026-02-28', 'a 31st becomes the last day of a shorter month');
     assert.strictEqual(target('PageDown', '2026-01-31', 'month'), '2026-02-28');
     assert.strictEqual(target('PageDown', '2026-11-12', 'week'), '2026-11-19');
-    assert.strictEqual(target('PageDown', '2026-11-12', '2weeks'), '2026-11-26');
+    assert.strictEqual(target('PageDown', '2026-11-12', '2weeks'), '2026-11-19', 'the 2-week view pages one week, exactly like its arrows');
     assert.strictEqual(C.caShiftPeriod('2026-12-31', 'month', 1), '2027-01-31');
 });
 check('keys the calendar does not use are left alone', () => {

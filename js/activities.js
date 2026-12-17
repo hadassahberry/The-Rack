@@ -78,6 +78,20 @@ function resolveActivity(list, text) {
     return hit ? hit.label : cleaned;
 }
 
+// The occasions the rest of the app uses, offered as starting points in the Activity field next to the person's own recent ones.
+// They are suggestions (marked as such, never saved on a plan until picked), and picking one spells it the same everywhere.
+const ACTIVITY_SUGGESTIONS = ['Casual', 'Work', 'Formal', 'Athletic'];
+
+// The list the Activity field offers: the person's recent activities (minus the ones they removed from it), then any of the
+// suggestions not already among them. hiddenKeys: activityKey()s removed from the recent list (plans that use them keep them).
+function activitiesWithSuggestions(recent, hiddenKeys = []) {
+    const hidden = new Set(hiddenKeys);
+    const mine = (recent || []).filter(a => !hidden.has(a.key));
+    const have = new Set(mine.map(a => a.key));
+    const extra = ACTIVITY_SUGGESTIONS.filter(s => !have.has(activityKey(s))).map(s => ({ label: s, key: activityKey(s), suggested: true }));
+    return [...mine, ...extra];
+}
+
 if (typeof module !== 'undefined') {
-    module.exports = { activityKey, cleanActivity, activityList, filterActivities, findActivity, resolveActivity };
+    module.exports = { activityKey, cleanActivity, activityList, filterActivities, findActivity, resolveActivity, activitiesWithSuggestions, ACTIVITY_SUGGESTIONS };
 }

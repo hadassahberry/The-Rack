@@ -99,8 +99,32 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('add-outfit-btn').addEventListener('click', () => {
         const id = newOutfitId();
         activeOutfitId = id;
-        updateDay(selectedDateKey, outfits => [...outfits, { id, label: '', itemIds: [], flagsOff: false }]);
+        updateDay(selectedDateKey, outfits => [...outfits, { id, label: '', itemIds: [], flagsOff: false, ...newOutfitExtras() }]);
     });
+    document.getElementById('past-worn-default').addEventListener('change', (e) => { pastWornDefault = e.target.checked; });
+
+    // Jump to any month and year.
+    const jumpRow = document.getElementById('jump-row'), jumpBtn = document.getElementById('jump-btn');
+    const jumpMonth = document.getElementById('jump-month'), jumpYear = document.getElementById('jump-year');
+    MONTH_NAMES.forEach((name, i) => { const o = document.createElement('option'); o.value = String(i); o.textContent = name; jumpMonth.appendChild(o); });
+    const setJumpOpen = (open) => {
+        jumpRow.classList.toggle('hidden', !open);
+        jumpBtn.setAttribute('aria-expanded', String(open));
+        if (open) { jumpMonth.value = String(anchorDate.getMonth()); jumpYear.value = String(anchorDate.getFullYear()); jumpMonth.focus(); }
+    };
+    jumpBtn.addEventListener('click', () => setJumpOpen(jumpRow.classList.contains('hidden')));
+    document.getElementById('jump-cancel').addEventListener('click', () => { setJumpOpen(false); jumpBtn.focus(); });
+    document.getElementById('jump-go').addEventListener('click', async () => {
+        const year = Number(jumpYear.value);
+        if (!Number.isInteger(year) || year < 2000 || year > 2100) { jumpYear.setAttribute('aria-invalid', 'true'); jumpYear.focus(); return; }
+        jumpYear.removeAttribute('aria-invalid');
+        anchorDate = new Date(year, Number(jumpMonth.value), 1);
+        setJumpOpen(false);
+        renderCalendar();
+        await refreshHolidaysForView(Store.getLocation());
+        renderCalendar();
+    });
+    jumpRow.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); document.getElementById('jump-go').click(); } else if (e.key === 'Escape') { e.stopPropagation(); setJumpOpen(false); jumpBtn.focus(); } });
 
     window.waitForAuth().then(initCalendarLiveData);
 
@@ -363,6 +387,7 @@ function buildCellItems(outfits, closetById, showPhotos) {
     const groups = outfits
         .map(o => ({
             label: o.label || '',
+            worn: o.worn === true,
             items: sortHeadToToe(o.itemIds.map(id => closetById[id]).filter(Boolean))
         }));
     // An outfit with no pieces yet (just an activity, or nothing at all) is still on the day, so it still
@@ -378,7 +403,15 @@ function buildCellItems(outfits, closetById, showPhotos) {
 
     groups.forEach(group => {
         const groupEl = document.createElement('span');
-        groupEl.className = 'cell-group';
+        groupEl.className = 'cell-group' + (group.worn && group.items.length ? ' is-worn' : '');
+        if (group.worn && group.items.length) {
+            const tick = document.createElement('span');
+            tick.className = 'cell-worn-tick';
+            tick.setAttribute('aria-hidden', 'true');
+            tick.title = 'Worn';
+            tick.textContent = '✓';
+            groupEl.appendChild(tick);
+        }
         if (group.items.length === 0) {
             groupEl.classList.add('is-empty');
             const tag = document.createElement('span');
@@ -450,6 +483,9 @@ function openPlanningPopup() {
     panel.setAttribute('aria-modal', 'true');
     panel.setAttribute('aria-labelledby', 'planning-date');
     panel.scrollTop = 0;
+    planningActiveCategory = 'tops';                       // every day starts on the same tab, at the top of its list
+    const pieceList = document.getElementById('planning-piece-grid'); if (pieceList) pieceList.scrollTop = 0;
+    renderPlanningPanel();
     // It is genuinely modal: focus moves in (to the Close button), Tab stays inside, and the calendar
     // and page behind are blocked (only the dim backdrop stays clickable, to close it). Closing hands
     // focus back to the day that was opened (see returnTo: the calendar redraws, so the button that
@@ -587,6 +623,7 @@ function renderCalendarGrid() {
             holidayNames: [...holidayTitles.filter(t => t !== 'Shabbos'), ...extra.notes.map(n => n.text)]   // real holidays, not the weekly Shabbos
         }) + (tripDay ? ` On a trip to ${tripDay.trip.destination.name}.` : ''));
         if (tripDay) cell.classList.add('in-trip');
+        if ((plannerOutfits[dateKey] || []).some(o => o.worn === true && o.itemIds.length)) cell.classList.add('has-worn');
         cell.addEventListener('click', () => {
             selectedDateKey = dateKey;
             calendarFocusKey = dateKey;
@@ -777,6 +814,11 @@ function computeGapDays(itemId, excludeDateKey) {
 
 let activeOutfitId = null;
 
+// A day that has already passed: outfits added to it start as worn (what you wore), unless the person turns that off.
+let pastWornDefault = true;
+const isPastDay = (dateKey) => dateKey < isoDateKey(new Date());
+function newOutfitExtras() { return isPastDay(selectedDateKey) && pastWornDefault ? { worn: true } : {}; }
+
 function newOutfitId() {
     return 'out_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 }
@@ -827,8 +869,16 @@ function makeLabelOf(prefs, location) {
 
 // This person's activities, as saved on their plans, most recently used first (js/activities.js).
 // Nothing is built in: no plans means an empty list.
+// What the Activity field offers: the person's own recent activities (minus ones they removed), then the usual occasions.
 function savedActivities() {
-    return activityList(plannerOutfits, Date.now());
+    return activitiesWithSuggestions(activityList(plannerOutfits, Date.now()), Store.getPrefs().hiddenActivities || []);
+}
+
+// Removes an activity from the recent list only; plans that use it are not touched.
+function forgetRecentActivity(label) {
+    const key = activityKey(label);
+    const hidden = (Store.getPrefs().hiddenActivities || []);
+    if (!hidden.includes(key)) Store.savePrefs({ hiddenActivities: [...hidden, key] });
 }
 
 // Saves an activity on one of the selected day's outfits. The time is kept so the list can show
@@ -842,6 +892,9 @@ function setOutfitActivity(outfitId, label) {
         }
         return outfits;
     });
+    // Using an activity again brings it back to the recent list if it had been removed from it.
+    const hidden = Store.getPrefs().hiddenActivities || [];
+    if (label && hidden.includes(activityKey(label))) Store.savePrefs({ hiddenActivities: hidden.filter(k => k !== activityKey(label)) });
 }
 
 function repeatContextFor(dateKey, outfit, prefs, labelOf) {
@@ -862,7 +915,72 @@ function setActiveOutfit(id) {
     renderPicker();   // the picker's highlights and warnings depend on the active outfit
 }
 
-function buildOutfitCard({ outfit, isActive, ctx, autoLabel, catById, chips }) {
+// Copy an outfit to other days, or repeat it every week. The copies are new outfits (not marked as worn); a day that already
+// has an outfit with exactly these pieces is skipped rather than given a second copy.
+function copyOutfitToDates(outfit, dateKeys) {
+    const sig = (ids) => [...ids].sort().join('|');
+    let added = 0, already = 0;
+    for (const date of dateKeys) {
+        if ((plannerOutfits[date] || []).some(o => sig(o.itemIds) === sig(outfit.itemIds))) { already++; continue; }
+        updateDay(date, list => [...list, { id: newOutfitId(), label: outfit.label || '', itemIds: [...outfit.itemIds], flagsOff: !!outfit.flagsOff }]);
+        added++;
+    }
+    return { added, already };
+}
+
+function copyResultText(r, what) {
+    if (r.added === 0) return r.already ? `Nothing to add: ${r.already === 1 ? 'that day already has' : 'those days already have'} this outfit.` : '';
+    return `Added to ${what}${r.already ? `; ${pluralize(r.already, 'day')} already had it` : ''}. Copies aren’t marked as worn.`;
+}
+
+function buildCopyPanel(outfit) {
+    const wrap = document.createElement('div');
+    wrap.className = 'outfit-copy';
+    const toggle = document.createElement('button');
+    toggle.type = 'button'; toggle.className = 'link-btn outfit-copy-toggle';
+    toggle.textContent = 'Copy or repeat…';
+    toggle.setAttribute('aria-expanded', 'false');
+    const panel = document.createElement('div');
+    panel.className = 'outfit-copy-panel hidden';
+    const uid = outfit.id;
+
+    const copyRow = document.createElement('div'); copyRow.className = 'outfit-copy-row';
+    const dateLabel = document.createElement('label'); dateLabel.setAttribute('for', 'copy-date-' + uid); dateLabel.textContent = 'Copy to';
+    const date = document.createElement('input'); date.type = 'date'; date.id = 'copy-date-' + uid; date.value = caAddDays(selectedDateKey, 1);
+    const copyBtn = document.createElement('button'); copyBtn.type = 'button'; copyBtn.className = 'secondary-btn'; copyBtn.textContent = 'Copy';
+    copyRow.append(dateLabel, date, copyBtn);
+
+    const repeatRow = document.createElement('div'); repeatRow.className = 'outfit-copy-row';
+    const dow = WEEKDAY_NAMES[new Date(selectedDateKey + 'T00:00:00').getDay()];
+    const weeksLabel = document.createElement('label'); weeksLabel.setAttribute('for', 'copy-weeks-' + uid); weeksLabel.textContent = `Repeat every ${dow} for`;
+    const weeks = document.createElement('select'); weeks.id = 'copy-weeks-' + uid;
+    [1, 2, 3, 4, 6, 8, 12].forEach(n => { const o = document.createElement('option'); o.value = String(n); o.textContent = `${n} more ${n === 1 ? 'week' : 'weeks'}`; if (n === 4) o.selected = true; weeks.appendChild(o); });
+    const repeatBtn = document.createElement('button'); repeatBtn.type = 'button'; repeatBtn.className = 'secondary-btn'; repeatBtn.textContent = 'Repeat weekly';
+    repeatRow.append(weeksLabel, weeks, repeatBtn);
+
+    const status = document.createElement('p'); status.className = 'setting-hint outfit-copy-status'; status.setAttribute('role', 'status');
+
+    toggle.addEventListener('click', () => {
+        const open = panel.classList.contains('hidden');
+        panel.classList.toggle('hidden', !open);
+        toggle.setAttribute('aria-expanded', String(open));
+    });
+    copyBtn.addEventListener('click', () => {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date.value)) { status.textContent = 'Choose a day to copy to.'; return; }
+        if (date.value === selectedDateKey) { status.textContent = 'That’s this day already. Choose another one.'; return; }
+        status.textContent = copyResultText(copyOutfitToDates(outfit, [date.value]), shortDate(date.value));
+    });
+    repeatBtn.addEventListener('click', () => {
+        const n = Number(weeks.value);
+        const days = Array.from({ length: n }, (_, k) => caAddDays(selectedDateKey, 7 * (k + 1)));
+        status.textContent = copyResultText(copyOutfitToDates(outfit, days), `${pluralize(n, 'day')}, every ${dow} through ${shortDate(days[days.length - 1])}`);
+    });
+    panel.append(copyRow, repeatRow, status);
+    wrap.append(toggle, panel);
+    return wrap;
+}
+
+function buildOutfitCard({ outfit, isActive, multiple = false, ctx, autoLabel, catById, chips }) {
     const card = document.createElement('div');
     card.className = 'outfit-card' + (isActive ? ' active' : '');
     card.dataset.outfitId = outfit.id;
@@ -879,9 +997,18 @@ function buildOutfitCard({ outfit, isActive, ctx, autoLabel, catById, chips }) {
         value: outfit.label || '',
         getActivities: savedActivities,
         onFocus: () => setActiveOutfit(outfit.id),
-        onCommit: (label) => setOutfitActivity(outfit.id, label)
+        onCommit: (label) => setOutfitActivity(outfit.id, label),
+        onForget: forgetRecentActivity
     });
     head.appendChild(combo.element);
+
+    // With more than one outfit on the day, say which one the pieces below will go into.
+    if (multiple && isActive) {
+        const target = document.createElement('span');
+        target.className = 'outfit-target';
+        target.textContent = 'Adding pieces here';
+        head.appendChild(target);
+    }
 
     if (!outfit.label && autoLabel) {
         const pill = document.createElement('span');
@@ -945,6 +1072,7 @@ function buildOutfitCard({ outfit, isActive, ctx, autoLabel, catById, chips }) {
     });
     head.appendChild(remove);
     card.appendChild(head);
+    if (outfit.itemIds.length > 0) card.appendChild(buildCopyPanel(outfit));
 
     // --- quick-pick activities for an outfit with no label yet ---
     if (!outfit.label && chips.length) {
@@ -954,7 +1082,7 @@ function buildOutfitCard({ outfit, isActive, ctx, autoLabel, catById, chips }) {
         const lead = document.createElement('span');
         lead.className = 'label-chips-lead';
         lead.id = `chips-lead-${outfit.id}`;
-        lead.textContent = 'Recent:';
+        lead.textContent = 'Quick picks:';
         row.setAttribute('role', 'group');
         row.setAttribute('aria-labelledby', lead.id);
         row.appendChild(lead);
@@ -1085,7 +1213,7 @@ function renderOutfitCards(prefs, location, labelOf) {
             empty.textContent = 'Your closet is empty, so there’s nothing to plan with yet. Add some clothes first:';
             box.append(empty, emptyClosetActions(closePlanningPopup));
         } else {
-            empty.textContent = 'Nothing planned yet. Pick pieces below to start an outfit for this day.';
+            empty.textContent = isPastDay(selectedDateKey) ? 'Nothing logged for this day yet. Pick the pieces you wore below.' : 'Nothing planned yet. Pick pieces below to start an outfit for this day.';
             box.appendChild(empty);
         }
     }
@@ -1095,13 +1223,16 @@ function renderOutfitCards(prefs, location, labelOf) {
         box.appendChild(buildOutfitCard({
             outfit,
             isActive: outfit.id === activeOutfitId,
+            multiple: outfits.length > 1,
             ctx: repeatContextFor(selectedDateKey, outfit, prefs, labelOf),
             autoLabel: autoActivityLabel(selectedDateKey, prefs, location, {}),
             catById,
             chips: suggestions.slice(0, 5)
         }));
     });
-    addBtn.textContent = outfits.length ? '+ Add another outfit' : '+ Add an outfit';
+    addBtn.textContent = isPastDay(selectedDateKey) ? (outfits.length ? '+ Log another outfit' : '+ Log an outfit') : (outfits.length ? '+ Add another outfit' : '+ Add an outfit');
+    const heading = document.getElementById('piece-picker-heading');
+    if (heading) heading.textContent = outfits.length > 1 ? 'Pick pieces to add to the outfit marked “Adding pieces here”' : 'Pick pieces for the outfit above';
 }
 
 // --- Applying a saved outfit to the selected day (rules: js/apply-outfit.js) ---
@@ -1138,7 +1269,7 @@ function applySavedOutfit(saved, { mode = 'auto', targetId = null } = {}) {
     } else if (plan.action === 'create' || plan.action === 'add' || plan.action === 'another') {
         const id = newOutfitId();
         activeOutfitId = id;
-        updateDay(dateKey, outfits => [...outfits, { id, label: '', itemIds: [...saved.itemIds], flagsOff: false }]);
+        updateDay(dateKey, outfits => [...outfits, { id, label: '', itemIds: [...saved.itemIds], flagsOff: false, ...newOutfitExtras() }]);
         undo = () => {
             if (activeOutfitId === id) activeOutfitId = null;
             return updateDay(dateKey, outfits => outfits.filter(o => o.id !== id));
@@ -1321,7 +1452,7 @@ function renderPicker() {
             if (!active) {
                 const id = newOutfitId();
                 activeOutfitId = id;
-                updateDay(selectedDateKey, outfits => [...outfits, { id, label: '', itemIds: [item.id], flagsOff: false }]);
+                updateDay(selectedDateKey, outfits => [...outfits, { id, label: '', itemIds: [item.id], flagsOff: false, ...newOutfitExtras() }]);
                 return;
             }
             updateDay(selectedDateKey, outfits => {
@@ -1354,7 +1485,18 @@ function renderPlanningPanel() {
     const weatherMap = prefs.weatherEnabled ? Weather.getForecastMap(location) : {};
     const selectedDate = new Date(selectedDateKey + 'T00:00:00');
 
-    dateHeading.textContent = `${WEEKDAY_NAMES[selectedDate.getDay()]}, ${MONTH_NAMES[selectedDate.getMonth()]} ${selectedDate.getDate()}`;
+    // The year is added when the day isn't in the current one. The line above it says what the window is for on THIS day:
+    // planning ahead, logging what was worn (a day that has passed), or "Worn on" once what was worn is recorded.
+    const sameYear = selectedDate.getFullYear() === new Date().getFullYear();
+    dateHeading.textContent = `${WEEKDAY_NAMES[selectedDate.getDay()]}, ${MONTH_NAMES[selectedDate.getMonth()]} ${selectedDate.getDate()}${sameYear ? '' : ', ' + selectedDate.getFullYear()}`;
+    const dayOutfits = plannerOutfits[selectedDateKey] || [];
+    const pieced = dayOutfits.filter(o => o.itemIds.length > 0);
+    const past = isPastDay(selectedDateKey);
+    const eyebrow = document.getElementById('planning-eyebrow');
+    eyebrow.textContent = pieced.length > 0 && pieced.every(o => o.worn === true) ? 'Worn on' : past ? 'Log what you wore' : 'Planning';
+    document.querySelector('.planning-panel').setAttribute('aria-labelledby', 'planning-eyebrow planning-date');
+    document.getElementById('past-worn-row').classList.toggle('hidden', !past);
+    document.getElementById('past-worn-default').checked = pastWornDefault;
 
     // The forecast for this day, or (when weather is on) a short note saying why there isn't one:
     // a past date, too far ahead ("not available yet", which isn't an error), still loading,

@@ -254,7 +254,8 @@ const Store = {
         // constantly, so they start switched off.
         repeatWarnings: true,
         repeatLookBack: 3,
-        repeatCategories: ['tops', 'bottoms', 'dresses']
+        repeatCategories: ['tops', 'bottoms', 'dresses'],
+        hiddenActivities: []     // activities removed from the Activity field's recent list (plans that use them keep them)
     },
 
     // The local copy that makes the first paint instant is kept PER ACCOUNT ("rack_prefs_<uid>"): a browser used by

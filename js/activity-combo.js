@@ -15,7 +15,8 @@ let activityComboCount = 0;
 //   getActivities  () => the person's saved activities, newest first (called fresh each time)
 //   onCommit       (label) => called once when a different activity is saved ('' = cleared)
 //   onFocus        () => called when the field gets focus
-function createActivityCombo({ value, getActivities, onCommit, onFocus }) {
+//   onForget       (label) => called when a recent activity is removed from the list (the plans using it are not changed)
+function createActivityCombo({ value, getActivities, onCommit, onFocus, onForget }) {
     const id = `activity-combo-${++activityComboCount}`;
     const coarse = () => window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
 
@@ -29,7 +30,7 @@ function createActivityCombo({ value, getActivities, onCommit, onFocus }) {
     input.value = value || '';
     // Says you can type a new activity or pick a recent one (the chips under an outfit with none yet, or the arrow);
     // with no saved activities there is nothing to pick, so it only invites typing.
-    input.placeholder = getActivities().length ? 'Type an activity, or pick a recent one' : 'Type an activity (optional)';
+    input.placeholder = 'Activity (optional)';
     input.autocomplete = 'off';
     input.spellcheck = false;
     input.setAttribute('enterkeyhint', 'done');
@@ -84,7 +85,7 @@ function createActivityCombo({ value, getActivities, onCommit, onFocus }) {
         }
     }
 
-    function addRow(label, isNew) {
+    function addRow(label, isNew, entry) {
         const li = document.createElement('li');
         li.id = `${id}-opt-${rows.length}`;
         li.className = 'activity-option' + (isNew ? ' is-new' : '');
@@ -96,6 +97,22 @@ function createActivityCombo({ value, getActivities, onCommit, onFocus }) {
         text.className = 'activity-option-text';
         text.textContent = isNew ? `Add “${label}”` : label;
         li.appendChild(text);
+        if (entry && entry.suggested) {
+            const tag = document.createElement('span');
+            tag.className = 'activity-suggested';
+            tag.textContent = 'suggested';
+            li.appendChild(tag);
+        } else if (entry && onForget) {
+            // A recent activity can be removed from this list. It only tidies the list: plans that use it keep it.
+            const forget = document.createElement('button');
+            forget.type = 'button';
+            forget.className = 'activity-forget';
+            forget.tabIndex = -1;
+            forget.setAttribute('aria-label', `Remove “${label}” from recent activities`);
+            forget.title = 'Remove from this list (plans that use it keep it)';
+            forget.textContent = '×';
+            li.appendChild(forget);
+        }
         if (selected) {
             const tick = document.createElement('span');
             tick.className = 'activity-tick';
@@ -119,7 +136,7 @@ function createActivityCombo({ value, getActivities, onCommit, onFocus }) {
         const isNew = typed !== '' && !findActivity(all, typed);
         list.innerHTML = '';
         rows = [];
-        matches.forEach(a => addRow(a.label, false));
+        matches.forEach(a => addRow(a.label, false, a));
         if (isNew) addRow(typed, true);
         // A hint instead of an empty box: nothing saved yet, or nothing matches.
         let message = '';
@@ -192,6 +209,12 @@ function createActivityCombo({ value, getActivities, onCommit, onFocus }) {
     list.addEventListener('click', (e) => {
         const li = e.target.closest('li.activity-option');
         const row = li && rows.find(r => r.li === li);
+        if (row && e.target.closest('.activity-forget')) {
+            if (onForget) onForget(row.label);
+            status.textContent = `Removed ${row.label} from recent activities.`;
+            render();
+            return;
+        }
         if (row) choose(row.label);
     });
     input.addEventListener('click', () => { if (!isOpen) { render(); openList(); } });
