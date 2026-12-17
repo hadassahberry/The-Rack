@@ -506,6 +506,7 @@
                 <h2>Settings</h2>
                 <input type="search" id="settings-search" class="settings-search" placeholder="Search settings" aria-label="Search settings" autocomplete="off">
                 <!-- Settings save as you change them: Saving... / Saved / Couldn't save - try again. -->
+                <p id="settings-search-empty" class="settings-search-empty hidden" role="status"></p>
                 <p id="settings-save-status" class="save-status settings-save-status hidden" role="status" aria-live="polite"></p>
 
                 <div class="settings-card" id="help-card">
@@ -534,7 +535,6 @@
                     <label class="setting-row" for="pref-hebrew">
                         <span class="setting-text">
                             <strong>Hebrew calendar</strong>
-                            <small>Shabbos, Yom Tov and holidays, with candle times.</small>
                         </span>
                         <input type="checkbox" id="pref-hebrew" class="switch" role="switch">
                     </label>
@@ -570,20 +570,19 @@
                     <label class="setting-row" for="pref-christian">
                         <span class="setting-text">
                             <strong>Christian holidays</strong>
-                            <small>Christmas, Easter, Lent, Advent and more.</small>
                         </span>
                         <input type="checkbox" id="pref-christian" class="switch" role="switch">
                     </label>
-                    <div class="setting-row">
-                        <label class="setting-text" for="pref-christian-style">
-                            <strong>Easter dates</strong>
-                            <small id="christian-style-hint">Western and Orthodox Easter fall on different days.</small>
-                        </label>
-                        <select id="pref-christian-style" class="filter-dropdown">
-                            <option value="western">Western</option>
-                            <option value="orthodox">Orthodox</option>
-                        </select>
-                    </div>
+                    <details class="setting-sub" id="christian-more">
+                        <summary>Easter dates</summary>
+                        <div class="setting-row">
+                            <label class="setting-text" for="pref-christian-style"><small id="christian-style-hint"></small></label>
+                            <select id="pref-christian-style" class="filter-dropdown">
+                                <option value="western">Western</option>
+                                <option value="orthodox">Orthodox</option>
+                            </select>
+                        </div>
+                    </details>
                     <label class="setting-row" for="pref-hijri">
                         <span class="setting-text">
                             <strong>Islamic (Hijri) calendar</strong>
@@ -594,18 +593,16 @@
                 </div>
 
                 <div class="settings-card">
-                    <h3>Calendar</h3>
+                    <h3>Planner</h3>
                     <label class="setting-row" for="pref-weather">
                         <span class="setting-text">
                             <strong>Weather forecast</strong>
-                            <small>Show the forecast on each day and in a day's details.</small>
                         </span>
                         <input type="checkbox" id="pref-weather" class="switch" role="switch">
                     </label>
                     <div class="setting-row">
                         <label class="setting-text" for="pref-temp">
                             <strong>Temperature</strong>
-                            <small>Automatic picks &deg;F or &deg;C for your location.</small>
                         </label>
                         <select id="pref-temp" class="filter-dropdown">
                             <option value="auto">Automatic</option>
@@ -613,16 +610,9 @@
                             <option value="C">&deg;C</option>
                         </select>
                     </div>
-                    <label class="setting-row" for="pref-tips">
-                        <span class="setting-text">
-                            <strong>Show tips and explanations</strong>
-                        </span>
-                        <input type="checkbox" id="pref-tips" class="switch" role="switch">
-                    </label>
                     <label class="setting-row" for="pref-photos">
                         <span class="setting-text">
                             <strong>Outfit photos</strong>
-                            <small>Off shows names.</small>
                         </span>
                         <input type="checkbox" id="pref-photos" class="switch" role="switch">
                     </label>
@@ -640,16 +630,21 @@
                         </select>
                     </div>
                     <div class="setting-row">
-                        <label class="setting-text" for="pref-calview">
-                            <strong>Default calendar view</strong>
-                            <small>The calendar opens in this view.</small>
-                        </label>
-                        <select id="pref-calview" class="filter-dropdown">
-                            <option value="week">Week</option>
-                            <option value="2weeks">2 weeks</option>
-                            <option value="month">Month</option>
-                        </select>
+                        <label class="setting-text" for="pref-planner-open"><strong>Planner opens in</strong></label>
+                        <select id="pref-planner-open" class="filter-dropdown"><option value="month">Month</option><option value="2weeks">2 weeks</option><option value="week">Week</option><option value="last">Where I left off</option></select>
                     </div>
+                    <!-- One level deeper: a default activity for each weekday (js/settings-more.js). -->
+                    <details class="setting-sub" id="week-more">
+                        <summary>My week</summary>
+                        <p class="setting-hint tip" data-tip="week">A new outfit on that weekday starts with this activity.</p>
+                        <div class="setting-row"><label class="setting-text" for="pref-week-0"><strong>Sunday</strong></label><input type="text" id="pref-week-0" class="week-activity-input" data-dow="0" maxlength="40" placeholder="None"></div>
+                        <div class="setting-row"><label class="setting-text" for="pref-week-1"><strong>Monday</strong></label><input type="text" id="pref-week-1" class="week-activity-input" data-dow="1" maxlength="40" placeholder="None"></div>
+                        <div class="setting-row"><label class="setting-text" for="pref-week-2"><strong>Tuesday</strong></label><input type="text" id="pref-week-2" class="week-activity-input" data-dow="2" maxlength="40" placeholder="None"></div>
+                        <div class="setting-row"><label class="setting-text" for="pref-week-3"><strong>Wednesday</strong></label><input type="text" id="pref-week-3" class="week-activity-input" data-dow="3" maxlength="40" placeholder="None"></div>
+                        <div class="setting-row"><label class="setting-text" for="pref-week-4"><strong>Thursday</strong></label><input type="text" id="pref-week-4" class="week-activity-input" data-dow="4" maxlength="40" placeholder="None"></div>
+                        <div class="setting-row"><label class="setting-text" for="pref-week-5"><strong>Friday</strong></label><input type="text" id="pref-week-5" class="week-activity-input" data-dow="5" maxlength="40" placeholder="None"></div>
+                        <div class="setting-row"><label class="setting-text" for="pref-week-6"><strong>Saturday</strong></label><input type="text" id="pref-week-6" class="week-activity-input" data-dow="6" maxlength="40" placeholder="None"></div>
+                    </details>
                 </div>
 
                 <div class="settings-card" id="appearance-card">
@@ -670,10 +665,10 @@
                         <span class="setting-text"><strong>Colorblind-safe calendar</strong></span>
                         <input type="checkbox" id="pref-colorblind" class="switch" role="switch">
                     </label>
-                    <div class="setting-row">
-                        <label class="setting-text" for="pref-planner-open"><strong>Open Planner in</strong></label>
-                        <select id="pref-planner-open" class="filter-dropdown"><option value="default">My default view</option><option value="last">Where I left off</option></select>
-                    </div>
+                    <label class="setting-row" for="pref-tips">
+                        <span class="setting-text"><strong>Show tips and explanations</strong></span>
+                        <input type="checkbox" id="pref-tips" class="switch" role="switch">
+                    </label>
                 </div>
 
                 <div class="settings-card collapsed" id="suggest-card">
@@ -696,46 +691,34 @@
                     </div>
                 </div>
 
-                <div class="settings-card collapsed" id="week-card">
-                    <h3>My week</h3>
-                    <p class="setting-hint tip" data-tip="week">A new outfit on that weekday starts with this activity.</p>
-                    <div class="setting-row"><label class="setting-text" for="pref-week-0"><strong>Sunday</strong></label><input type="text" id="pref-week-0" class="week-activity-input" data-dow="0" maxlength="40" placeholder="None"></div>
-                    <div class="setting-row"><label class="setting-text" for="pref-week-1"><strong>Monday</strong></label><input type="text" id="pref-week-1" class="week-activity-input" data-dow="1" maxlength="40" placeholder="None"></div>
-                    <div class="setting-row"><label class="setting-text" for="pref-week-2"><strong>Tuesday</strong></label><input type="text" id="pref-week-2" class="week-activity-input" data-dow="2" maxlength="40" placeholder="None"></div>
-                    <div class="setting-row"><label class="setting-text" for="pref-week-3"><strong>Wednesday</strong></label><input type="text" id="pref-week-3" class="week-activity-input" data-dow="3" maxlength="40" placeholder="None"></div>
-                    <div class="setting-row"><label class="setting-text" for="pref-week-4"><strong>Thursday</strong></label><input type="text" id="pref-week-4" class="week-activity-input" data-dow="4" maxlength="40" placeholder="None"></div>
-                    <div class="setting-row"><label class="setting-text" for="pref-week-5"><strong>Friday</strong></label><input type="text" id="pref-week-5" class="week-activity-input" data-dow="5" maxlength="40" placeholder="None"></div>
-                    <div class="setting-row"><label class="setting-text" for="pref-week-6"><strong>Saturday</strong></label><input type="text" id="pref-week-6" class="week-activity-input" data-dow="6" maxlength="40" placeholder="None"></div>
-                </div>
-
                 <div class="settings-card" id="repeat-card">
                     <h3>Repeat warnings</h3>
                     <label class="setting-row" for="pref-repeat">
                         <span class="setting-text">
                             <strong>Warn me about repeats</strong>
-                            <small>Warn when an outfit with an activity repeats recently.<span id="repeat-jewish-note"></span></small>
+                            <small id="repeat-jewish-note"></small>
                         </span>
                         <input type="checkbox" id="pref-repeat" class="switch" role="switch">
                     </label>
-                    <div class="setting-row">
-                        <label class="setting-text" for="pref-lookback">
-                            <strong>Look back</strong>
-                            <small>How many past times to check.</small>
-                        </label>
-                        <select id="pref-lookback" class="filter-dropdown">
-                            <option value="1">Last time</option>
-                            <option value="2">Last 2 times</option>
-                            <option value="3">Last 3 times</option>
-                            <option value="4">Last 4 times</option>
-                            <option value="5">Last 5 times</option>
-                            <option value="6">Last 6 times</option>
-                        </select>
-                    </div>
-                    <div class="setting-block">
-                        <strong>Warn about</strong>
-                        <small id="repeat-categories-hint">Only these kinds of pieces count.</small>
-                        <div id="repeat-categories" class="chip-checks"></div>
-                    </div>
+                    <details class="setting-sub" id="repeat-more">
+                        <summary>Repeat details</summary>
+                        <div class="setting-row">
+                            <label class="setting-text" for="pref-lookback"><strong>Look back</strong></label>
+                            <select id="pref-lookback" class="filter-dropdown">
+                                <option value="1">Last time</option>
+                                <option value="2">Last 2 times</option>
+                                <option value="3">Last 3 times</option>
+                                <option value="4">Last 4 times</option>
+                                <option value="5">Last 5 times</option>
+                                <option value="6">Last 6 times</option>
+                            </select>
+                        </div>
+                        <div class="setting-block">
+                            <strong>Warn about</strong>
+                            <small id="repeat-categories-hint"></small>
+                            <div id="repeat-categories" class="chip-checks"></div>
+                        </div>
+                    </details>
                 </div>
 
                 <div class="settings-card">

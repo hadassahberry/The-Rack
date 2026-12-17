@@ -4,7 +4,7 @@
 
 // [control id, setting, how to read it back from the control, how to write it to the control]
 const MORE_SELECTS = [
-    ['pref-theme', 'theme'], ['pref-accent', 'accent'], ['pref-textsize', 'textSize'], ['pref-planner-open', 'plannerOpenIn'],
+    ['pref-theme', 'theme'], ['pref-accent', 'accent'], ['pref-textsize', 'textSize'],
     ['pref-timeformat', 'timeFormat'], ['pref-suggest-warmth', 'suggestWarmth'], ['pref-suggest-style', 'suggestStyle'], ['pref-suggest-novelty', 'suggestNovelty']
 ];
 const MORE_NUMBER_SELECTS = [['pref-suggest-repeat', 'suggestRepeatDays']];
@@ -23,6 +23,8 @@ function syncMoreSettings(prefs) {
     const $ = (id) => document.getElementById(id);
     if (!$('pref-theme')) return;
     MORE_SELECTS.forEach(([id, key]) => { $(id).value = String(prefs[key]); });
+    // "Planner opens in": one control for the default view and "where I left off"
+    $('pref-planner-open').value = prefs.plannerOpenIn === 'last' ? 'last' : (typeof savedDefaultView === 'function' && savedDefaultView(prefs)) || 'month';
     MORE_NUMBER_SELECTS.forEach(([id, key]) => { $(id).value = String(prefs[key]); });
     MORE_SWITCHES.forEach(([id, key, dflt]) => { $(id).checked = prefs[key] === undefined ? dflt : prefs[key] === true; });
     const week = prefs.weekdayActivities || {};
@@ -37,6 +39,13 @@ if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded
     if (!$('pref-theme')) return;
     MORE_SELECTS.forEach(([id, key]) => $(id).addEventListener('change', (e) => { savePref({ [key]: e.target.value }); if (typeof applyAppearance === 'function') applyAppearance({ ...Store.getPrefs(), [key]: e.target.value }); renderCalendar(); }));
     MORE_NUMBER_SELECTS.forEach(([id, key]) => $(id).addEventListener('change', (e) => savePref({ [key]: Number(e.target.value) })));
+    $('pref-planner-open').addEventListener('change', (e) => {
+        const v = e.target.value;
+        if (v === 'last') { savePref({ plannerOpenIn: 'last' }); return; }
+        if (!CALENDAR_VIEWS.includes(v)) return;
+        savePref({ plannerOpenIn: 'default', defaultCalendarView: v });
+        if (typeof showChosenDefaultView === 'function') showChosenDefaultView(v);
+    });
     MORE_SWITCHES.forEach(([id, key]) => $(id).addEventListener('change', (e) => { savePref({ [key]: e.target.checked }); if (typeof applyAppearance === 'function') applyAppearance({ ...Store.getPrefs(), [key]: e.target.checked }); renderCalendar(); }));
     document.querySelectorAll('.week-activity-input').forEach(inp => inp.addEventListener('change', () => {
         const next = { ...(Store.getPrefs().weekdayActivities || {}) };
@@ -47,7 +56,6 @@ if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded
 
     // Sections fold: the title is the button, what was open is remembered, a card marked "collapsed" starts folded.
     const cards = [...document.querySelectorAll('#settings-view .settings-card')].filter(c => c.id !== 'help-card');
-    const remembered = UIMemory.get('settingsOpen', null) || {};
     cards.forEach((card, i) => {
         const h = card.querySelector('h3');
         if (!h) return;
@@ -58,14 +66,8 @@ if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded
         h.textContent = '';
         h.appendChild(btn);
         const set = (open) => { card.classList.toggle('collapsed', !open); btn.setAttribute('aria-expanded', String(open)); };
-        set(key in remembered ? remembered[key] : !card.classList.contains('collapsed'));
-        btn.addEventListener('click', () => {
-            const open = card.classList.contains('collapsed');
-            set(open);
-            const all = UIMemory.get('settingsOpen', null) || {};
-            all[key] = open;
-            UIMemory.set('settingsOpen', all);
-        });
+        set(false);                                    // every section starts folded: a list of rows to drill into
+        btn.addEventListener('click', () => set(card.classList.contains('collapsed')));
         card._set = set;
     });
 
@@ -73,6 +75,8 @@ if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded
     const search = $('settings-search');
     if (search) search.addEventListener('input', () => {
         const q = search.value.trim();
+        const helpCard = $('help-card');
+        if (helpCard) helpCard.classList.toggle('search-hidden', !!q);
         cards.forEach(card => {
             const rows = [...card.querySelectorAll('.setting-row, .setting-block, .location-search-row, .settings-actions, details')];
             let any = false;
@@ -81,7 +85,16 @@ if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded
             if (titleHit) rows.forEach(r => r.classList.remove('search-hidden'));
             card.classList.toggle('search-hidden', !!q && !any && !titleHit);
             if (q && (any || titleHit) && card._set) card._set(true);
+            else if (!q && card._set) card._set(false);
         });
+        const empty = $('settings-search-empty');
+        if (empty) {
+            const anyCard = cards.some(c => !c.classList.contains('search-hidden'));
+            empty.textContent = q && !anyCard ? 'No settings match “' + q + '”.' : '';
+            empty.classList.toggle('hidden', !(q && !anyCard));
+        }
+        // a nested "more" row opens when the search finds something inside it
+        document.querySelectorAll('#settings-view details.setting-sub').forEach(d => { if (q && [...d.querySelectorAll('.setting-row, .setting-block')].some(r => !r.classList.contains('search-hidden'))) d.open = true; });
     });
 });
 

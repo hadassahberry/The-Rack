@@ -32,7 +32,6 @@ function syncSettingsUI(prefs) {
     $('pref-hebrew').checked = prefs.hebrewCalendarEnabled;
     $('pref-temp').value = prefs.tempUnit;
     $('pref-weekstart').value = prefs.weekStart;
-    $('pref-calview').value = savedDefaultView(prefs) || 'month';      // no saved choice: the calendar opens on Month
     $('pref-photos').checked = prefs.showOutfitPhotos;
 
     // The other calendars. Public holidays follow the location's country.
@@ -46,8 +45,8 @@ function syncSettingsUI(prefs) {
     $('pref-hebrew-date').checked = prefs.showHebrewDate === true;
     const country = publicHolidayCountry(Location.get());
     $('public-hint').textContent = country
-        ? `Days off for ${countryName(country)}, based on your location.`
-        : 'Set your location below and your country\'s days off will appear.';
+        ? `Days off for ${countryName(country)}.`
+        : 'Set your location first.';
     if (!hijriSupported()) {
         $('pref-hijri').disabled = true;
         $('hijri-hint').textContent = 'This browser can\'t show the Hijri calendar. Try updating it.';
@@ -58,7 +57,7 @@ function syncSettingsUI(prefs) {
 
     // Nothing Jewish is mentioned unless the Hebrew calendar is on.
     $('repeat-jewish-note').textContent = prefs.hebrewCalendarEnabled
-        ? ' Shabbos and Yom Tov count as activities automatically.' : '';
+        ? 'Shabbos and Yom Tov count as activities.' : '';
 
     // Repeat warnings: the details only matter while the switch is on.
     $('pref-repeat').checked = prefs.repeatWarnings;
@@ -78,14 +77,14 @@ function refreshDependentSettings() {
     $('pref-christian-style').disabled = !christian;
     // Greyed out is explained, never left as a mystery.
     $('christian-style-hint').textContent = christian
-        ? 'Western and Orthodox Easter fall on different days.'
+        ? ''
         : 'Turn on Christian holidays above to choose.';
     $('pref-christian-style').title = christian ? '' : 'Turn on Christian holidays to choose';
 
     const hebrew = on('pref-hebrew');
     $('pref-hebrew-date').disabled = !hebrew;
     $('hebrew-date-hint').textContent = hebrew
-        ? 'Like 7 Tevet, on each day.'
+        ? ''
         : 'Turn on the Hebrew calendar above.';
     $('pref-temp').disabled = !weather;
     $('pref-temp').title = weather ? '' : 'Turn on the weather forecast to choose';
@@ -95,7 +94,7 @@ function refreshDependentSettings() {
     boxes.forEach(box => { box.disabled = !repeat; });
     $('repeat-categories-hint').textContent = repeat && boxes.length && boxes.every(b => !b.checked)
         ? 'Pick at least one kind.'
-        : 'Only these kinds of pieces count.';
+        : '';
 
     // Location only matters to those features.
     const uses = [];
@@ -160,12 +159,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     $('pref-weekstart').addEventListener('change', (e) => {
         savePref({ weekStart: e.target.value });
-    });
-    $('pref-calview').addEventListener('change', (e) => {
-        const mode = e.target.value;
-        if (!CALENDAR_VIEWS.includes(mode)) return;
-        savePref({ defaultCalendarView: mode });
-        showChosenDefaultView(mode);
     });
     $('pref-photos').addEventListener('change', (e) => {
         savePref({ showOutfitPhotos: e.target.checked });

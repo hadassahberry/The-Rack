@@ -66,6 +66,8 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('calendar-defaults-btn').addEventListener('click', () => {
         document.querySelector('.nav-btn[data-tab="settings-view"]').click();
         const city = document.getElementById('city-input');
+        const locCard = document.getElementById('location-card');
+        if (locCard && locCard._set) locCard._set(true);          // sections start folded
         if (city && !city.disabled) { city.scrollIntoView({ block: 'center' }); city.focus(); }
     });
     document.getElementById('weather-retry-btn').addEventListener('click', retryWeather);

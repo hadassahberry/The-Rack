@@ -56,7 +56,7 @@ check('My week: the weekday default, and a weekday activity learned from three w
 });
 check('Settings has the new sections, saved as account settings with safe defaults', () => {
     const html = read('index.html'), st = read('js/state.js');
-    for (const id of ['settings-search', 'appearance-card', 'suggest-card', 'week-card', 'pref-theme', 'pref-accent', 'pref-textsize', 'pref-colorblind', 'pref-planner-open', 'pref-suggest-repeat', 'pref-hebrew-candle', 'pref-hebrew-parsha', 'pref-timeformat', 'planner-options']) assert(new RegExp('id="' + id + '"').test(html), id);
+    for (const id of ['settings-search', 'appearance-card', 'suggest-card', 'week-more', 'pref-theme', 'pref-accent', 'pref-textsize', 'pref-colorblind', 'pref-planner-open', 'pref-suggest-repeat', 'pref-hebrew-candle', 'pref-hebrew-parsha', 'pref-timeformat', 'planner-options']) assert(new RegExp('id="' + id + '"').test(html), id);
     for (const k of ['theme', 'accent', 'textSize', 'colorblind', 'timeFormat', 'plannerOpenIn', 'suggestRepeatDays', 'suggestWarmth', 'suggestStyle', 'suggestNovelty', 'weekdayActivities', 'hebrewCandle', 'hebrewParsha', 'hebrewMinor']) assert(new RegExp(k + ':').test(st), k);
 });
 

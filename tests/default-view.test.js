@@ -9,8 +9,9 @@ check('the supported views are exactly the three the calendar already has', () =
     const html = read('index.html');
     const buttons = [...html.matchAll(/data-view="([^"]+)"/g)].map(m => m[1]);
     assert.deepStrictEqual(buttons, V.CALENDAR_VIEWS, 'the calendar buttons');
-    const options = [...html.slice(html.indexOf('id="pref-calview"')).split('</select>')[0].matchAll(/<option value="([^"]+)"/g)].map(m => m[1]);
-    assert.deepStrictEqual(options, V.CALENDAR_VIEWS, 'the Settings choices');
+    const options = [...html.slice(html.indexOf('id="pref-planner-open"')).split('</select>')[0].matchAll(/<option value="([^"]+)"/g)].map(m => m[1]);
+    assert.deepStrictEqual(options.filter(o => o !== 'last').sort(), [...V.CALENDAR_VIEWS].sort(), 'the Settings choices (plus "where I left off")');
+    assert(!html.includes('id="pref-calview"'), 'one control, not two');
 });
 check('each supported view is read back as saved', () => {
     for (const v of V.CALENDAR_VIEWS) assert.strictEqual(V.savedDefaultView({ defaultCalendarView: v }), v);
@@ -130,10 +131,10 @@ check('a stored value that is not a view is ignored', () => {
 
 // ---- wiring: Settings, the first paint, and the settings answer ----
 check('Settings: the select shows the saved view (Month when none), and a change saves only that field', () => {
-    const s = read('js/settings.js').replace(/\r\n/g, '\n');
-    assert(s.includes(`$('pref-calview').value = savedDefaultView(prefs) || 'month';`));
-    const h = s.slice(s.indexOf(`$('pref-calview').addEventListener`), s.indexOf(`$('pref-photos').addEventListener`));
-    assert(/savePref\(\{ defaultCalendarView: mode \}\)/.test(h) && /showChosenDefaultView\(mode\)/.test(h) && /CALENDAR_VIEWS\.includes\(mode\)/.test(h), h);
+    const s = read('js/settings-more.js').replace(/\r\n/g, '\n');
+    assert(s.includes(`savedDefaultView(prefs)) || 'month'`));
+    const h = s.slice(s.indexOf(`$('pref-planner-open').addEventListener`), s.indexOf('// Sections fold'));
+    assert(/savePref\(\{ plannerOpenIn: 'default', defaultCalendarView: v \}\)/.test(h) && /showChosenDefaultView\(v\)/.test(h) && /CALENDAR_VIEWS\.includes\(v\)/.test(h), h);
 });
 check('the default is applied after sign-in (first paint) and with each settings answer, before anything is drawn from them', () => {
     const a = read('js/app.js').replace(/\r\n/g, '\n');
