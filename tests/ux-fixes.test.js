@@ -186,7 +186,7 @@ check('sorting never changes the saved order, and "head to toe" puts a coat befo
     assert.strictEqual(ids(closet), 'abc');
 });
 check('no near-duplicate filter labels, and a filtered-empty Closet offers Clear filters and Add clothes', () => {
-    assert(/<option value="all">Show every season<\/option>/.test(html) && /Only the all-season pieces/.test(html) && !/>Any season</.test(html));
+    assert(/<option value="all">Any season<\/option>/.test(html) && /All-season only/.test(html) && !/Show every season/.test(html) && (html.match(/id="season-filter"/g) || []).length === 1, 'one season filter, inside Filters');
     assert(/data-category="all">All pieces</.test(html));
     ['closet-search', 'closet-sort', 'closet-count'].forEach(id => assert(idsInPage.has(id), id));
     const c = read('js/closet.js');

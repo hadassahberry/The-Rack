@@ -36,7 +36,6 @@ let activeSort = 'default';     // 'default' | 'name' | 'category' | 'last-worn'
 let closetMode = 'pieces';       // 'pieces' | 'outfits' (the Closet's switch)
 let closetDensity = 'm';         // card size: 's' | 'm' | 'l'
 let cardInfo = { lastWorn: false, wearCount: false, laundry: true };     // what a card says besides its name
-let outfitOccasion = 'all', outfitSeason = 'all';     // the Outfits side's filters
 let currentEditingItemId = null;
 let editFromTagQueue = false;
 let editSnapshot = null;          // the edit form as it was when opened, to tell if anything changed
@@ -337,22 +336,24 @@ document.addEventListener('DOMContentLoaded', () => {
         activeSeason = e.target.value;
         rememberCloset();
         renderCloset();
+        renderSavedOutfitsList();
     });
-    document.getElementById('occasion-filter').addEventListener('change', (e) => { activeOccasion = e.target.value; rememberCloset(); renderCloset(); });
+    document.getElementById('occasion-filter').addEventListener('change', (e) => { activeOccasion = e.target.value; rememberCloset(); renderCloset(); renderSavedOutfitsList(); });
     document.getElementById('color-filter').addEventListener('change', (e) => { activeColor = e.target.value; rememberCloset(); renderCloset(); });
     document.getElementById('status-filter').addEventListener('change', (e) => { activeStatus = e.target.value; rememberCloset(); renderCloset(); });
     document.getElementById('closet-search').addEventListener('input', (e) => { activeSearch = e.target.value; renderCloset(); });
     document.getElementById('closet-sort').addEventListener('change', (e) => { activeSort = e.target.value; rememberCloset(); renderCloset(); });
-    document.getElementById('closet-filters-btn').addEventListener('click', () => {
-        const panel = document.getElementById('closet-filters-panel');
-        const open = panel.classList.toggle('hidden') === false;
-        document.getElementById('closet-filters-btn').setAttribute('aria-expanded', String(open));
+    // Filters and View are two small panels; opening one closes the other.
+    [['closet-filters-btn', 'closet-filters-panel', 'closet-view-btn', 'closet-view-panel'], ['closet-view-btn', 'closet-view-panel', 'closet-filters-btn', 'closet-filters-panel']].forEach(([btn, panel, otherBtn, otherPanel]) => {
+        document.getElementById(btn).addEventListener('click', () => {
+            const open = document.getElementById(panel).classList.toggle('hidden') === false;
+            document.getElementById(btn).setAttribute('aria-expanded', String(open));
+            if (open) { document.getElementById(otherPanel).classList.add('hidden'); document.getElementById(otherBtn).setAttribute('aria-expanded', 'false'); }
+        });
     });
     document.querySelectorAll('[data-closet-mode]').forEach(b => { if (b.tagName === 'BUTTON') b.addEventListener('click', () => setClosetMode(b.dataset.closetMode)); });
     document.querySelectorAll('[data-density]').forEach(b => b.addEventListener('click', () => { closetDensity = b.dataset.density; rememberCloset(); renderCloset(); }));
     document.querySelectorAll('[data-card-info]').forEach(c => c.addEventListener('change', () => { cardInfo[c.dataset.cardInfo] = c.checked; rememberCloset(); renderCloset(); }));
-    document.getElementById('outfit-occasion-filter').addEventListener('change', (e) => { outfitOccasion = e.target.value; rememberCloset(); renderSavedOutfitsList(); });
-    document.getElementById('outfit-season-filter').addEventListener('change', (e) => { outfitSeason = e.target.value; rememberCloset(); renderSavedOutfitsList(); });
 
     // "+ Add clothes" (file picker) and phone camera (`capture` input) share
     // one handler. On touch devices "Take photo" opens the native camera;
@@ -522,7 +523,7 @@ function sortPieces(items, how) {
 // ---- What the Closet remembers on this device (js/ui-memory.js) ----
 function rememberCloset() {
     UIMemory.set('closet', { season: activeSeason, occasion: activeOccasion, color: activeColor, status: activeStatus, sort: activeSort, category: activeCategory,
-        mode: closetMode, density: closetDensity, cardInfo, outfitOccasion, outfitSeason });
+        mode: closetMode, density: closetDensity, cardInfo });
 }
 function restoreClosetView() {
     const m = UIMemory.get('closet', null);
@@ -531,14 +532,12 @@ function restoreClosetView() {
         activeSort = m.sort || 'default'; activeCategory = m.category || 'all'; closetMode = m.mode === 'outfits' ? 'outfits' : 'pieces';
         closetDensity = ['s', 'm', 'l'].includes(m.density) ? m.density : 'm';
         cardInfo = { ...cardInfo, ...(m.cardInfo || {}) };
-        outfitOccasion = m.outfitOccasion || 'all'; outfitSeason = m.outfitSeason || 'all';
     }
     const $ = (id) => document.getElementById(id);
     $('season-filter').value = activeSeason; $('occasion-filter').value = activeOccasion; $('color-filter').value = activeColor; $('status-filter').value = activeStatus;
-    $('closet-sort').value = activeSort; $('outfit-occasion-filter').value = outfitOccasion; $('outfit-season-filter').value = outfitSeason;
+    $('closet-sort').value = activeSort;
     document.querySelectorAll('#category-tabs .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.category === activeCategory));
     document.querySelectorAll('[data-card-info]').forEach(c => { c.checked = !!cardInfo[c.dataset.cardInfo]; });
-    if (extraFiltersOn()) { $('closet-filters-panel').classList.remove('hidden'); $('closet-filters-btn').setAttribute('aria-expanded', 'true'); }
     applyClosetMode();
     renderCloset();
     renderSavedOutfitsList();
@@ -549,6 +548,8 @@ function setClosetMode(mode) {
     closetMode = mode;
     rememberCloset();
     applyClosetMode();
+    renderCloset();
+    renderSavedOutfitsList();
 }
 function applyClosetMode() {
     document.getElementById('closet-view').dataset.closetMode = closetMode;
@@ -561,23 +562,41 @@ function refreshFilterChoices() {
     trim('occasion-filter', have.occasions, activeOccasion);
     trim('color-filter', have.colors, activeColor);
     trim('status-filter', have.statuses, activeStatus);
-    const n = activeFilterCount({ occasion: activeOccasion, color: activeColor, status: activeStatus });
+    const n = activeFilterCount({ season: activeSeason, occasion: activeOccasion, color: activeColor, status: activeStatus });
     document.getElementById('closet-filters-btn').textContent = n ? 'Filters (' + n + ')' : 'Filters';
+    renderFilterChips();
     document.querySelectorAll('[data-density]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.density === closetDensity)));
 }
 const extraFiltersOn = () => activeOccasion !== 'all' || activeColor !== 'all' || activeStatus !== 'all';
+// One small chip per filter that is on (season, occasion, color, status), each cleared with a tap.
+const FILTER_CHIP_LABELS = { season: { 'all-season': 'All-season only' }, status: { favorite: 'Favorites', 'needs-tagging': 'Needs tagging', 'never-worn': 'Never worn', laundry: 'In the laundry', archived: 'Archived' } };
+function renderFilterChips() {
+    const box = document.getElementById('closet-chips');
+    if (!box) return;
+    const outfits = closetMode === 'outfits';
+    const defs = [['season', activeSeason], ['occasion', activeOccasion]];
+    if (!outfits) defs.push(['color', activeColor], ['status', activeStatus]);
+    box.innerHTML = '';
+    defs.filter(([, v]) => v !== 'all').forEach(([key, v]) => {
+        const label = (FILTER_CHIP_LABELS[key] || {})[v] || v.charAt(0).toUpperCase() + v.slice(1);
+        const chip = document.createElement('button');
+        chip.type = 'button'; chip.className = 'filter-chip';
+        chip.textContent = label + ' ×';
+        chip.setAttribute('aria-label', 'Clear filter: ' + label);
+        chip.addEventListener('click', () => {
+            if (key === 'season') activeSeason = 'all'; else if (key === 'occasion') activeOccasion = 'all'; else if (key === 'color') activeColor = 'all'; else activeStatus = 'all';
+            document.getElementById(key + '-filter').value = 'all';
+            rememberCloset(); renderCloset(); renderSavedOutfitsList();
+        });
+        box.appendChild(chip);
+    });
+}
 const filtersAreOn = () => activeCategory !== 'all' || activeSeason !== 'all' || !!activeSearch.trim() || extraFiltersOn();
 function renderClosetCount(shown) {
     const el = document.getElementById('closet-count');
-    if (!el) return;
+    if (!el || closetMode === 'outfits') return;
     const total = liveCloset.length;
-    el.textContent = !closetLoaded && total === 0 ? '' : total === 0 ? '' : filtersAreOn() ? `Showing ${shown} of ${pluralize(total, 'piece')}` : pluralize(total, 'piece');
-    if (filtersAreOn() && total) {
-        const clear = document.createElement('button');
-        clear.type = 'button'; clear.className = 'link-btn'; clear.textContent = 'Clear filters';
-        clear.addEventListener('click', clearClosetFilters);
-        el.append(' · ', clear);
-    }
+    el.textContent = !closetLoaded && total === 0 ? '' : total === 0 ? '' : filtersAreOn() ? `${shown} of ${pluralize(total, 'piece')}` : pluralize(total, 'piece');
 }
 function clearClosetFilters() {
     activeCategory = 'all'; activeSeason = 'all'; activeSearch = ''; activeOccasion = 'all'; activeColor = 'all'; activeStatus = 'all';
@@ -1799,13 +1818,18 @@ function renderSavedOutfitsList() {
         return;
     }
 
-    const shown = pinnedFirst(liveSavedOutfits).filter(o => outfitMatches(o.itemIds.map(id => liveCloset.find(i => i.id === id)).filter(Boolean), { occasion: outfitOccasion, season: outfitSeason }));
+    const shown = pinnedFirst(liveSavedOutfits).filter(o => outfitMatches(o.itemIds.map(id => liveCloset.find(i => i.id === id)).filter(Boolean), { occasion: activeOccasion, season: activeSeason }));
+    if (closetMode === 'outfits') {
+        const count = document.getElementById('closet-count');
+        if (count) count.textContent = liveSavedOutfits.length ? (shown.length === liveSavedOutfits.length ? pluralize(shown.length, 'outfit') : `Showing ${shown.length} of ${pluralize(liveSavedOutfits.length, 'outfit')}`) : '';
+        renderFilterChips();
+    }
     if (shown.length === 0) {
         const none = document.createElement('div');
         none.className = 'empty-state';
         const b = document.createElement('button');
         b.type = 'button'; b.className = 'primary-btn'; b.textContent = 'Clear filters';
-        b.addEventListener('click', () => { outfitOccasion = 'all'; outfitSeason = 'all'; document.getElementById('outfit-occasion-filter').value = 'all'; document.getElementById('outfit-season-filter').value = 'all'; rememberCloset(); renderSavedOutfitsList(); });
+        b.addEventListener('click', () => { activeOccasion = 'all'; activeSeason = 'all'; document.getElementById('occasion-filter').value = 'all'; document.getElementById('season-filter').value = 'all'; rememberCloset(); renderSavedOutfitsList(); renderCloset(); });
         none.append(Object.assign(document.createElement('h3'), { textContent: 'No outfits match' }), b);
         list.appendChild(none);
         return;

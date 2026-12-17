@@ -152,15 +152,15 @@ function availableFilterValues(items, wornIds = new Set()) {
 }
 
 // How many of the Filters button's choices are on (season and kind are visible controls of their own).
-function activeFilterCount({ occasion = 'all', color = 'all', status = 'all' } = {}) {
-    return [occasion, color, status].filter(v => v && v !== 'all').length;
+function activeFilterCount({ season = 'all', occasion = 'all', color = 'all', status = 'all' } = {}) {
+    return [season, occasion, color, status].filter(v => v && v !== 'all').length;
 }
 
 // A saved outfit passes the Outfits filters when every piece suits the occasion / season (all-season pieces suit any season).
 function outfitMatches(pieces, { occasion = 'all', season = 'all' } = {}) {
     if (!pieces.length) return occasion === 'all' && season === 'all';
     if (occasion !== 'all' && !pieces.every(p => itemOccasions(p).includes(occasion))) return false;
-    if (season !== 'all' && !pieces.every(p => p.season === season || p.season === 'all-season')) return false;
+    if (season !== 'all' && !pieces.every(p => suitsSeason(p, season))) return false;
     return true;
 }
 

@@ -2706,3 +2706,25 @@ html[data-theme="dark"] .brand-logo { filter: brightness(0) invert(0.9) sepia(0.
 
 
 @media (max-width: 640px) { .undo-toast { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); } }
+
+/* ---------- Closet header: toggle + count, then Search / Sort / Filters / View on one aligned row ---------- */
+.closet-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 10px; flex-wrap: wrap; }
+.closet-toggle-row .closet-mode { margin: 0; }
+.closet-toggle-row .closet-count { margin: 0; }
+.closet-find { align-items: stretch; }
+.closet-find .closet-search, .closet-find .filter-dropdown, .closet-find .secondary-btn { height: 44px; min-height: 44px; box-sizing: border-box; }
+.closet-find .closet-search { flex: 1 1 200px; }
+.closet-find .filter-dropdown { flex: 0 1 140px; }
+.closet-find .secondary-btn { padding: 0 16px; }
+.filter-field { display: flex; flex-direction: column; gap: 4px; flex: 1 1 150px; min-width: 0; }
+.filter-field > span { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); }
+.filter-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.filter-chips:empty { display: none; }
+.filter-chip { min-height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--primary); background: var(--surface); color: var(--primary); font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+.closet-view-panel { align-items: center; }
+
+.closet-filters .filter-field .filter-dropdown { flex: none; width: 100%; height: 44px; }
+@media (max-width: 640px) {
+    .closet-find .closet-search { flex: 1 1 100%; }
+    .closet-find .filter-dropdown { flex: 1 1 0; }
+}

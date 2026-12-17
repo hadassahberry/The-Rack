@@ -253,14 +253,6 @@
             <div class="closet-header-actions">
                 <h2>Your closet</h2>
                 <div class="closet-header-controls">
-                    <select id="season-filter" class="filter-dropdown" aria-label="Filter by season">
-                        <option value="all">Show every season</option>
-                        <option value="summer">Summer (and all-season)</option>
-                        <option value="winter">Winter (and all-season)</option>
-                        <option value="spring">Spring (and all-season)</option>
-                        <option value="fall">Fall (and all-season)</option>
-                        <option value="all-season">Only the all-season pieces</option>
-                    </select>
                     <button type="button" class="primary-btn build-trigger" aria-controls="build-bar" aria-expanded="false" title="Pick pieces and save them together as an outfit you can reuse on any day">New outfit</button>
                 </div>
             </div>
@@ -283,61 +275,75 @@
                 </span>
             </div>
 
-            <!-- Pieces | Outfits: one switch instead of two stacked lists (js/closet.js). -->
-            <div class="closet-mode" role="group" aria-label="Closet view">
-                <button type="button" class="seg-btn active" data-closet-mode="pieces" aria-pressed="true">Pieces</button>
-                <button type="button" class="seg-btn" data-closet-mode="outfits" aria-pressed="false">Outfits</button>
+            <!-- Pieces | Outfits, and how many there are (js/closet.js). -->
+            <div class="closet-toggle-row">
+                <div class="closet-mode" role="group" aria-label="Closet view">
+                    <button type="button" class="seg-btn active" data-closet-mode="pieces" aria-pressed="true">Pieces</button>
+                    <button type="button" class="seg-btn" data-closet-mode="outfits" aria-pressed="false">Outfits</button>
+                </div>
+                <p id="closet-count" class="closet-count" role="status" aria-live="polite"></p>
             </div>
 
-            <!-- Find, count and order the pieces (js/closet.js). -->
-            <div class="closet-find pieces-only">
-                <input type="search" id="closet-search" class="closet-search" placeholder="Search" aria-label="Search your closet" autocomplete="off">
-                <span class="closet-sort">
-                    <label class="closet-sort-label" for="closet-sort">Sort</label>
-                    <select id="closet-sort" class="filter-dropdown">
-                        <option value="default">Order added</option>
-                        <option value="name">Name</option>
-                        <option value="category">Kind</option>
-                        <option value="last-worn">Last worn</option>
-                        <option value="least-worn">Least worn</option>
-                    </select>
-                </span>
+            <!-- Find and order the pieces; Filters only filters, View only changes how cards look (js/closet.js). -->
+            <div class="closet-find">
+                <input type="search" id="closet-search" class="closet-search pieces-only" placeholder="Search" aria-label="Search your closet" autocomplete="off">
+                <select id="closet-sort" class="filter-dropdown pieces-only" aria-label="Sort">
+                    <option value="default">Order added</option>
+                    <option value="name">Name</option>
+                    <option value="category">Kind</option>
+                    <option value="last-worn">Last worn</option>
+                    <option value="least-worn">Least worn</option>
+                </select>
                 <button type="button" id="closet-filters-btn" class="secondary-btn" aria-expanded="false" aria-controls="closet-filters-panel">Filters</button>
+                <button type="button" id="closet-view-btn" class="secondary-btn pieces-only" aria-expanded="false" aria-controls="closet-view-panel">View</button>
             </div>
-            <!-- More ways to narrow the closet, and how cards look (js/closet.js). Only values that exist in the closet are listed. -->
-            <div id="closet-filters-panel" class="closet-filters pieces-only hidden">
-                <select id="occasion-filter" class="filter-dropdown" aria-label="Occasion">
-                    <option value="all">Any occasion</option>
-                    <option value="casual">Casual</option>
-                    <option value="work">Work / professional</option>
-                    <option value="formal">Formal / evening</option>
-                    <option value="workout">Workout / active</option>
-                </select>
-                <select id="color-filter" class="filter-dropdown" aria-label="Color">
-                    <option value="all">Any color</option>
-                    <option>Black</option><option>White</option><option>Gray</option><option>Beige</option><option>Brown</option><option>Navy</option>
-                    <option>Blue</option><option>Green</option><option>Red</option><option>Pink</option><option>Purple</option><option>Yellow</option>
-                </select>
-                <select id="status-filter" class="filter-dropdown" aria-label="Status">
-                    <option value="all">Every piece</option>
-                    <option value="favorite">Favorites</option>
-                    <option value="needs-tagging">Needs tagging</option>
-                    <option value="never-worn">Never worn</option>
-                    <option value="laundry">In the laundry</option>
-                    <option value="archived">Archived</option>
-                </select>
-                <div class="closet-view-options" role="group" aria-label="Card size and info">
-                    <span class="seg-group" role="group" aria-label="Card size">
-                        <button type="button" class="seg-btn" data-density="s" aria-pressed="false">S</button>
-                        <button type="button" class="seg-btn" data-density="m" aria-pressed="true">M</button>
-                        <button type="button" class="seg-btn" data-density="l" aria-pressed="false">L</button>
-                    </span>
-                    <label class="chip-check"><input type="checkbox" data-card-info="lastWorn"><span>Last worn</span></label>
-                    <label class="chip-check"><input type="checkbox" data-card-info="wearCount"><span>Wear count</span></label>
-                    <label class="chip-check"><input type="checkbox" data-card-info="laundry" checked><span>Laundry status</span></label>
-                </div>
+            <!-- Only values that exist in the closet are listed. -->
+            <div id="closet-filters-panel" class="closet-filters hidden">
+                <label class="filter-field"><span>Season</span>
+                    <select id="season-filter" class="filter-dropdown">
+                        <option value="all">Any season</option>
+                        <option value="spring">Spring</option>
+                        <option value="summer">Summer</option>
+                        <option value="fall">Fall</option>
+                        <option value="winter">Winter</option>
+                        <option value="all-season">All-season only</option>
+                    </select></label>
+                <label class="filter-field"><span>Occasion</span>
+                    <select id="occasion-filter" class="filter-dropdown">
+                        <option value="all">Any occasion</option>
+                        <option value="casual">Casual</option>
+                        <option value="work">Work / professional</option>
+                        <option value="formal">Formal / evening</option>
+                        <option value="workout">Workout / active</option>
+                    </select></label>
+                <label class="filter-field pieces-only"><span>Color</span>
+                    <select id="color-filter" class="filter-dropdown">
+                        <option value="all">Any color</option>
+                        <option>Black</option><option>White</option><option>Gray</option><option>Beige</option><option>Brown</option><option>Navy</option>
+                        <option>Blue</option><option>Green</option><option>Red</option><option>Pink</option><option>Purple</option><option>Yellow</option>
+                    </select></label>
+                <label class="filter-field pieces-only"><span>Status</span>
+                    <select id="status-filter" class="filter-dropdown">
+                        <option value="all">Every piece</option>
+                        <option value="favorite">Favorites</option>
+                        <option value="needs-tagging">Needs tagging</option>
+                        <option value="never-worn">Never worn</option>
+                        <option value="laundry">In the laundry</option>
+                        <option value="archived">Archived</option>
+                    </select></label>
             </div>
-            <p id="closet-count" class="setting-hint closet-count pieces-only" role="status" aria-live="polite"></p>
+            <div id="closet-view-panel" class="closet-filters closet-view-panel pieces-only hidden">
+                <span class="seg-group" role="group" aria-label="Card size">
+                    <button type="button" class="seg-btn" data-density="s" aria-pressed="false">S</button>
+                    <button type="button" class="seg-btn" data-density="m" aria-pressed="true">M</button>
+                    <button type="button" class="seg-btn" data-density="l" aria-pressed="false">L</button>
+                </span>
+                <label class="chip-check"><input type="checkbox" data-card-info="lastWorn"><span>Last worn</span></label>
+                <label class="chip-check"><input type="checkbox" data-card-info="wearCount"><span>Wear count</span></label>
+                <label class="chip-check"><input type="checkbox" data-card-info="laundry" checked><span>Laundry status</span></label>
+            </div>
+            <!-- What is filtered right now, one tap to clear each. -->
+            <div id="closet-chips" class="filter-chips" aria-label="Active filters"></div>
 
             <div class="category-tabs pieces-only" id="category-tabs">
                 <button class="tab-btn active" data-category="all">All pieces</button>
@@ -374,16 +380,6 @@
 
             <div id="full-closet-grid" class="full-closet-grid pieces-only"></div>
 
-            <div class="saved-header-row outfits-only">
-                <select id="outfit-occasion-filter" class="filter-dropdown" aria-label="Occasion">
-                    <option value="all">Any occasion</option>
-                    <option value="casual">Casual</option><option value="work">Work / professional</option><option value="formal">Formal / evening</option><option value="workout">Workout / active</option>
-                </select>
-                <select id="outfit-season-filter" class="filter-dropdown" aria-label="Season">
-                    <option value="all">All seasons</option>
-                    <option value="spring">Spring</option><option value="summer">Summer</option><option value="fall">Fall</option><option value="winter">Winter</option>
-                </select>
-            </div>
             <div id="saved-outfits-list" class="saved-outfits-list outfits-only"></div>
         </section>
 
