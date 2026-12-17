@@ -40,6 +40,11 @@ function syncSettingsUI(prefs) {
     $('pref-christian').checked = prefs.christianHolidays;
     $('pref-christian-style').value = prefs.christianStyle;
     $('pref-christian-style').disabled = !prefs.christianHolidays;
+    // Greyed out is explained, never left as a mystery.
+    $('christian-style-hint').textContent = prefs.christianHolidays
+        ? 'Western churches and Orthodox churches celebrate Easter on different days.'
+        : 'Turn on Christian holidays above to choose which Easter dates to show.';
+    $('pref-christian-style').title = prefs.christianHolidays ? '' : 'Turn on Christian holidays to choose';
     $('pref-hijri').checked = prefs.hijriCalendar;
     const country = publicHolidayCountry(Location.get());
     $('public-hint').textContent = country
@@ -78,6 +83,7 @@ function syncSettingsUI(prefs) {
     const noneOn = uses.length === 0;
     $('location-card').classList.toggle('is-disabled', noneOn);
     $('city-input').disabled = noneOn;
+    $('city-search-btn').disabled = noneOn;
     $('use-location-btn').disabled = noneOn;
     $('location-hint').textContent = noneOn
         ? 'Not needed while the weather, the Hebrew calendar and public holidays are all off. Your location isn\'t used or sent anywhere.'
@@ -175,14 +181,14 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     syncSettingsUI(Store.getPrefs());          // the category boxes now exist, so tick them
 
-    // Typing a city: press Enter or click away.
+    // Typing a city: Save city, Enter, or clicking away all do the same lookup (once).
     const cityInput = $('city-input');
-    cityInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') { e.preventDefault(); cityInput.blur(); }
-    });
-    cityInput.addEventListener('blur', async () => {
+    let lookingUp = false;
+    async function lookUpCity() {
         const value = cityInput.value.trim();
-        if (!value || value === formatLocationLabel(Location.get())) { setLocationField(Location.get()); return; }
+        if (lookingUp) return;
+        if (!value || value === formatLocationLabel(Location.get())) { setLocationField(Location.get()); if (value) setStatus(`Location is ${value}.`); return; }
+        lookingUp = true;
         setStatus('Looking up that city…');
         try {
             const resolved = await Location.searchCity(value);
@@ -193,7 +199,28 @@ document.addEventListener('DOMContentLoaded', () => {
             setStatus(`Location set to ${formatLocationLabel(resolved)}.`);
         } catch (err) {
             setStatus('Couldn\'t look that up right now. Please try again.', true);
-        }
+        } finally { lookingUp = false; }
+    }
+    cityInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); lookUpCity(); }
+    });
+    cityInput.addEventListener('blur', (e) => { if (e.relatedTarget !== $('city-search-btn')) lookUpCity(); });     // (the button does its own)
+    $('city-search-btn').addEventListener('click', lookUpCity);
+
+    // Suggestions while typing: the same free city search the page already uses, a few matches at a time.
+    let suggestTimer = null, suggestSeq = 0;
+    cityInput.addEventListener('input', () => {
+        clearTimeout(suggestTimer);
+        const q = cityInput.value.trim();
+        if (q.length < 3) return;
+        suggestTimer = setTimeout(async () => {
+            const mine = ++suggestSeq;
+            const names = await Location.suggestCities(q);
+            if (mine !== suggestSeq) return;                     // typed on since
+            const list = $('city-suggestions');
+            list.innerHTML = '';
+            names.forEach(n => { const o = document.createElement('option'); o.value = n; list.appendChild(o); });
+        }, 350);
     });
 
     // Re-detect from the device.

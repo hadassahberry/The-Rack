@@ -150,6 +150,11 @@
                         <span id="weather-legend-text"></span>
                         <button id="weather-retry-btn" class="link-btn hidden" type="button">Try again</button>
                     </p>
+                    <!-- What the temperatures, candle times and holiday colors on the days are based on (city, unit, calendars). -->
+                    <p id="calendar-defaults-note" class="weather-legend calendar-defaults-note hidden">
+                        <span id="calendar-defaults-text"></span>
+                        <button id="calendar-defaults-btn" class="link-btn" type="button">Change in Settings</button>
+                    </p>
                 </div>
 
                 <aside class="planning-panel">
@@ -336,10 +341,15 @@
                 <div class="settings-card" id="location-card">
                     <h3>Location</h3>
                     <p id="location-hint" class="setting-hint"></p>
-                    <div class="location-pill">
-                        <span class="pin-icon" aria-hidden="true">📍</span>
-                        <input type="text" id="city-input" placeholder="Type a city and press Enter" aria-label="City">
+                    <div class="location-search-row">
+                        <div class="location-pill">
+                            <span class="pin-icon" aria-hidden="true">📍</span>
+                            <input type="text" id="city-input" placeholder="City, e.g. Chicago or Jerusalem" aria-label="City" list="city-suggestions" autocomplete="off" aria-describedby="city-help">
+                            <datalist id="city-suggestions"></datalist>
+                        </div>
+                        <button id="city-search-btn" class="primary-btn" type="button">Save city</button>
                     </div>
+                    <p id="city-help" class="setting-hint">Type a city (add the state or country if it isn’t found), then press Save city or Enter. Or let your device find you:</p>
                     <button id="use-location-btn" class="secondary-btn" type="button">Use my current location</button>
                     <p id="location-status" class="setting-hint" role="status"></p>
                 </div>
@@ -371,7 +381,7 @@
                     <div class="setting-row">
                         <label class="setting-text" for="pref-christian-style">
                             <strong>Easter dates</strong>
-                            <small>Western churches and Orthodox churches celebrate Easter on different days.</small>
+                            <small id="christian-style-hint">Western churches and Orthodox churches celebrate Easter on different days.</small>
                         </label>
                         <select id="pref-christian-style" class="filter-dropdown">
                             <option value="western">Western</option>
@@ -627,9 +637,9 @@
             </div>
             <label for="trip-name">Trip name (optional)</label>
             <input type="text" id="trip-name" maxlength="60" placeholder="e.g. Cousin&rsquo;s wedding">
-            <label for="trip-dest-input">Destination</label>
+            <label for="trip-dest-input">Destination <span class="required-mark" title="Required">*</span></label>
             <div class="trip-dest-row">
-                <input type="text" id="trip-dest-input" autocomplete="off" placeholder="A city, e.g. Paris">
+                <input type="text" id="trip-dest-input" autocomplete="off" placeholder="A city, e.g. Paris" aria-describedby="trip-dest-status trip-error-destination">
                 <button type="button" id="trip-dest-search-btn" class="secondary-btn">Search</button>
             </div>
             <p id="trip-dest-status" class="setting-hint" role="status" aria-live="polite"></p>
@@ -638,10 +648,14 @@
                 <div id="trip-dest-options"></div>
             </fieldset>
             <p id="trip-dest-chosen" class="trip-dest-chosen">No destination chosen yet.</p>
-            <label for="trip-start">First day</label>
-            <input type="date" id="trip-start">
-            <label for="trip-end">Last day</label>
-            <input type="date" id="trip-end">
+            <p id="trip-error-destination" class="field-error hidden" role="alert"></p>
+            <label for="trip-start">First day <span class="required-mark" title="Required">*</span></label>
+            <input type="date" id="trip-start" aria-describedby="trip-error-start">
+            <p id="trip-error-start" class="field-error hidden" role="alert"></p>
+            <label for="trip-end">Last day <span class="required-mark" title="Required">*</span></label>
+            <input type="date" id="trip-end" aria-describedby="trip-error-end">
+            <p id="trip-error-end" class="field-error hidden" role="alert"></p>
+            <p id="trip-error-dates" class="field-error hidden" role="alert"></p>
             <p id="trip-errors" class="builder-message is-error hidden" role="alert"></p>
             <div class="modal-actions">
                 <button type="button" id="trip-save-btn" class="primary-btn">Save trip</button>

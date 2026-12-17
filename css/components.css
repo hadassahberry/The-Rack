@@ -2295,3 +2295,13 @@ button.month-cell { position: relative; }
 .empty-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
 .empty-actions button { padding: 10px 16px; border-radius: 10px; font-weight: 600; cursor: pointer; }
 .empty-actions .secondary-btn { border: 1px solid var(--border); }
+
+
+/* ---------- Required marks and the message under the field it is about ---------- */
+.required-mark { color: var(--accent-pink); font-weight: 700; }
+.field-error { color: var(--accent-pink); font-size: 0.8rem; font-weight: 600; margin: 2px 0 6px; }
+.field-error.hidden { display: none; }
+input[aria-invalid], select[aria-invalid] { border-color: var(--accent-pink) !important; }
+.location-search-row { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; }
+.location-search-row .location-pill { flex: 1 1 200px; }
+.location-search-row .primary-btn { flex: none; padding: 8px 16px; }

@@ -64,6 +64,16 @@ const Location = {
         });
     },
 
+    // A few matching places for the suggestion list ("Chicago, Illinois, US"); never saves anything. [] when it can't be reached.
+    async suggestCities(text) {
+        try {
+            const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(text)}&count=5&language=en&format=json`);
+            if (!res.ok) return [];
+            const data = await res.json();
+            return (data.results || []).map(r => [r.name, r.admin1].filter(Boolean).join(', ')).filter((v, i, a) => a.indexOf(v) === i);
+        } catch (e) { return []; }
+    },
+
     async searchCity(cityName) {
         const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityName)}&count=1`);
         const data = await res.json();

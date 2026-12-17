@@ -241,6 +241,17 @@ const Trips = (function () {
         messages.forEach(m => { const p = el('span', 'trip-error-line', m); box.appendChild(p); });
         box.classList.toggle('hidden', messages.length === 0);
     }
+    // Each message sits under the field it is about (the one that is wrong gets focus), not in one box at the bottom.
+    function showFieldErrors(errors) {
+        [['destination', 'trip-dest-input'], ['start', 'trip-start'], ['end', 'trip-end'], ['dates', 'trip-end']].forEach(([key, fieldId]) => {
+            const p = $('trip-error-' + key);
+            p.textContent = errors[key] || '';
+            p.classList.toggle('hidden', !errors[key]);
+            const field = $(fieldId);
+            const bad = !!errors[key] || (key === 'end' && !!errors.dates);
+            if (bad) field.setAttribute('aria-invalid', 'true'); else if (key !== 'dates' || !errors.end) field.removeAttribute('aria-invalid');
+        });
+    }
     function showChosen() {
         const c = state.chosen;
         $('trip-dest-chosen').textContent = c ? `Destination: ${c.label}` : 'No destination chosen yet.';
@@ -260,6 +271,7 @@ const Trips = (function () {
         setDestStatus('');
         showChosen();
         showErrors([]);
+        showFieldErrors({});
         $('trip-save-btn').disabled = false;
         $('trip-modal').classList.remove('hidden');
         ModalDialogs.open($('trip-modal'), { initialFocus: $('trip-dest-input'), returnTo: () => $('trip-add-btn') });
@@ -292,6 +304,7 @@ const Trips = (function () {
         }
         state.searching = false;
         $('trip-dest-search-btn').disabled = false;
+        if ($('trip-dest-input').value.trim() !== q && $('trip-dest-input').value.trim().length >= 3) { searchPlaces(); return; }      // typed on meanwhile
         renderPlaces(q);
     }
     function renderPlaces(q) {
@@ -306,7 +319,7 @@ const Trips = (function () {
             const label = el('label', 'trip-place');
             const radio = document.createElement('input');
             radio.type = 'radio'; radio.name = 'trip-place'; radio.value = String(i);
-            radio.addEventListener('change', () => { state.chosen = destinationFromPlace(p); showChosen(); showErrors([]); });
+            radio.addEventListener('change', () => { state.chosen = destinationFromPlace(p); showChosen(); showErrors([]); showFieldErrors({}); });
             const text = el('span', 'trip-place-text');
             text.append(el('span', 'trip-place-label', p.label));
             if (p.population) text.append(el('span', 'trip-place-detail', `population ${p.population.toLocaleString('en-US')}`));
@@ -334,9 +347,11 @@ const Trips = (function () {
             destination: state.chosen, start, end, todayKey: todayKey(), existingTrips: state.trips, ignoreId: state.editingId,
             allowPast: !!editing && editing.end < todayKey()
         });
-        showErrors(verdict.messages);
+        showErrors([]);
+        showFieldErrors(verdict.errors);
         if (!verdict.ok) {
             const field = verdict.errors.destination ? 'trip-dest-input' : (verdict.errors.start || verdict.errors.dates) ? 'trip-start' : 'trip-end';
+            $(field).scrollIntoView && $(field).scrollIntoView({ block: 'center' });
             $(field).focus();
             return;
         }
@@ -406,6 +421,14 @@ const Trips = (function () {
         $('trip-weather-retry-btn').addEventListener('click', () => { const t = selected(); if (t) refreshWeather(t, { force: true }); });
         $('trip-dest-search-btn').addEventListener('click', searchPlaces);
         $('trip-dest-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); searchPlaces(); } });
+        // Places appear as you type (the same search as the button, after a short pause), so Search is optional.
+        let destTimer = null;
+        $('trip-dest-input').addEventListener('input', () => {
+            clearTimeout(destTimer);
+            const q = $('trip-dest-input').value.trim();
+            if (q.length < 3) return;
+            destTimer = setTimeout(() => { if ($('trip-dest-input').value.trim() === q) searchPlaces(); }, 450);
+        });
         $('trip-save-btn').addEventListener('click', saveForm);
         $('trip-cancel-btn').addEventListener('click', closeForm);
         $('trip-close-btn').addEventListener('click', closeForm);

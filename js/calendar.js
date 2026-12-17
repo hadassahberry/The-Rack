@@ -116,6 +116,29 @@ function initCalendarLiveData() {
     Store.onSavedOutfitsChange((outfits) => { plannerSavedOutfits = outfits; renderCalendar(); });
 }
 
+// One plain line saying what the numbers and highlights on the days are based on: which city, which unit, and which
+// calendars are on (so "53°", a 🕯 time or a colored day never has to be guessed at). Built from the same settings
+// the days are drawn from, so it can't disagree with them. '' when nothing here depends on the location.
+function describeCalendarDefaults(prefs, location, unit) {
+    const city = formatLocationLabel(location);
+    const isDefault = !location || location.source === 'default';
+    const parts = [];
+    if (prefs.weatherEnabled) parts.push(`Temperatures are daily highs in °${unit}`);
+    if (prefs.hebrewCalendarEnabled) parts.push(`🕯 is candle-lighting time, and Jewish holidays are colored`);
+    if (prefs.publicHolidays) parts.push('public holidays are colored green');
+    if (!parts.length || !city) return '';
+    const lead = parts.join('; ') + '. ';
+    return lead.charAt(0).toUpperCase() + lead.slice(1) + `Location: ${city}${isDefault ? ' (a default: set yours in Settings)' : ''}.`;
+}
+
+function renderCalendarDefaults(prefs) {
+    const box = document.getElementById('calendar-defaults-note');
+    if (!box) return;
+    const text = describeCalendarDefaults(prefs, Location.get(), currentTempUnit());
+    box.classList.toggle('hidden', !text);
+    document.getElementById('calendar-defaults-text').textContent = text;
+}
+
 function formatLocationLabel(location) {
     if (!location) return '';
     return location.region ? `${location.city}, ${location.region}` : location.city;
@@ -627,6 +650,7 @@ function renderCalendarGrid() {
         grid.appendChild(cell);
     }
     renderWeatherLegend(prefs.weatherEnabled, dates, weatherMap, todayKey);
+    renderCalendarDefaults(prefs);
     renderMarkerKey(markerKindsShown);
 
     if (keepFocusKey) {                       // put keyboard focus back on the day that had it
@@ -1298,7 +1322,9 @@ function renderPlanningPanel() {
         tripLine.textContent = tripDay ? `✈ On your trip to ${tripDay.trip.destination.label} (${tripRangeLabel(tripDay.trip.start, tripDay.trip.end, isoDateKey(new Date()))}). The weather here is for ${tripDay.trip.destination.name}, not home.` : '';
     }
     const { avail, forecast: weather } = tripDay ? tripDay : weatherFor(selectedDateKey, weatherMap, isoDateKey(new Date()));
-    weatherLine.textContent = weather ? `${weatherInfo(weather.code).icon} ${formatTemp(weather.high, true)} · ${weatherInfo(weather.code).label}` : '';
+    // (the place is named: "53°F" alone doesn't say where)
+    const weatherPlace = tripDay ? tripDay.trip.destination.name : (location && location.city) || '';
+    weatherLine.textContent = weather ? `${weatherInfo(weather.code).icon} ${formatTemp(weather.high, true)} · ${weatherInfo(weather.code).label}${weatherPlace ? ' · ' + weatherPlace : ''}` : '';
     weatherLine.classList.toggle('hidden', !weather);
 
     let noteText = '';

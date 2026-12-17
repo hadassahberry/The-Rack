@@ -676,7 +676,7 @@ check('the page has the Trips tab, the form, the days and the checklist', () => 
     for (const id of ['trips-view', 'trip-add-btn', 'trips-list', 'trips-empty', 'trip-detail', 'trip-detail-title', 'trip-weather-source', 'trip-weather-retry-btn', 'trip-days', 'trip-pack-list', 'trip-pack-summary', 'trip-pack-status', 'trip-modal', 'trip-name', 'trip-dest-input', 'trip-dest-search-btn', 'trip-dest-options', 'trip-start', 'trip-end', 'trip-errors', 'trip-save-btn', 'trip-cancel-btn', 'planning-trip'])
         assert(html.includes(`id="${id}"`), id);
     assert(/id="trip-modal"[^>]*role="dialog"[^>]*aria-modal="true"[^>]*aria-labelledby="trip-modal-title"/.test(html));
-    assert(/<input type="date" id="trip-start">/.test(html) && /<input type="date" id="trip-end">/.test(html));
+    assert(/<input type="date" id="trip-start"[^>]*>/.test(html) && /<input type="date" id="trip-end"[^>]*>/.test(html));
     assert(/<label for="trip-start">/.test(html) && /<label for="trip-end">/.test(html) && /<label for="trip-dest-input">/.test(html));
 });
 check('the scripts are on the page in a workable order and cached for offline', () => {

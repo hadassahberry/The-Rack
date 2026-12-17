@@ -115,7 +115,7 @@ document.addEventListener('DOMContentLoaded', () => {
         passwordHint.textContent = problem || `Use at least ${MIN_PASSWORD_LENGTH} characters.`;
         passwordHint.classList.toggle('is-error', !!problem);
         passwordHint.classList.toggle('hidden', authMode !== 'signup');
-        passwordInput.toggleAttribute('aria-invalid', !!problem);
+        if (problem) passwordInput.setAttribute('aria-invalid', 'true'); else passwordInput.removeAttribute('aria-invalid');
     }
     function setAuthMode(mode) {
         authMode = mode;
