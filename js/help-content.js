@@ -70,8 +70,31 @@ function renderGettingStarted(container, { full = false, link = false } = {}) {
         more.appendChild(block);
     });
     container.appendChild(more);
+    // Search: only the entries that mention every word stay; the "More help" group opens while a search is running.
+    const none = document.createElement('p');
+    none.className = 'help-none hidden';
+    none.textContent = 'Nothing found.';
+    container.appendChild(none);
+    search.addEventListener('input', () => {
+        const words = helpSearchWords(search.value);
+        let shown = 0;
+        container.querySelectorAll('.help-detail').forEach(block => {
+            const hit = helpEntryMatches(block.textContent, words);
+            block.classList.toggle('hidden', !hit);
+            if (hit) shown += 1;
+        });
+        container.querySelector('.help-steps').classList.toggle('hidden', words.length > 0);
+        more.open = words.length > 0 || false;
+        more.classList.toggle('hidden', words.length > 0 && !more.querySelector('.help-detail:not(.hidden)'));
+        none.classList.toggle('hidden', !(words.length && shown === 0));
+    });
+}
+function helpSearchWords(text) { return String(text || '').toLowerCase().split(/\s+/).filter(Boolean); }
+function helpEntryMatches(text, words) {
+    const hay = String(text || '').toLowerCase();
+    return words.every(w => hay.includes(w));
 }
 
 if (typeof module !== 'undefined') {
-    module.exports = { HELP_CONTENT };
+    module.exports = { HELP_CONTENT, helpSearchWords, helpEntryMatches };
 }

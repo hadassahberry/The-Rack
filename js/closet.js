@@ -616,7 +616,7 @@ function renderCloset() {
         grid.innerHTML = `
             <div class="closet-empty">
                 <h3>Your closet is empty</h3>
-                <p>Add a few pieces and The Rack can suggest outfits. Pick whichever is easiest; you can add more any time.</p>
+                <p>Add a few pieces to get outfit suggestions.</p>
                 <div class="closet-empty-actions">
                     <button type="button" class="primary-btn" data-first-run="starter">Build a starter closet</button>
                     <button type="button" class="secondary-btn" data-first-run="demo">Try demo pieces</button>

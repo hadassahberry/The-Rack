@@ -83,6 +83,13 @@ check('suggestion profile: dresses or separates nudge the ideas; the rest window
     assert(first(7).every(s => !s.itemIds.includes('t1') && !s.itemIds.includes('b1')), 'a piece worn yesterday rests for a week');
     assert(first(0).length >= 1);
 });
+const H = require('../js/help-content.js');
+check('help search keeps only entries that mention every word', () => {
+    assert.deepStrictEqual(H.helpSearchWords('  Weather  forecast '), ['weather', 'forecast']);
+    assert(H.helpEntryMatches('Set your city once; it drives weather and holidays', ['weather', 'city']));
+    assert(!H.helpEntryMatches('Set your city once', ['weather']));
+    assert(H.helpEntryMatches('anything', []), 'an empty search shows everything');
+});
 const F = require('../js/closet-filters.js');
 check('piece extras: favorite, storage, tags and other seasons are written only when changed, and filters see them', () => {
     assert.deepStrictEqual(F.parseTags(' shul, Travel ,shul,, '), ['shul', 'Travel']);

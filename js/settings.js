@@ -78,15 +78,15 @@ function refreshDependentSettings() {
     $('pref-christian-style').disabled = !christian;
     // Greyed out is explained, never left as a mystery.
     $('christian-style-hint').textContent = christian
-        ? 'Western churches and Orthodox churches celebrate Easter on different days.'
-        : 'Turn on Christian holidays above to choose which Easter dates to show.';
+        ? 'Western and Orthodox Easter fall on different days.'
+        : 'Turn on Christian holidays above to choose.';
     $('pref-christian-style').title = christian ? '' : 'Turn on Christian holidays to choose';
 
     const hebrew = on('pref-hebrew');
     $('pref-hebrew-date').disabled = !hebrew;
     $('hebrew-date-hint').textContent = hebrew
-        ? 'The date in the Hebrew calendar (like 7 Tevet) on each day and in the day’s window.'
-        : 'Turn on the Hebrew calendar above to show Hebrew dates.';
+        ? 'Like 7 Tevet, on each day.'
+        : 'Turn on the Hebrew calendar above.';
     $('pref-temp').disabled = !weather;
     $('pref-temp').title = weather ? '' : 'Turn on the weather forecast to choose';
 
@@ -94,7 +94,7 @@ function refreshDependentSettings() {
     const boxes = [...document.querySelectorAll('#repeat-categories input')];
     boxes.forEach(box => { box.disabled = !repeat; });
     $('repeat-categories-hint').textContent = repeat && boxes.length && boxes.every(b => !b.checked)
-        ? 'Nothing selected, so there are no warnings. Pick at least one.'
+        ? 'Pick at least one kind.'
         : 'Only these kinds of pieces count.';
 
     // Location only matters to those features.
@@ -108,7 +108,7 @@ function refreshDependentSettings() {
     $('city-search-btn').disabled = noneOn;
     $('use-location-btn').disabled = noneOn;
     $('location-hint').textContent = noneOn
-        ? 'Not needed while the weather, the Hebrew calendar and public holidays are all off. Your location isn\'t used or sent anywhere.'
+        ? 'Not used while weather, Hebrew calendar and public holidays are off.'
         : `Used for ${uses.length > 1 ? uses.slice(0, -1).join(', ') + ' and ' + uses[uses.length - 1] : uses[0]}.`;
 }
 
