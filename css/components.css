@@ -2586,3 +2586,5 @@ body.tips-off #settings-view .setting-text small { display: none; }
 
 .help-search { width: 100%; margin: 4px 0 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font: inherit; }
 .help-none { color: var(--text-muted); }
+
+.primary-btn.is-blocked { opacity: 0.5; cursor: not-allowed; }

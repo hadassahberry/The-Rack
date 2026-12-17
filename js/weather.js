@@ -117,9 +117,10 @@ const Weather = {
 
             const map = {};
             data.daily.time.forEach((dateStr, i) => {
-                const high = Math.round(data.daily.temperature_2m_max[i]);
-                const low = Math.round(data.daily.temperature_2m_min[i]);
-                map[dateStr] = { high, low, code: data.daily.weathercode[i] };
+                const hi = data.daily.temperature_2m_max[i], lo = data.daily.temperature_2m_min[i];
+                // The last forecast days can come back empty (null). A missing temperature is a missing day, never "0°".
+                if (typeof hi !== 'number' || typeof lo !== 'number' || !Number.isFinite(hi) || !Number.isFinite(lo)) return;
+                map[dateStr] = { high: Math.round(hi), low: Math.round(lo), code: data.daily.weathercode[i] };
             });
 
             Store.saveCache(`weather_${location.lat}_${location.lon}`, map);

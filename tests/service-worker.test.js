@@ -49,7 +49,7 @@ check('on activate it deletes older caches and claims open pages', async () => {
     const inst = { waitUntil(p) { this.p = p; } }; w.listeners.install(inst); await inst.p;
     const ev = { waitUntil(p) { this.p = p; } };
     w.listeners.activate(ev); await ev.p;
-    assert.deepStrictEqual([...w.cacheStore.keys()], ['rack-shell-v1']);
+    assert.deepStrictEqual([...w.cacheStore.keys()], ['rack-shell-v2']);
     assert.strictEqual(w.events.claimed, 1);
 });
 check('requests that are not its business are left completely alone', () => {
@@ -66,21 +66,21 @@ check('network first: online you always get the newest file, and a copy is kept 
     const res = await ev.responded;
     assert.strictEqual(res.ok, true);
     await new Promise(r => setImmediate(r));
-    assert(w.cacheStore.get('rack-shell-v1').has('https://rack.example/js/app.js'));
+    assert(w.cacheStore.get('rack-shell-v2').has('https://rack.example/js/app.js'));
 });
 check('a failed response is not cached', async () => {
     const w = boot();
     w.sandbox.fetch = () => Promise.resolve(response(false));
     const ev = fetchEvent(request('https://rack.example/js/app.js')); w.listeners.fetch(ev);
     await ev.responded; await new Promise(r => setImmediate(r));
-    assert(!w.cacheStore.has('rack-shell-v1') || !w.cacheStore.get('rack-shell-v1').has('https://rack.example/js/app.js'));
+    assert(!w.cacheStore.has('rack-shell-v2') || !w.cacheStore.get('rack-shell-v2').has('https://rack.example/js/app.js'));
 });
 check('addresses with a query string are never kept (password-reset links carry one-time codes)', async () => {
     const w = boot();
     w.sandbox.fetch = () => Promise.resolve(response());
     const ev = fetchEvent(request('https://rack.example/reset-password.html?oobCode=SECRET')); w.listeners.fetch(ev);
     await ev.responded; await new Promise(r => setImmediate(r));
-    const kept = w.cacheStore.get('rack-shell-v1');
+    const kept = w.cacheStore.get('rack-shell-v2');
     assert(!kept || ![...kept.keys()].some(k => /oobCode/.test(k)));
 });
 check('offline: the saved copy is used; a page navigation falls back to the app; anything else gets an error', async () => {

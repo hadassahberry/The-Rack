@@ -4,7 +4,7 @@
 // always get the newest version (so a deploy is never hidden behind a stale
 // cache), and the copy it saves is only used when the network fails. Requests
 // to other sites (Firebase, weather, holidays) are left completely alone.
-const CACHE = 'rack-shell-v1';
+const CACHE = 'rack-shell-v2';
 
 // Seeds the cache on first install so the very first offline open works.
 // Anything else the app loads gets added automatically as it's fetched.
@@ -42,7 +42,7 @@ self.addEventListener('fetch', (event) => {
     if (url.pathname.startsWith('/__/')) return;            // Firebase's own auth endpoints
 
     event.respondWith(
-        fetch(req)
+        fetch(req, { cache: 'no-cache' })      // ask the server whether our copy changed: never the browser's own HTTP cache
             .then((res) => {
                 // Don't keep URLs with query strings (e.g. password-reset links carry one-time codes).
                 if (res.ok && !url.search) {

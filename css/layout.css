@@ -61,7 +61,7 @@ header {
     font-weight: 500;
     color: var(--text-muted);
     cursor: pointer;
-    transition: all 0.2s;
+    transition: color 0.15s;        /* no fade on the background: two tabs must never look selected at once */
 }
 
 .nav-btn.active {

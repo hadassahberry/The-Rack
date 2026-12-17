@@ -381,6 +381,7 @@ const Trips = (function () {
         $('trip-save-btn').disabled = false;
         $('trip-modal').classList.remove('hidden');
         ModalDialogs.open($('trip-modal'), { initialFocus: $('trip-dest-input'), returnTo: () => $('trip-add-btn') });
+        document.dispatchEvent(new Event('trip-form-opened'));
     }
     function closeForm() {
         if (!modalOpen() || state.saving) return;
@@ -550,6 +551,15 @@ const Trips = (function () {
             destTimer = setTimeout(() => { if ($('trip-dest-input').value.trim() === q) searchPlaces(); }, 450);
         });
         $('trip-save-btn').addEventListener('click', saveForm);
+        // Save looks unavailable while something blocks it (still pressable: pressing it says what's missing).
+        const refreshSaveLook = () => {
+            const editing = state.trips.find(t => t.id === state.editingId) || null;
+            const v = validateTrip({ destination: state.chosen, start: $('trip-start').value, end: $('trip-end').value, todayKey: todayKey(), existingTrips: state.trips, ignoreId: state.editingId, allowPast: !!editing && editing.end < todayKey() });
+            $('trip-save-btn').classList.toggle('is-blocked', !v.ok);
+            $('trip-save-btn').setAttribute('aria-disabled', String(!v.ok));
+        };
+        ['input', 'change', 'click'].forEach(ev => $('trip-modal').addEventListener(ev, () => setTimeout(refreshSaveLook, 0)));
+        document.addEventListener('trip-form-opened', refreshSaveLook);
         $('trip-cancel-btn').addEventListener('click', closeForm);
         $('trip-close-btn').addEventListener('click', closeForm);
         closeOnBackdrop($('trip-modal'), closeForm);
