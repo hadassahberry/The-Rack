@@ -631,9 +631,10 @@ check('the page has the setup window, its four steps, two Demo banners and the o
     assert.strictEqual((html.match(/data-first-run="remove-demo"/g) || []).length, 2);
     assert(/id="first-run-modal"[^>]*role="dialog"[^>]*aria-modal="true"[^>]*aria-labelledby="first-run-title"/.test(html));
 });
-check('it is skippable from the first screen, and says the pieces and photos are optional and 5-8 is a suggestion', () => {
+check('it is skippable from the first screen (a visible x and Skip for now), and says photos are optional and 5-8 is a suggestion', () => {
     assert(/id="first-run-skip-btn"[^>]*>Skip for now</.test(html));
-    assert(/Photos are optional/.test(html) && /About 5&ndash;8 pieces gives good ideas, but any number works/.test(html));
+    assert(/id="first-run-x-btn"[^>]*aria-label="Close and skip for now"/.test(html));
+    assert(/no photos needed/.test(html) && /About 5&ndash;8 pieces gives good ideas, but any number works/.test(html));
     assert(/Nothing here is required/.test(html));
 });
 check('the scripts are on the page, in an order that works, and cached for offline', () => {

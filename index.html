@@ -32,15 +32,25 @@
                 <img class="brand-logo" src="icons/logo.svg" alt="">
                 <h1>The Rack</h1>
             </div>
-            <p class="auth-subtitle">Sign in to your wardrobe</p>
-            <p class="auth-explainer">Create an account to save your closet and outfit plans, and access them when you sign in.</p>
-            <div id="auth-error" class="auth-error hidden"></div>
-            <input type="email" id="auth-email" placeholder="Email" autocomplete="email">
-            <input type="password" id="auth-password" placeholder="Password" autocomplete="current-password">
+            <p id="auth-subtitle" class="auth-subtitle">Sign in to your wardrobe</p>
+            <!-- Two clearly different jobs: one switch between them (js/auth.js). -->
+            <div class="auth-mode" role="group" aria-label="Sign in or create an account">
+                <button type="button" id="auth-mode-signin" class="auth-mode-btn active" aria-pressed="true">Sign in</button>
+                <button type="button" id="auth-mode-signup" class="auth-mode-btn" aria-pressed="false">Create account</button>
+            </div>
+            <p id="auth-explainer" class="auth-explainer">Welcome back. Sign in to see your closet and outfit plans.</p>
+            <div id="auth-error" class="auth-error hidden" role="alert"></div>
+            <input type="email" id="auth-email" placeholder="Email" aria-label="Email" autocomplete="email">
+            <div class="auth-password-wrap">
+                <input type="password" id="auth-password" placeholder="Password" aria-label="Password" autocomplete="current-password" aria-describedby="auth-password-hint">
+                <button type="button" id="auth-show-password" class="auth-show-btn" aria-pressed="false" aria-label="Show password">Show</button>
+            </div>
+            <p id="auth-password-hint" class="auth-password-hint hidden">Use at least 6 characters.</p>
             <button id="auth-signin-btn" class="primary-btn">Sign in</button>
-            <button id="auth-signup-btn" class="secondary-btn">Create account</button>
+            <button id="auth-signup-btn" class="primary-btn hidden">Create account</button>
             <button id="auth-google-btn" class="google-btn">Sign in with Google</button>
             <button id="auth-reset-btn" class="link-btn">Forgot password?</button>
+            <p class="auth-switch"><span id="auth-switch-text">New here?</span> <button type="button" id="auth-switch-btn" class="link-btn">Create an account</button></p>
             <p class="auth-legal"><a href="privacy.html">Privacy Policy</a></p>
         </div>
     </div>
@@ -73,11 +83,12 @@
             </div>
             <input type="file" id="item-upload" accept="image/*" multiple style="display: none;">
             <input type="file" id="item-camera" accept="image/*" capture="environment" style="display: none;">
-            <!-- ? Help: in the header's own row, so it never sits on top of the calendar, the closet or a dialog's buttons.
-                 The visible "?" is decoration; the button's name is "Help". -->
+            <!-- Help: in the header's own row, so it never sits on top of the calendar, the closet or a dialog's buttons.
+                 It says "Help" in words (the "?" is decoration), so nobody has to guess what the icon is for. -->
             <div class="add-menu help-menu" id="help-menu">
                 <button id="help-btn" class="help-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="help-menu-list" aria-label="Help" title="Help">
                     <span class="help-btn-mark" aria-hidden="true">?</span>
+                    <span class="help-btn-text">Help</span>
                 </button>
                 <div id="help-menu-list" class="add-menu-list hidden" role="menu">
                     <button id="help-tour-btn" type="button" role="menuitem">Walk me through this page</button>
@@ -121,6 +132,8 @@
                             <button class="tab-btn active" data-view="month" aria-pressed="true">Month</button>
                         </div>
                     </div>
+
+                    <p class="calendar-hint"><span class="only-touch">Tap</span><span class="only-mouse">Click</span> any day to plan what to wear.</p>
 
                     <!-- Plans save as you go; this shows the state of a save when the day popup is closed (js/save-state.js). -->
                     <p id="calendar-save-status" class="save-status hidden" role="status" aria-live="polite"></p>
@@ -221,7 +234,7 @@
                     </div>
                     <button id="build-done-btn" class="secondary-btn" type="button">Done</button>
                 </div>
-                <p class="build-hint">Tap the pieces below to add them to this outfit, and tap again to take one out. (Tapping a piece here selects it; it doesn&rsquo;t open it.)</p>
+                <p class="build-hint"><span class="only-touch">Tap</span><span class="only-mouse">Click</span> the pieces below to add them to this outfit, and again to take one out. (Here it selects a piece; it doesn&rsquo;t open it.)</p>
                 <div id="build-selected" class="build-selected" aria-label="Selected pieces"></div>
                 <button id="build-help-btn" class="secondary-btn help-choose-btn" type="button" aria-controls="build-choose-panel">Help me choose</button>
                 <div id="build-choose-panel" class="choose-panel hidden" role="region" aria-live="polite"></div>
@@ -316,7 +329,7 @@
 
                 <div class="settings-card" id="help-card">
                     <h3>How to use The Rack</h3>
-                    <p class="setting-hint">A short guide to adding clothes, planning outfits and tracking what you wear. You can also open it anytime from the ? button at the top of every page.</p>
+                    <p class="setting-hint">A short guide to adding clothes, planning outfits and tracking what you wear. You can also open it anytime from the Help button at the top of every page.</p>
                     <button id="settings-help-btn" class="secondary-btn" type="button">Show getting started</button>
                 </div>
 
@@ -549,21 +562,27 @@
     <!-- First-run setup for an empty closet (js/first-run.js): skippable. Starter closet, demo pieces, or the person's own photos; then Help me choose. -->
     <div id="first-run-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="first-run-title">
         <div class="modal-content first-run-content">
-            <h3 id="first-run-title">Let&rsquo;s set up your closet</h3>
+            <div class="modal-header-row">
+                <h3 id="first-run-title">Let&rsquo;s set up your closet</h3>
+                <button type="button" id="first-run-x-btn" class="modal-close-btn" aria-label="Close and skip for now">&times;</button>
+            </div>
 
             <div id="first-run-choose" class="first-run-step">
                 <p class="first-run-lead">Add a few pieces and The Rack can suggest outfits from them. Pick whichever is easiest. Nothing here is required, and you can add more any time.</p>
                 <button type="button" id="first-run-starter-btn" class="primary-btn first-run-option">
                     <span class="first-run-option-title">Build a starter closet</span>
-                    <span class="first-run-option-note">About 5&ndash;8 pieces: pick a kind and a color for each. Photos are optional.</span>
-                </button>
-                <button type="button" id="first-run-demo-btn" class="secondary-btn first-run-option">
-                    <span class="first-run-option-title">Try demo pieces</span>
-                    <span class="first-run-option-note">Sample pieces labeled Demo. One button removes them all later.</span>
+                    <span class="first-run-option-tag">Yours to keep</span>
+                    <span class="first-run-option-note">For clothes you really own, with no photos needed. Pick a kind and a color for about 5&ndash;8 pieces. They go into your closet as real pieces you can edit or delete any time.</span>
                 </button>
                 <button type="button" id="first-run-photos-btn" class="secondary-btn first-run-option">
                     <span class="first-run-option-title">I&rsquo;ll add my own photos</span>
-                    <span class="first-run-option-note">Upload or take photos of what you own.</span>
+                    <span class="first-run-option-tag">Yours to keep</span>
+                    <span class="first-run-option-note">Upload or take a photo of each piece. Takes longest, and looks best.</span>
+                </button>
+                <button type="button" id="first-run-demo-btn" class="secondary-btn first-run-option">
+                    <span class="first-run-option-title">Try demo pieces</span>
+                    <span class="first-run-option-tag is-temporary">Temporary</span>
+                    <span class="first-run-option-note">Just looking around? Adds sample clothes so you can try the planner. They aren&rsquo;t yours: they&rsquo;re labeled Demo, left out of your wear stats, and one button removes them all.</span>
                 </button>
                 <p class="first-run-message builder-message hidden" role="alert"></p>
                 <button type="button" id="first-run-skip-btn" class="link-btn first-run-skip">Skip for now</button>

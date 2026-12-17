@@ -43,16 +43,28 @@ function signInServiceAvailable() {
     return false;
 }
 
+// The shortest password the sign-in service accepts. Said up front when creating an account, so it never comes as a surprise.
+const MIN_PASSWORD_LENGTH = 6;
+
 // What is wrong with what was typed, before anything is sent: blank fields get a plain "enter..." message, and the
 // "looks invalid" message is only for an email that was really entered. '' = nothing wrong.
-function authInputProblem(email, password, { needPassword = true } = {}) {
+// minPassword: when creating an account, a password shorter than this is caught here (never when signing in: an
+// existing account's password is whatever it is).
+function authInputProblem(email, password, { needPassword = true, minPassword = 0 } = {}) {
     const e = String(email || '').trim(), p = String(password || '');
     if (!e && needPassword && !p) return 'Enter your email and password.';
     if (!e) return 'Enter your email.';
     if (needPassword && !p) return 'Enter your password.';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return 'That email address looks invalid.';
+    if (needPassword && minPassword && p.length < minPassword) return `Choose a password with at least ${minPassword} characters.`;
     return '';
 }
+
+// What the sign-in card says in each of its two modes.
+const AUTH_MODES = {
+    signin: { subtitle: 'Sign in to your wardrobe', explainer: 'Welcome back. Sign in to see your closet and outfit plans.', google: 'Sign in with Google', switchText: 'New here?', switchBtn: 'Create an account', autocomplete: 'current-password' },
+    signup: { subtitle: 'Create your account', explainer: 'It’s free. Your closet and outfit plans are saved to your account, so you can open them on any device.', google: 'Sign up with Google', switchText: 'Already have an account?', switchBtn: 'Sign in', autocomplete: 'new-password' }
+};
 
 function friendlyAuthError(err) {
     const code = err && err.code ? err.code : '';
@@ -95,6 +107,51 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     window.addEventListener('firebase-failed', onFirebaseFailed);
     if (window.firebaseFailed) onFirebaseFailed();
+
+    // ---- Sign in / Create account: two modes of one card ----
+    let authMode = 'signin';
+    const passwordHint = document.getElementById('auth-password-hint');
+    function showPasswordHint(problem) {
+        passwordHint.textContent = problem || `Use at least ${MIN_PASSWORD_LENGTH} characters.`;
+        passwordHint.classList.toggle('is-error', !!problem);
+        passwordHint.classList.toggle('hidden', authMode !== 'signup');
+        passwordInput.toggleAttribute('aria-invalid', !!problem);
+    }
+    function setAuthMode(mode) {
+        authMode = mode;
+        const m = AUTH_MODES[mode], signup = mode === 'signup';
+        document.getElementById('auth-subtitle').textContent = m.subtitle;
+        document.getElementById('auth-explainer').textContent = m.explainer;
+        document.getElementById('auth-google-btn').textContent = m.google;
+        document.getElementById('auth-switch-text').textContent = m.switchText;
+        document.getElementById('auth-switch-btn').textContent = m.switchBtn;
+        document.getElementById('auth-signin-btn').classList.toggle('hidden', signup);
+        document.getElementById('auth-signup-btn').classList.toggle('hidden', !signup);
+        document.getElementById('auth-reset-btn').classList.toggle('hidden', signup);       // nothing to reset on a new account
+        [['signin', 'auth-mode-signin'], ['signup', 'auth-mode-signup']].forEach(([name, id]) => {
+            const b = document.getElementById(id);
+            b.classList.toggle('active', name === mode);
+            b.setAttribute('aria-pressed', String(name === mode));
+        });
+        passwordInput.setAttribute('autocomplete', m.autocomplete);
+        showAuthError('');
+        showPasswordHint('');
+    }
+    document.getElementById('auth-mode-signin').addEventListener('click', () => setAuthMode('signin'));
+    document.getElementById('auth-mode-signup').addEventListener('click', () => setAuthMode('signup'));
+    document.getElementById('auth-switch-btn').addEventListener('click', () => { setAuthMode(authMode === 'signin' ? 'signup' : 'signin'); emailInput.focus(); });
+    document.getElementById('auth-show-password').addEventListener('click', (e) => {
+        const show = passwordInput.type === 'password';
+        passwordInput.type = show ? 'text' : 'password';
+        e.currentTarget.textContent = show ? 'Hide' : 'Show';
+        e.currentTarget.setAttribute('aria-pressed', String(show));
+        e.currentTarget.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    });
+    passwordInput.addEventListener('input', () => { if (passwordHint.classList.contains('is-error')) showPasswordHint(''); });
+    // Enter in either field does what the main button does.
+    [emailInput, passwordInput].forEach(input => input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); document.getElementById(authMode === 'signup' ? 'auth-signup-btn' : 'auth-signin-btn').click(); }
+    }));
 
     waitForFirebase().then(({ auth, authFns }) => {
         authFns.onAuthStateChanged(auth, (user) => {
@@ -146,8 +203,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.getElementById('auth-signup-btn').addEventListener('click', async () => {
         showAuthError('');
-        const problem = authInputProblem(emailInput.value, passwordInput.value);
-        if (problem) { showAuthError(problem); return; }
+        const problem = authInputProblem(emailInput.value, passwordInput.value, { minPassword: MIN_PASSWORD_LENGTH });
+        if (problem) {
+            if (/password/i.test(problem) && !/email/i.test(problem)) { showPasswordHint(problem); passwordInput.focus(); }   // next to the field it is about
+            else showAuthError(problem);
+            return;
+        }
         if (!signInServiceAvailable()) return;
         try {
             const { auth, authFns } = await waitForFirebase();

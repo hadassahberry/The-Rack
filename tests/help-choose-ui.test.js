@@ -61,8 +61,8 @@ check('resetting a password needs only an email', () => {
 });
 check('the buttons check first (no request is made for blank fields), and the other messages are unchanged', () => {
     const src = read('js/auth.js');
-    const signin = src.slice(src.indexOf("getElementById('auth-signin-btn')"), src.indexOf("getElementById('auth-signup-btn')"));
-    const signup = src.slice(src.indexOf("getElementById('auth-signup-btn')"), src.indexOf("getElementById('auth-google-btn')"));
+    const signin = src.slice(src.indexOf("getElementById('auth-signin-btn').addEventListener"), src.indexOf("getElementById('auth-signup-btn').addEventListener"));
+    const signup = src.slice(src.indexOf("getElementById('auth-signup-btn').addEventListener"), src.indexOf("getElementById('auth-google-btn').addEventListener"));
     for (const body of [signin, signup]) assert(body.indexOf('authInputProblem(') > 0 && body.indexOf('authInputProblem(') < body.indexOf('waitForFirebase()'), 'checked before the sign-in request');
     assert.strictEqual(auth.friendlyAuthError({ code: 'auth/wrong-password' }), 'Incorrect email or password.');
     assert.strictEqual(auth.friendlyAuthError({ code: 'auth/invalid-email' }), 'That email address looks invalid.');

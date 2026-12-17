@@ -50,6 +50,9 @@ const FirstRun = (function () {
         });
         if (verdict === 'wait') return;
         state.decided = true;
+        // An empty closet has nothing to plan with, so the page opens on the Closet (its empty state says what to do
+        // next), not on a blank calendar. Never moves someone who has already chosen a section or opened a link to one.
+        if ((verdict === 'show' || verdict === 'seen') && typeof RackNav !== 'undefined' && RackNav.untouched()) RackNav.show('closet-view', { replace: true });
         if (verdict === 'show') {
             showFirstRun();
             return;
@@ -381,6 +384,7 @@ const FirstRun = (function () {
         $('first-run-demo-btn').addEventListener('click', () => start('demo'));
         $('first-run-photos-btn').addEventListener('click', () => start('photos'));
         $('first-run-skip-btn').addEventListener('click', requestClose);
+        $('first-run-x-btn').addEventListener('click', requestClose);        // the visible ×: the same as Skip for now
         $('starter-add-row-btn').addEventListener('click', () => {
             if (state.rows.length >= STARTER_MAX) return;
             state.rows.push(newRow('tops'));

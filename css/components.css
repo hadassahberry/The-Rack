@@ -1954,13 +1954,14 @@ body.planning-open .planning-panel { padding-top: 0; }
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 44px;
+    gap: 6px;
+    min-width: 44px;
     height: 44px;
-    padding: 0;
+    padding: 0 14px 0 8px;
     background: var(--card-bg);
     color: var(--primary);
     border: 1px solid var(--primary);
-    border-radius: 50%;
+    border-radius: 22px;
     font-size: 0.85rem;
     font-weight: 600;
     cursor: pointer;
@@ -2246,3 +2247,51 @@ body.planning-open .planning-panel { padding-top: 0; }
 .modal-details .detail-field { display: flex; flex-direction: column; gap: 4px; margin: 12px 0 0; }
 .modal-details .detail-field label { font-size: 0.85rem; font-weight: 600; color: var(--text-main); }
 .modal-details .detail-field select { width: 100%; box-sizing: border-box; }
+
+
+/* ---------- Sign in / Create account switch ---------- */
+.auth-mode { display: flex; gap: 3px; padding: 3px; background: #f3ece7; border-radius: 12px; }
+.auth-mode-btn { flex: 1; padding: 9px 10px; border: none; border-radius: 9px; background: transparent; color: var(--text-muted); font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+.auth-mode-btn.active { background: var(--card-bg); color: var(--primary); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+.auth-password-wrap { position: relative; display: flex; }
+.auth-password-wrap input { flex: 1; min-width: 0; padding-right: 64px; }
+.auth-show-btn { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--primary); font-size: 0.8rem; font-weight: 700; cursor: pointer; padding: 8px 10px; }
+.auth-password-hint { font-size: 0.8rem; color: var(--text-muted); margin: -4px 2px 0; }
+.auth-password-hint.is-error { color: var(--accent-pink); font-weight: 600; }
+.auth-card input[aria-invalid] { border-color: var(--accent-pink); }
+.auth-switch { text-align: center; font-size: 0.85rem; color: var(--text-muted); }
+.auth-switch .link-btn { font-size: inherit; font-weight: 700; color: var(--primary); padding: 4px 2px; }
+
+
+/* ---------- Words that fit the device: "Tap" on a touch screen, "Click" with a mouse ---------- */
+@media (pointer: coarse) { .only-mouse { display: none; } }
+@media (pointer: fine) { .only-touch { display: none; } }
+
+/* ---------- Calendar: days are clearly something to press ---------- */
+.calendar-hint { font-size: 0.8rem; color: var(--text-muted); margin: 0 2px 8px; }
+.cell-add {
+    position: absolute; right: 8px; bottom: 6px;
+    width: 22px; height: 22px; line-height: 20px; text-align: center;
+    border-radius: 50%; border: 1px dashed var(--border); color: var(--text-muted);
+    font-size: 1rem; font-weight: 600; pointer-events: none;
+}
+button.month-cell { position: relative; }
+.month-cell:hover .cell-add, .month-cell:focus-visible .cell-add { border-style: solid; border-color: var(--accent-pink); color: var(--accent-pink); }
+.month-cell:hover { box-shadow: 0 2px 8px rgba(125, 42, 68, 0.15); }
+@media (max-width: 640px) {
+    .month-grid.view-month .cell-add { display: none; }       /* no room in the small phone month squares */
+}
+
+/* ---------- First-run options: which are yours to keep, and which are temporary ---------- */
+.first-run-option-tag {
+    display: inline-block; align-self: flex-start; margin: 2px 0 4px; padding: 1px 8px;
+    border-radius: 999px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.03em;
+    background: rgba(255, 255, 255, 0.85); color: var(--primary); border: 1px solid currentColor;
+}
+.secondary-btn .first-run-option-tag { background: #fff; }
+.first-run-option-tag.is-temporary { color: #8a5a00; }
+
+
+.empty-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
+.empty-actions button { padding: 10px 16px; border-radius: 10px; font-weight: 600; cursor: pointer; }
+.empty-actions .secondary-btn { border: 1px solid var(--border); }

@@ -124,6 +124,26 @@ async function addImageFiles(files) {
     }
 }
 
+// "Add clothes" and "Build a starter closet": the two ways forward, for any place that finds the closet empty (the
+// Planner's day window, Help me choose). Both hand over to the first-run code, which takes the person to the Closet
+// (Add clothes: opens its menu) or opens the starter form. beforeGo runs first (a day window closes itself).
+function emptyClosetActions(beforeGo) {
+    const row = document.createElement('div');
+    row.className = 'empty-actions';
+    [['photos', 'Add clothes', 'primary-btn'], ['starter', 'Build a starter closet', 'secondary-btn']].forEach(([kind, label, cls]) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = cls;
+        b.textContent = label;
+        b.addEventListener('click', () => {
+            if (beforeGo) beforeGo();
+            if (typeof FirstRun !== 'undefined') FirstRun.start(kind);
+        });
+        row.appendChild(b);
+    });
+    return row;
+}
+
 // Closes a popup when the dark backdrop itself is clicked. Requires the press
 // to start AND end on the backdrop, so selecting text inside the popup and
 // releasing the mouse outside it doesn't close it by accident.

@@ -228,8 +228,13 @@ const HelpChoose = (function () {
         if (result.suggestions.length === 0) {
             const none = document.createElement('p');
             none.className = 'choose-empty';
-            none.textContent = result.notes[0] || 'I couldn’t put an outfit together from your closet yet.';
+            none.textContent = (state.ctx.items || []).length === 0
+                ? 'Help me choose picks outfits from the pieces in your closet, and your closet is empty. Add some clothes first:'
+                : (result.notes[0] || 'I couldn’t put an outfit together from your closet yet.');
             box.appendChild(none);
+            if ((state.ctx.items || []).length === 0 && typeof emptyClosetActions === 'function') {
+                box.appendChild(emptyClosetActions(() => { if (typeof closePlanningPopup === 'function') closePlanningPopup(); HelpChoose.close && HelpChoose.close(); }));
+            }
         }
 
         const cards = document.createElement('div');

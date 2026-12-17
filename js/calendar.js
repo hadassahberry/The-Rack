@@ -567,6 +567,7 @@ function renderCalendarGrid() {
                 ${weatherBadge}
             </span>
             ${candleLabel}
+            <span class="cell-add" aria-hidden="true">+</span>
         `;
         // Holiday names from the other calendars (built as elements: some come
         // from the network) and the Hijri date.
@@ -1022,8 +1023,14 @@ function renderOutfitCards(prefs, location, labelOf) {
     if (outfits.length === 0) {
         const empty = document.createElement('p');
         empty.className = 'planning-empty';
-        empty.textContent = 'Nothing planned yet. Add a piece below, or choose Add an outfit to start planning.';
-        box.appendChild(empty);
+        if (plannerCloset.length === 0) {
+            // Nothing to plan with yet: say so, and offer the way forward right here instead of pointing at an empty list below.
+            empty.textContent = 'Your closet is empty, so there’s nothing to plan with yet. Add some clothes first:';
+            box.append(empty, emptyClosetActions(closePlanningPopup));
+        } else {
+            empty.textContent = 'Nothing planned yet. Pick pieces below to start an outfit for this day.';
+            box.appendChild(empty);
+        }
     }
     outfits.forEach(outfit => {
         box.appendChild(buildOutfitCard({
@@ -1136,7 +1143,7 @@ function renderPicker() {
         const empty = document.createElement('p');
         empty.className = 'planning-empty';
         empty.textContent = (dayHasPlan ? 'This day’s plan isn’t a saved outfit. ' : '') +
-            'Saved outfits are reusable sets of pieces you can add to any day, and you don’t have any yet. To make one, press Build from pieces in the Closet tab.';
+            'Saved outfits are reusable sets of pieces you can add to any day, and you don’t have any yet. To make one, press New saved outfit in the Closet tab.';
         outfitsRow.appendChild(empty);
     }
     plannerSavedOutfits.forEach(saved => {
@@ -1193,7 +1200,12 @@ function renderPicker() {
     const anyPlannedIds = new Set(Object.values(plannerSchedule).flat());
     const pieces = plannerCloset.filter(i => i.category === planningActiveCategory);
     if (pieces.length === 0) {
-        pieceGrid.innerHTML = '<p class="planning-empty">No items in this category yet.</p>';
+        pieceGrid.innerHTML = '';
+        const none = document.createElement('p');
+        none.className = 'planning-empty';
+        none.textContent = plannerCloset.length === 0 ? 'Your closet is empty. Add some clothes to pick from here.' : 'No pieces in this category yet.';
+        pieceGrid.appendChild(none);
+        if (plannerCloset.length === 0) pieceGrid.appendChild(emptyClosetActions(closePlanningPopup));
     }
     pieces.forEach((item, index) => {
         const inActive = !!active && active.itemIds.includes(item.id);
