@@ -2588,3 +2588,23 @@ body.tips-off #settings-view .setting-text small { display: none; }
 .help-none { color: var(--text-muted); }
 
 .primary-btn.is-blocked { opacity: 0.5; cursor: not-allowed; }
+
+
+/* ---------- Closet: Pieces | Outfits, Filters panel, card size ---------- */
+.closet-mode, .seg-group { display: inline-flex; border: 1px solid var(--primary); border-radius: 999px; overflow: hidden; margin: 0 0 12px; }
+.seg-group { margin: 0; }
+.seg-btn { border: 0; background: #fff; color: var(--primary); padding: 8px 18px; font: inherit; font-weight: 600; cursor: pointer; min-height: 40px; }
+.seg-group .seg-btn { padding: 6px 12px; min-height: 36px; }
+.seg-btn.active, .seg-btn[aria-pressed="true"] { background: var(--primary); color: #fff; }
+#closet-view[data-closet-mode="outfits"] .pieces-only, #closet-view[data-closet-mode="pieces"] .outfits-only { display: none !important; }
+.closet-view-options { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: 1 1 100%; }
+.full-closet-grid.density-s { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+.full-closet-grid.density-l { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.saved-outfit-card { position: relative; }
+.pin-btn { border: 0; background: transparent; color: var(--primary); font-size: 1.2rem; cursor: pointer; min-width: 44px; min-height: 44px; }
+.saved-outfit-card.is-pinned { border-color: var(--primary); }
+.saved-outfit-thumbs img.is-cover { outline: 2px solid var(--primary); }
+@media (max-width: 640px) { .full-closet-grid.density-s { grid-template-columns: repeat(3, minmax(0, 1fr)); } .full-closet-grid.density-l { grid-template-columns: 1fr; } }
+
+/* The data credits belong with the weather and holidays (Planner, Trips, Settings), not on every screen. */
+#app-shell:has(#closet-view.active, #analytics-view.active) .app-footer { display: none; }

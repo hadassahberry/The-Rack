@@ -86,4 +86,63 @@ function alsoOccasionsPatch(existing, chosen, primary) {
     return same ? {} : { alsoOccasions: next };
 }
 
-if (typeof module !== 'undefined') module.exports = { PIECE_STATUSES, OCCASION_CHOICES, CLOSET_COLOR_FAMILIES, itemStatus, colorFamily, itemOccasions, matchesClosetFilters, outfitGaps, sameOutfitName, carePatch, alsoOccasionsPatch };
+
+// How often and when each piece was worn: { id: { count, last } } from the planner ({ 'YYYY-MM-DD': [{ itemIds, worn }] }).
+function wearSummary(schedule) {
+    const out = {};
+    Object.keys(schedule || {}).sort().forEach(date => {
+        (schedule[date] || []).forEach(o => {
+            if (!o || o.worn !== true) return;
+            (o.itemIds || []).forEach(id => { const e = out[id] || (out[id] = { count: 0, last: '' }); e.count += 1; e.last = date; });
+        });
+    });
+    return out;
+}
+
+// The extra sorts: "last worn" (most recent first, never worn last) and "least worn" (fewest wears first, then longest unworn).
+function sortByWear(items, how, summary) {
+    const info = (i) => summary[i.id] || { count: 0, last: '' };
+    const byName = (a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base' });
+    if (how === 'last-worn') return [...items].sort((a, b) => (info(b).last || '').localeCompare(info(a).last || '') || byName(a, b));
+    if (how === 'least-worn') return [...items].sort((a, b) => info(a).count - info(b).count || (info(a).last || '').localeCompare(info(b).last || '') || byName(a, b));
+    return items;
+}
+
+// Only the filter choices that exist in this closet: { occasions, colors, statuses } (sets of values).
+function availableFilterValues(items, wornIds = new Set()) {
+    const occasions = new Set(), colors = new Set(), statuses = new Set();
+    (items || []).forEach(i => {
+        itemOccasions(i).forEach(o => occasions.add(o));
+        [i.color, ...(Array.isArray(i.otherColors) ? i.otherColors : String(i.otherColors || '').split(','))].filter(Boolean).forEach(h => colors.add(colorFamily(h).name));
+        const s = itemStatus(i);
+        if (s === 'laundry' || s === 'archived') statuses.add(s);
+        if (!i.tagged) statuses.add('needs-tagging');
+        if (!wornIds.has(i.id) && s !== 'archived') statuses.add('never-worn');
+    });
+    return { occasions, colors, statuses };
+}
+
+// How many of the Filters button's choices are on (season and kind are visible controls of their own).
+function activeFilterCount({ occasion = 'all', color = 'all', status = 'all' } = {}) {
+    return [occasion, color, status].filter(v => v && v !== 'all').length;
+}
+
+// A saved outfit passes the Outfits filters when every piece suits the occasion / season (all-season pieces suit any season).
+function outfitMatches(pieces, { occasion = 'all', season = 'all' } = {}) {
+    if (!pieces.length) return occasion === 'all' && season === 'all';
+    if (occasion !== 'all' && !pieces.every(p => itemOccasions(p).includes(occasion))) return false;
+    if (season !== 'all' && !pieces.every(p => p.season === season || p.season === 'all-season')) return false;
+    return true;
+}
+
+// Pinned outfits first; otherwise the order they came in.
+function pinnedFirst(outfits) {
+    return [...outfits].sort((a, b) => (b.pinned === true) - (a.pinned === true));
+}
+
+// The piece that stands for an outfit: the chosen cover if it is still in the outfit, else the first piece.
+function outfitCover(outfit, pieces) {
+    return pieces.find(p => p.id === outfit.coverId) || pieces[0] || null;
+}
+
+if (typeof module !== 'undefined') module.exports = { PIECE_STATUSES, OCCASION_CHOICES, CLOSET_COLOR_FAMILIES, itemStatus, colorFamily, itemOccasions, matchesClosetFilters, outfitGaps, sameOutfitName, carePatch, alsoOccasionsPatch, wearSummary, sortByWear, availableFilterValues, activeFilterCount, outfitMatches, pinnedFirst, outfitCover };

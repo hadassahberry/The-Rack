@@ -32,7 +32,11 @@ let activeOccasion = 'all';
 let activeColor = 'all';
 let activeStatus = 'all';      // 'all' | 'needs-tagging' | 'never-worn' | 'laundry' | 'archived'
 let activeSearch = '';          // the Closet's search box (a piece matches when every word is in its name, kind, occasion, season or color name)
-let activeSort = 'default';     // 'default' | 'name' | 'category'
+let activeSort = 'default';     // 'default' | 'name' | 'category' | 'last-worn' | 'least-worn'
+let closetMode = 'pieces';       // 'pieces' | 'outfits' (the Closet's switch)
+let closetDensity = 'm';         // card size: 's' | 'm' | 'l'
+let cardInfo = { lastWorn: false, wearCount: false, laundry: true };     // what a card says besides its name
+let outfitOccasion = 'all', outfitSeason = 'all';     // the Outfits side's filters
 let currentEditingItemId = null;
 let editFromTagQueue = false;
 let editSnapshot = null;          // the edit form as it was when opened, to tell if anything changed
@@ -314,6 +318,7 @@ document.addEventListener('DOMContentLoaded', () => {
             categoryTabs.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
             e.target.classList.add('active');
             activeCategory = e.target.dataset.category;
+            rememberCloset();
             renderCloset();
         }
     });
@@ -330,13 +335,24 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('upload-tag-btn').addEventListener('click', () => { showUploadStatus({}); startTagQueue(); });
     seasonFilter.addEventListener('change', (e) => {
         activeSeason = e.target.value;
+        rememberCloset();
         renderCloset();
     });
-    document.getElementById('occasion-filter').addEventListener('change', (e) => { activeOccasion = e.target.value; renderCloset(); });
-    document.getElementById('color-filter').addEventListener('change', (e) => { activeColor = e.target.value; renderCloset(); });
-    document.getElementById('status-filter').addEventListener('change', (e) => { activeStatus = e.target.value; renderCloset(); });
+    document.getElementById('occasion-filter').addEventListener('change', (e) => { activeOccasion = e.target.value; rememberCloset(); renderCloset(); });
+    document.getElementById('color-filter').addEventListener('change', (e) => { activeColor = e.target.value; rememberCloset(); renderCloset(); });
+    document.getElementById('status-filter').addEventListener('change', (e) => { activeStatus = e.target.value; rememberCloset(); renderCloset(); });
     document.getElementById('closet-search').addEventListener('input', (e) => { activeSearch = e.target.value; renderCloset(); });
-    document.getElementById('closet-sort').addEventListener('change', (e) => { activeSort = e.target.value; renderCloset(); });
+    document.getElementById('closet-sort').addEventListener('change', (e) => { activeSort = e.target.value; rememberCloset(); renderCloset(); });
+    document.getElementById('closet-filters-btn').addEventListener('click', () => {
+        const panel = document.getElementById('closet-filters-panel');
+        const open = panel.classList.toggle('hidden') === false;
+        document.getElementById('closet-filters-btn').setAttribute('aria-expanded', String(open));
+    });
+    document.querySelectorAll('[data-closet-mode]').forEach(b => { if (b.tagName === 'BUTTON') b.addEventListener('click', () => setClosetMode(b.dataset.closetMode)); });
+    document.querySelectorAll('[data-density]').forEach(b => b.addEventListener('click', () => { closetDensity = b.dataset.density; rememberCloset(); renderCloset(); }));
+    document.querySelectorAll('[data-card-info]').forEach(c => c.addEventListener('change', () => { cardInfo[c.dataset.cardInfo] = c.checked; rememberCloset(); renderCloset(); }));
+    document.getElementById('outfit-occasion-filter').addEventListener('change', (e) => { outfitOccasion = e.target.value; rememberCloset(); renderSavedOutfitsList(); });
+    document.getElementById('outfit-season-filter').addEventListener('change', (e) => { outfitSeason = e.target.value; rememberCloset(); renderSavedOutfitsList(); });
 
     // "+ Add clothes" (file picker) and phone camera (`capture` input) share
     // one handler. On touch devices "Take photo" opens the native camera;
@@ -499,7 +515,55 @@ function sortPieces(items, how) {
         const rank = (i) => { const n = HEAD_TO_TOE.indexOf(i.category); return n === -1 ? HEAD_TO_TOE.length : n; };
         return [...items].sort((a, b) => rank(a) - rank(b) || String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base' }));
     }
+    if (how === 'last-worn' || how === 'least-worn') return sortByWear(items, how, wearSummary(typeof plannerOutfits !== 'undefined' ? plannerOutfits : {}));
     return items;
+}
+
+// ---- What the Closet remembers on this device (js/ui-memory.js) ----
+function rememberCloset() {
+    UIMemory.set('closet', { season: activeSeason, occasion: activeOccasion, color: activeColor, status: activeStatus, sort: activeSort, category: activeCategory,
+        mode: closetMode, density: closetDensity, cardInfo, outfitOccasion, outfitSeason });
+}
+function restoreClosetView() {
+    const m = UIMemory.get('closet', null);
+    if (m) {
+        activeSeason = m.season || 'all'; activeOccasion = m.occasion || 'all'; activeColor = m.color || 'all'; activeStatus = m.status || 'all';
+        activeSort = m.sort || 'default'; activeCategory = m.category || 'all'; closetMode = m.mode === 'outfits' ? 'outfits' : 'pieces';
+        closetDensity = ['s', 'm', 'l'].includes(m.density) ? m.density : 'm';
+        cardInfo = { ...cardInfo, ...(m.cardInfo || {}) };
+        outfitOccasion = m.outfitOccasion || 'all'; outfitSeason = m.outfitSeason || 'all';
+    }
+    const $ = (id) => document.getElementById(id);
+    $('season-filter').value = activeSeason; $('occasion-filter').value = activeOccasion; $('color-filter').value = activeColor; $('status-filter').value = activeStatus;
+    $('closet-sort').value = activeSort; $('outfit-occasion-filter').value = outfitOccasion; $('outfit-season-filter').value = outfitSeason;
+    document.querySelectorAll('#category-tabs .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.category === activeCategory));
+    document.querySelectorAll('[data-card-info]').forEach(c => { c.checked = !!cardInfo[c.dataset.cardInfo]; });
+    if (extraFiltersOn()) { $('closet-filters-panel').classList.remove('hidden'); $('closet-filters-btn').setAttribute('aria-expanded', 'true'); }
+    applyClosetMode();
+    renderCloset();
+    renderSavedOutfitsList();
+}
+function setClosetMode(mode) {
+    if (mode !== 'outfits') mode = 'pieces';
+    if (mode === 'outfits' && buildMode) return;       // the builder works on pieces: finish or leave it first
+    closetMode = mode;
+    rememberCloset();
+    applyClosetMode();
+}
+function applyClosetMode() {
+    document.getElementById('closet-view').dataset.closetMode = closetMode;
+    document.querySelectorAll('button[data-closet-mode]').forEach(b => { const on = b.dataset.closetMode === closetMode; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
+}
+// Only the choices that exist in this closet are listed (the one currently picked always stays).
+function refreshFilterChoices() {
+    const have = availableFilterValues(liveCloset, wornPieceIds());
+    const trim = (id, set, keep) => document.querySelectorAll('#' + id + ' option').forEach(o => { if (o.value === 'all' || o.textContent === 'all') return; const v = o.value || o.textContent; o.hidden = !(set.has(v) || v === keep); o.disabled = o.hidden; });
+    trim('occasion-filter', have.occasions, activeOccasion);
+    trim('color-filter', have.colors, activeColor);
+    trim('status-filter', have.statuses, activeStatus);
+    const n = activeFilterCount({ occasion: activeOccasion, color: activeColor, status: activeStatus });
+    document.getElementById('closet-filters-btn').textContent = n ? 'Filters (' + n + ')' : 'Filters';
+    document.querySelectorAll('[data-density]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.density === closetDensity)));
 }
 const extraFiltersOn = () => activeOccasion !== 'all' || activeColor !== 'all' || activeStatus !== 'all';
 const filtersAreOn = () => activeCategory !== 'all' || activeSeason !== 'all' || !!activeSearch.trim() || extraFiltersOn();
@@ -517,6 +581,7 @@ function renderClosetCount(shown) {
 }
 function clearClosetFilters() {
     activeCategory = 'all'; activeSeason = 'all'; activeSearch = ''; activeOccasion = 'all'; activeColor = 'all'; activeStatus = 'all';
+    rememberCloset();
     ['occasion-filter', 'color-filter', 'status-filter'].forEach(id => { document.getElementById(id).value = 'all'; });
     document.querySelectorAll('#category-tabs .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.category === 'all'));
     document.getElementById('season-filter').value = 'all';
@@ -541,7 +606,8 @@ function renderCloset() {
     if (activeSeason !== 'all') filtered = filtered.filter(i => i.season === activeSeason || i.season === 'all-season');
     if (extraFiltersOn()) filtered = filtered.filter(i => matchesClosetFilters(i, { occasion: activeOccasion, color: activeColor, status: activeStatus }, wornPieceIds()));
     if (buildMode && activeStatus !== 'archived') filtered = filtered.filter(i => itemStatus(i) !== 'archived');      // archived pieces are not used in outfits
-    document.getElementById('saved-outfits-note').classList.toggle('hidden', !filtersAreOn());
+    refreshFilterChoices();
+    grid.className = 'full-closet-grid pieces-only density-' + closetDensity;
     filtered = searchPieces(filtered, activeSearch);
     filtered = sortPieces(filtered, activeSort);
     renderClosetCount(filtered.length);
@@ -597,6 +663,7 @@ function renderCloset() {
         return;
     }
 
+    const wearInfo = (cardInfo.lastWorn || cardInfo.wearCount) ? wearSummary(typeof plannerOutfits !== 'undefined' ? plannerOutfits : {}) : {};
     filtered.forEach(item => {
         const card = document.createElement('div');
         card.className = 'closet-card';
@@ -615,7 +682,9 @@ function renderCloset() {
                     ${item.demo === true ? '<span class="badge badge-demo" title="A sample piece. Remove all demo pieces with one button above.">Demo</span>' : ''}
                     <span class="badge">${item.occasion}</span>
                     <span class="badge">${item.season}</span>
-                    ${itemStatus(item) !== 'ready' ? `<span class="badge badge-status">${itemStatus(item) === 'laundry' ? 'in the laundry' : 'archived'}</span>` : ''}
+                    ${itemStatus(item) !== 'ready' && (cardInfo.laundry || itemStatus(item) === 'archived') ? `<span class="badge badge-status">${itemStatus(item) === 'laundry' ? 'in the laundry' : 'archived'}</span>` : ''}
+                    ${cardInfo.wearCount ? `<span class="badge">worn ${(wearInfo[item.id] || { count: 0 }).count}×</span>` : ''}
+                    ${cardInfo.lastWorn ? `<span class="badge">${(wearInfo[item.id] || {}).last ? 'last worn ' + shortDate(wearInfo[item.id].last) : 'never worn'}</span>` : ''}
                     ${!item.tagged && item.categoryGuess ? `<span class="badge badge-guess" title="Guessed from the name. Open the piece and save it to confirm.">guessed: ${escapeHtml(item.category)}</span>` : ''}
                     ${!item.tagged ? '<span class="badge badge-untagged">needs tagging</span>' : ''}
                 </div>
@@ -1278,6 +1347,7 @@ function cardForItem(itemId) {
 function setBuildMode(on) {
     if (buildMode === on) return;
     buildMode = on;
+    if (on && closetMode !== 'pieces') { closetMode = 'pieces'; applyClosetMode(); }       // the builder picks from pieces
     const bar = document.getElementById('build-bar');
     bar.classList.toggle('hidden', !on);
     document.getElementById('closet-view').classList.toggle('is-building', on);
@@ -1544,6 +1614,13 @@ function wornPieceIds() {
 
 // ---- A saved outfit's own window: its pieces, rename, plan it, change its pieces, delete ----
 let openOutfitId = null;
+document.addEventListener('DOMContentLoaded', () => {
+    const sel = document.getElementById('outfit-cover-select');
+    if (sel) sel.addEventListener('change', () => {
+        const outfit = liveSavedOutfits.find(o => o.id === openOutfitId);
+        if (outfit) Store.addSavedOutfit({ ...outfit, coverId: sel.value }).catch(err => console.error('Setting the cover failed', err));
+    });
+});
 function openOutfitModal(outfitId) {
     const outfit = liveSavedOutfits.find(o => o.id === outfitId);
     if (!outfit) return;
@@ -1568,6 +1645,12 @@ function openOutfitModal(outfitId) {
         missing && pieces.length ? `${pluralize(missing, 'piece')} from this outfit ${missing === 1 ? 'is' : 'are'} no longer in your closet.` : '',
         gaps.length ? `No ${gaps.join(' or ')} in this outfit. That's fine if it's on purpose.` : ''
     ].filter(Boolean).join(' ');
+    const coverSel = $('outfit-cover-select');
+    coverSel.innerHTML = '';
+    pieces.forEach(p => { const o = document.createElement('option'); o.value = p.id; o.textContent = p.name; coverSel.appendChild(o); });
+    const cur = outfitCover(outfit, pieces);
+    if (cur) coverSel.value = cur.id;
+    $('outfit-cover-row').classList.toggle('hidden', pieces.length < 2);
     $('outfit-rename-input').value = outfit.name;
     $('outfit-rename-msg').textContent = '';
     $('outfit-plan-msg').textContent = '';
@@ -1638,6 +1721,8 @@ function renderSavedOutfitsList() {
     const list = document.getElementById('saved-outfits-list');
     if (!list) return;
     list.innerHTML = '';
+    const toolbar = document.querySelector('.saved-header-row');
+    if (toolbar) toolbar.classList.toggle('hidden', liveSavedOutfits.length === 0);
 
     if (liveSavedOutfits.length === 0) {
         const box = document.createElement('div');
@@ -1658,24 +1743,38 @@ function renderSavedOutfitsList() {
         return;
     }
 
-    liveSavedOutfits.forEach(outfit => {
+    const shown = pinnedFirst(liveSavedOutfits).filter(o => outfitMatches(o.itemIds.map(id => liveCloset.find(i => i.id === id)).filter(Boolean), { occasion: outfitOccasion, season: outfitSeason }));
+    if (shown.length === 0) {
+        const none = document.createElement('div');
+        none.className = 'empty-state';
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'primary-btn'; b.textContent = 'Clear filters';
+        b.addEventListener('click', () => { outfitOccasion = 'all'; outfitSeason = 'all'; document.getElementById('outfit-occasion-filter').value = 'all'; document.getElementById('outfit-season-filter').value = 'all'; rememberCloset(); renderSavedOutfitsList(); });
+        none.append(Object.assign(document.createElement('h3'), { textContent: 'No outfits match' }), b);
+        list.appendChild(none);
+        return;
+    }
+    shown.forEach(outfit => {
         const card = document.createElement('div');
-        card.className = 'saved-outfit-card';
+        card.className = 'saved-outfit-card' + (outfit.pinned === true ? ' is-pinned' : '');
         const pieces = sortHeadToToe(outfit.itemIds
             .map(id => liveCloset.find(i => i.id === id))
             .filter(Boolean));
-        const thumbs = pieces.map(i => `<img src="${itemPhoto(i)}" alt="">`).join('');
+        const cover = outfitCover(outfit, pieces);
+        const thumbs = (cover ? [cover, ...pieces.filter(p => p !== cover)] : pieces).map((i, n) => `<img src="${itemPhoto(i)}" alt="" class="${n === 0 && outfit.coverId ? 'is-cover' : ''}">`).join('');
         // The thumbnails are the only place the pieces show, so they are described once, in words
         // ("Pieces: Blue top, Black skirt"), and the pictures themselves stay silent.
         card.innerHTML = `
             <div class="saved-outfit-thumbs" aria-hidden="true">${thumbs}</div>
             <button type="button" class="saved-outfit-open" data-outfit-open="${escapeHtml(outfit.id)}" aria-label="Open saved outfit ${escapeHtml(outfit.name)}">${escapeHtml(outfit.name)}</button>
             <span class="sr-only saved-outfit-pieces"></span>
+            <button type="button" class="pin-btn" aria-pressed="${outfit.pinned === true}" aria-label="${outfit.pinned === true ? 'Unpin' : 'Pin'} ${escapeHtml(outfit.name)}" title="${outfit.pinned === true ? 'Unpin' : 'Pin to the top'}"><span aria-hidden="true">${outfit.pinned === true ? '★' : '☆'}</span></button>
             <button class="edit-icon-btn" type="button" aria-label="Delete saved outfit ${escapeHtml(outfit.name)}" title="Delete this saved outfit" data-outfit-id="${escapeHtml(outfit.id)}"><span aria-hidden="true">🗑️</span> <span class="icon-label" aria-hidden="true">Delete</span></button>
         `;
         card.querySelector('.saved-outfit-pieces').textContent = outfitPiecesSummary(pieces.map(i => i.name));
         card.querySelector('.edit-icon-btn').addEventListener('click', () => deleteSavedOutfit(outfit));
-        card.addEventListener('click', (e) => { if (!e.target.closest('.edit-icon-btn')) openOutfitModal(outfit.id); });
+        card.querySelector('.pin-btn').addEventListener('click', () => { Store.addSavedOutfit({ ...outfit, pinned: outfit.pinned !== true }).catch(err => console.error('Pinning failed', err)); });
+        card.addEventListener('click', (e) => { if (!e.target.closest('.edit-icon-btn') && !e.target.closest('.pin-btn')) openOutfitModal(outfit.id); });
         list.appendChild(card);
     });
 }

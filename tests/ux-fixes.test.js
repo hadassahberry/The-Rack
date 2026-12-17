@@ -136,7 +136,7 @@ check('the drawing is filled with the chosen color (white shoes are white, not a
 // ================= 10. one vocabulary =================
 check('the button the instructions name exists: New saved outfit (no "Build from pieces" anywhere)', () => {
     assert(!/Build from pieces/.test(html + read('js/closet.js') + read('js/calendar.js') + read('js/help-content.js') + read('js/tour.js')));
-    assert((html.match(/>New saved outfit</g) || []).length === 3, "the two buttons and the builder's heading all say New saved outfit");
+    assert((html.match(/>New saved outfit</g) || []).length === 1 && (html.match(/>New outfit</g) || []).length === 1, 'one New outfit button (the duplicate is gone) and the builder heading');
     assert(/Make a saved outfit in the Closet/.test(read('js/calendar.js')), 'the empty saved-outfits note offers the button that makes one');
     assert(/make.textContent = 'New outfit'/.test(read('js/closet.js')));
 });

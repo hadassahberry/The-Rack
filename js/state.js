@@ -13,6 +13,7 @@ function waitForFirebase() {
 let currentUid = null;
 
 const Store = {
+    getUid() { return currentUid; },
     setUid(uid) {
         currentUid = uid;
         // Before preferences were kept per account, one device-wide copy lived under "rack_prefs". It could belong to

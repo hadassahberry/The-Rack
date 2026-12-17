@@ -15,6 +15,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // a new account or device) until its saved settings arrive. Nothing from another account can be shown.
     renderCredits(Store.getPrefs());
     syncSettingsUI(Store.getPrefs());
+    if (typeof restoreClosetView === 'function') restoreClosetView();       // this account's Closet filters, sort and size, as left on this device
     applyDefaultView(Store.getPrefs(), { fromCache: true });      // this account's saved default view, for the first paint
     renderCalendar();
     Store.onPrefsChange(applyPrefs);
