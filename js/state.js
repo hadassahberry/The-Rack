@@ -344,7 +344,7 @@ const Store = {
         return this._deleteCollections(['closet', 'schedule', 'savedOutfits', 'trips', 'settings']);
     },
 
-    // "Export my closet" (Settings): everything the user has stored, in one object.
+    // "Export everything" (Settings): everything the user has stored, in one object.
     async exportAllUserData(accountEmail) {
         return {
             app: 'The Rack',

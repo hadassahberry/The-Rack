@@ -1068,7 +1068,10 @@ function buildOutfitCard({ outfit, isActive, multiple = false, ctx, autoLabel, c
             if (!sure) return;
         }
         if (activeOutfitId === outfit.id) activeOutfitId = null;
-        updateDay(selectedDateKey, outfits => outfits.filter(x => x.id !== outfit.id));
+        const dayKey = selectedDateKey;
+        const before = (plannerOutfits[dayKey] || []).map(o => ({ ...o, itemIds: [...o.itemIds] }));
+        updateDay(dayKey, outfits => outfits.filter(x => x.id !== outfit.id));
+        if (hasContent) showUndoToast('Outfit removed.', () => updateDay(dayKey, () => before));
     });
     head.appendChild(remove);
     card.appendChild(head);

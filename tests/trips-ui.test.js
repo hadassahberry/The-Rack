@@ -59,7 +59,7 @@ function makePage({ trips = [], outfits = {}, closet = [], failDelete = false } 
         fetch: async () => ({ ok: true, json: async () => geo }),
         isoDateKey: () => TODAY, itemThumb: () => new El('span'), demoBadge: () => new El('span'), weatherInfo: () => ({ icon: '', label: '' }), formatTemp: (v) => String(v),
         openDayForPlanning: () => {}, ModalDialogs: { open() {}, close() {}, isOpen: () => true }, closeOnBackdrop() {},
-        confirmDialog: async (o) => { dialogs.push(o); return true; },
+        showUndoToast() {}, confirmDialog: async (o) => { dialogs.push(o); return true; },
         plannerOutfits: outfits, plannerCloset: closet, closetLoaded: true, plannerLoaded: true
     });
     for (const f of ['js/save-state.js', 'js/trip-logic.js', 'js/trips.js']) vm.runInContext(read(f), ctx, { filename: f });

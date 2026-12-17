@@ -24,10 +24,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function setBusy(isBusy) {
         busy = isBusy;
-        confirmBtn.disabled = isBusy;
         cancelBtn.disabled = isBusy;
         passwordInput.disabled = isBusy;
         confirmBtn.textContent = isBusy ? 'Deleting…' : 'Delete my account';
+        updateConfirmEnabled();
     }
 
     function friendlyError(err) {
@@ -40,6 +40,10 @@ document.addEventListener('DOMContentLoaded', () => {
         return 'Something went wrong. Please try again.';
     }
 
+    // With a password to type, Delete my account stays off until something is typed.
+    function updateConfirmEnabled(usesPassword = !passwordSection.classList.contains('hidden')) {
+        confirmBtn.disabled = busy || (usesPassword && !passwordInput.value);
+    }
     async function openModal() {
         const { auth } = await waitForFirebase();
         const user = auth.currentUser;
@@ -51,6 +55,7 @@ document.addEventListener('DOMContentLoaded', () => {
         passwordInput.value = '';
         showError('');
         setBusy(false);
+        updateConfirmEnabled(usesPassword);
         modal.classList.remove('hidden');
         // The password field has focus when there is one, otherwise the safe button (Cancel).
         ModalDialogs.open(modal, {
@@ -119,6 +124,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('delete-account-btn').addEventListener('click', openModal);
     cancelBtn.addEventListener('click', closeModal);
     confirmBtn.addEventListener('click', confirmDelete);
+    passwordInput.addEventListener('input', () => updateConfirmEnabled());
     passwordInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); confirmDelete(); } });
     closeOnBackdrop(modal, closeModal);
     document.addEventListener('keydown', (e) => {
@@ -153,10 +159,45 @@ document.addEventListener('DOMContentLoaded', () => {
                 link.remove();
                 setTimeout(() => URL.revokeObjectURL(url), 10000);
             }
-            setDataStatus(`${RackNative.isNative() ? 'Exported' : 'Downloaded'} ${plural(data.closet.length, 'item')}, ${plural(Object.keys(data.schedule).length, 'planned day')} and ${plural(data.savedOutfits.length, 'saved outfit')}.`);
+            setDataStatus(`${RackNative.isNative() ? 'Exported' : 'Downloaded'} ${plural(data.closet.length, 'item')}, ${plural(Object.keys(data.schedule).length, 'planned day')}, ${plural(data.savedOutfits.length, 'saved outfit')} and ${plural(data.trips.length, 'trip')}.`);
         } catch (err) {
             console.error(err);
             setDataStatus('Couldn\'t prepare the download. Please try again.', true);
+        }
+    });
+
+    // Import: add what a Rack export file holds (nothing existing is replaced; see js/data-import.js).
+    $('import-data-btn').addEventListener('click', () => $('import-data-input').click());
+    $('import-data-input').addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        setDataStatus('Reading the file…');
+        try {
+            let data;
+            try { data = JSON.parse(await file.text()); } catch (err) { setDataStatus('That file isn’t a readable export. Choose a .json file made by “Export everything”.', true); return; }
+            const current = { closet: await Store.getCloset(), savedOutfits: await Store.getSavedOutfits(), schedule: await Store.getScheduleDetail(), trips: await Store.getTrips() };
+            const plan = planImport(data, current);
+            if (!plan.ok) { setDataStatus(plan.error, true); return; }
+            const c = plan.counts;
+            const total = c.pieces + c.savedOutfits + c.plannedOutfits + c.trips;
+            if (!total) { setDataStatus('Nothing new in that file: everything in it is already here.'); return; }
+            const go = await confirmDialog({
+                title: 'Add this to your closet?',
+                message: `The file has ${[c.pieces && plural(c.pieces, 'new piece'), c.savedOutfits && plural(c.savedOutfits, 'saved outfit'), c.plannedOutfits && `${plural(c.plannedOutfits, 'planned outfit')} on ${plural(c.plannedDays, 'day')}`, c.trips && plural(c.trips, 'trip')].filter(Boolean).join(', ')}.`,
+                note: 'Nothing you already have is replaced or removed. Pieces, outfits and trips that are already here are skipped.',
+                confirmLabel: 'Add them', cancelLabel: 'Cancel', danger: false
+            });
+            if (!go) { setDataStatus(''); return; }
+            setDataStatus('Adding…');
+            for (let n = 0; n < plan.closet.length; n += 10) await Store.addClosetItems(plan.closet.slice(n, n + 10));
+            for (const o of plan.savedOutfits) await Store.addSavedOutfit(o);
+            for (const [date, outfits] of Object.entries(plan.days)) await Store.setScheduleOutfits(date, outfits);
+            for (const t of plan.trips) await Store.saveTrip(t);
+            setDataStatus(`Added ${plural(c.pieces, 'piece')}, ${plural(c.savedOutfits, 'saved outfit')}, ${plural(c.plannedOutfits, 'planned outfit')} and ${plural(c.trips, 'trip')}.`);
+        } catch (err) {
+            console.error(err);
+            setDataStatus('Couldn’t import that file. Nothing was lost; please try again.', true);
         }
     });
 

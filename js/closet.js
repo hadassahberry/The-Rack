@@ -1213,7 +1213,7 @@ async function deletePiece(id, from) {
         title: `Delete “${item.name}”?`,
         message: text.message,
         details: text.details,
-        note: 'This can’t be undone.',
+        note: 'Right after deleting you can press Undo for a few seconds.',
         confirmLabel: 'Delete piece'
     });
     if (!sure) return;
@@ -1224,6 +1224,12 @@ async function deletePiece(id, from) {
         if (detailItemId !== id) return;
         closeDetailModal();
     }
+    // What Undo needs to put everything back: the piece, the planned days it was on, and the saved outfits it was in.
+    const savedItem = JSON.parse(JSON.stringify(item));
+    const savedDays = Object.entries(typeof plannerOutfits !== 'undefined' ? plannerOutfits : {})
+        .filter(([, list]) => (list || []).some(o => (o.itemIds || []).includes(id)))
+        .map(([date, list]) => [date, JSON.parse(JSON.stringify(list))]);
+    const savedOutfitsBefore = JSON.parse(JSON.stringify(liveSavedOutfits.filter(o => (o.itemIds || []).includes(id))));
     try {
         await Store.deleteClosetItem(id);
         await Store.removeItemFromSchedule(id);
@@ -1235,6 +1241,11 @@ async function deletePiece(id, from) {
                 else await Store.addSavedOutfit({ ...outfit, itemIds });
             }
         }
+        showUndoToast(`Deleted “${item.name}”.`, async () => {
+            await Store.addClosetItem(savedItem);
+            for (const [date, list] of savedDays) await Store.setScheduleOutfits(date, list);
+            for (const o of savedOutfitsBefore) await Store.addSavedOutfit(o);
+        });
     } catch (err) {
         console.error('Deleting an item failed', err);
         await confirmDialog({
@@ -1512,7 +1523,9 @@ async function deleteSavedOutfit(outfit) {
     });
     if (!sure) return false;
     try {
+        const copy = JSON.parse(JSON.stringify(outfit));
         await Store.deleteSavedOutfit(outfit.id);
+        showUndoToast(`Deleted the saved outfit “${outfit.name}”.`, () => Store.addSavedOutfit(copy));
         return true;
     } catch (err) {
         console.error('Deleting a saved outfit failed', err);

@@ -40,9 +40,11 @@
             </div>
             <p id="auth-explainer" class="auth-explainer">Welcome back. Sign in to see your closet and outfit plans.</p>
             <div id="auth-error" class="auth-error hidden" role="alert"></div>
-            <input type="email" id="auth-email" placeholder="Email" aria-label="Email" autocomplete="email">
+            <label for="auth-email" class="auth-label">Email</label>
+            <input type="email" id="auth-email" autocomplete="email">
+            <label for="auth-password" class="auth-label">Password</label>
             <div class="auth-password-wrap">
-                <input type="password" id="auth-password" placeholder="Password" aria-label="Password" autocomplete="current-password" aria-describedby="auth-password-hint">
+                <input type="password" id="auth-password" autocomplete="current-password" aria-describedby="auth-password-hint">
                 <button type="button" id="auth-show-password" class="auth-show-btn" aria-pressed="false" aria-label="Show password">Show</button>
             </div>
             <p id="auth-password-hint" class="auth-password-hint hidden">Use at least 6 characters.</p>
@@ -566,10 +568,14 @@
 
                 <div class="settings-card">
                     <h3>Your data</h3>
-                    <p class="setting-hint">Download a copy of everything in your closet, or clear it and start fresh. Your account stays either way.</p>
+                    <p class="setting-hint">Export saves everything in one .json file: your pieces with their photos, planned days, saved outfits, trips and settings. Import adds what is in such a file back; nothing you already have is replaced. Your account stays either way.</p>
                     <div class="data-actions">
-                        <button id="export-data-btn" class="secondary-btn" type="button">Export my closet</button>
-                        <button id="clear-data-btn" class="link-btn danger-link" type="button">Clear my closet</button>
+                        <button id="export-data-btn" class="secondary-btn" type="button">Export everything (.json)</button>
+                        <button id="import-data-btn" class="secondary-btn" type="button">Import from a file…</button>
+                        <input type="file" id="import-data-input" accept=".json,application/json" class="hidden" aria-label="Choose an exported The Rack file to import">
+                    </div>
+                    <div class="data-actions data-danger">
+                        <button id="clear-data-btn" class="danger-outline-btn" type="button">Clear my closet…</button>
                     </div>
                     <p id="data-status" class="setting-hint" role="status"></p>
                 </div>
@@ -580,7 +586,7 @@
                         <span id="account-email" class="account-email"></span>
                         <button id="sign-out-btn" class="secondary-btn" type="button">Sign out</button>
                     </div>
-                    <button id="delete-account-btn" class="link-btn danger-link" type="button">Delete account</button>
+                    <div class="data-actions data-danger"><button id="delete-account-btn" class="danger-outline-btn" type="button">Delete account…</button></div>
                 </div>
 
                 <div class="settings-card">
@@ -605,7 +611,7 @@
         <div class="modal-content">
             <h3 id="clear-data-title">Clear your closet?</h3>
             <p id="clear-data-summary" class="delete-warning"></p>
-            <p class="delete-note">This can't be undone. Your account and settings stay. Tip: use &ldquo;Export my closet&rdquo; first if you want a backup.</p>
+            <p class="delete-note">This can't be undone. Your account and settings stay. Tip: use &ldquo;Export everything&rdquo; first if you want a backup.</p>
             <div id="clear-data-error" class="auth-error hidden"></div>
             <div class="modal-actions">
                 <button id="clear-data-confirm-btn" class="danger-btn" type="button">Clear everything</button>
@@ -1096,6 +1102,8 @@
     <script src="js/help-content.js"></script>
     <script src="js/item-name.js"></script>
     <script src="js/piece-detail.js"></script>
+    <script src="js/data-import.js"></script>
+    <script src="js/toast.js"></script>
     <script src="js/closet-filters.js"></script>
     <script src="js/category-guess.js"></script>
     <script src="js/link-import.js"></script>

@@ -68,7 +68,7 @@ const AUTH_MODES = {
 
 function friendlyAuthError(err) {
     const code = err && err.code ? err.code : '';
-    if (code.includes('wrong-password') || code.includes('invalid-credential') || code.includes('invalid-login-credentials')) return 'Incorrect email or password.';
+    if (code.includes('wrong-password') || code.includes('invalid-credential') || code.includes('invalid-login-credentials')) return 'Incorrect email or password. Forgot it? Use “Forgot password?” below.';
     if (code.includes('user-not-found')) return 'No account found with that email.';
     if (code.includes('email-already-in-use')) return 'An account with that email already exists — try signing in instead.';
     if (code.includes('weak-password')) return 'Password should be at least 6 characters.';
@@ -311,7 +311,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.getElementById('sign-out-btn').addEventListener('click', async () => {
         const { auth, authFns } = await waitForFirebase();
+        try { if (auth.currentUser && auth.currentUser.email) localStorage.setItem('rack_last_email', auth.currentUser.email); } catch (e) { /* storage off: no prefill */ }
         await RackNative.signOutOfGoogle();       // does nothing on the website
         await authFns.signOut(auth);
     });
+    // After signing out, the sign-in form already has the email last used on this device (kept only here; deleting the account removes it).
+    try { const last = localStorage.getItem('rack_last_email'); if (last && !emailInput.value) emailInput.value = last; } catch (e) { /* ignore */ }
 });

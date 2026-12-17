@@ -2513,3 +2513,21 @@ body.planning-open .month-grid.view-month .month-cell.selected { padding: 3px 1p
 .also-occasions input { width: auto; margin: 0; }
 #modal-pattern-strength:disabled { opacity: 0.55; }
 .modal-label { display: block; font-weight: 600; margin-top: 10px; }
+
+
+.auth-label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-main, #3b2f2f); margin: 8px 0 3px; text-align: left; }
+.danger-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+
+.undo-toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 3000; display: flex; align-items: center; gap: 10px; max-width: min(92vw, 460px); background: #2d2430; color: #fff; padding: 10px 12px 10px 16px; border-radius: 12px; box-shadow: 0 6px 22px rgba(0, 0, 0, 0.3); font-size: 0.92rem; }
+.undo-toast.hidden { display: none; }
+.undo-toast-text { flex: 1; overflow-wrap: anywhere; }
+.undo-toast-btn { background: #fff; color: #2d2430; border: none; border-radius: 8px; padding: 8px 14px; min-height: 40px; font-weight: 700; cursor: pointer; }
+.undo-toast-close { background: none; border: none; color: #fff; font-size: 1.4rem; line-height: 1; min-width: 40px; min-height: 40px; cursor: pointer; }
+
+
+.data-danger { margin-top: 14px; }
+.danger-outline-btn { min-height: 40px; }
+.outfit-delete { opacity: 1; font-size: 1rem; color: #8a1f35; padding: 6px 8px; }
+.saved-outfit-card .edit-icon-btn { color: #8a1f35; font-size: 0.9rem; border-color: #d9a3ad; padding: 5px 10px; }
+.saved-outfit-card .edit-icon-btn:hover { background: #fdecef; }

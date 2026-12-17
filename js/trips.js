@@ -403,7 +403,14 @@ const Trips = (function () {
         });
         if (!sure) return;
         try {
+            const tripCopy = JSON.parse(JSON.stringify(trip));
             await Store.deleteTrip(trip.id);
+            showUndoToast(`Deleted the trip “${tripTitle(trip)}”.`, async () => {
+                await Store.saveTrip(tripCopy);
+                if (!state.trips.some(t => t.id === tripCopy.id)) setTrips([...state.trips, tripCopy].sort((a, b) => a.start.localeCompare(b.start)));
+                state.selectedId = tripCopy.id;
+                render();
+            });
             Object.keys(state.overrides).filter(k => k.startsWith(trip.id + ':')).forEach(k => delete state.overrides[k]);
             delete state.forecasts[trip.id]; delete state.statuses[trip.id]; delete state.fetchedAt[trip.id];
             if (state.selectedId === trip.id) state.selectedId = null;
