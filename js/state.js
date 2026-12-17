@@ -262,6 +262,7 @@ const Store = {
         // Suggestions (js/outfit-suggest.js suggestProfile)
         suggestRepeatDays: 7, suggestWarmth: 'normal', suggestStyle: 'either', suggestNovelty: 'balanced',
         packingStaples: [],          // [{ name, qty }] things to pack on every trip, offered as one-tap chips in Trips
+        pastDaysWorn: true,          // an outfit added to a day that has passed starts as worn (Settings → Planner)
         quickSetupDone: false,       // the three quick questions at first run were answered or skipped
         weekdayOffered: [],          // weekdays already offered a learned default (asked once each)
         weekdayActivities: {},       // { 0..6: 'Work' }: the activity a new outfit starts with on that weekday

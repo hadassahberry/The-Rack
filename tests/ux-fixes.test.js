@@ -141,7 +141,7 @@ check('the button the instructions name exists: New saved outfit (no "Build from
     assert(/make.textContent = 'New outfit'/.test(read('js/closet.js')));
 });
 check('the day window says what Mark as worn affects, and the save label says what was saved', () => {
-    assert(/id="worn-explainer"[^>]*>[\s\S]*counts in Wear stats/.test(html));
+    assert(/id="worn-explainer"[^>]*>[\s\S]*Mark worn to update stats/.test(html));
     const cal = read('js/calendar.js');
     assert(/Adds this outfit to your Wear stats/.test(cal));
     assert(/PLAN_SAVE_LABELS = \{[^}]*'✓ Plan saved'/.test(cal));

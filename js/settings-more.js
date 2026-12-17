@@ -9,7 +9,7 @@ const MORE_SELECTS = [
 ];
 const MORE_NUMBER_SELECTS = [['pref-suggest-repeat', 'suggestRepeatDays']];
 const MORE_SWITCHES = [
-    ['pref-colorblind', 'colorblind', false], ['pref-hebrew-candle', 'hebrewCandle', true], ['pref-hebrew-minor', 'hebrewMinor', true], ['pref-hebrew-parsha', 'hebrewParsha', false]
+    ['pref-colorblind', 'colorblind', false], ['past-worn-default', 'pastDaysWorn', true], ['pref-hebrew-candle', 'hebrewCandle', true], ['pref-hebrew-minor', 'hebrewMinor', true], ['pref-hebrew-parsha', 'hebrewParsha', false]
 ];
 
 // Does a settings row match what was typed? Every typed word must be in the row's words. Pure (tests/appearance.test.js).

@@ -209,9 +209,8 @@
 
                     <div id="planning-items" class="planning-items"></div>
                     <!-- Shown when an outfit on today or a past day can be marked as worn (js/calendar.js). -->
-                    <p id="worn-explainer" class="setting-hint worn-explainer tip hidden" data-tip="worn"><strong>Worn</strong> counts in Wear stats.</p>
+                    <p id="worn-explainer" class="setting-hint worn-explainer tip hidden" data-tip="worn">Mark worn to update stats.</p>
                     <!-- Past days only: an outfit added to a day that has passed starts as worn, unless this is off. -->
-                    <label id="past-worn-row" class="past-worn-row hidden"><input type="checkbox" id="past-worn-default" checked> Mark outfits I add to this past day as worn</label>
                     <button id="add-outfit-btn" class="link-btn add-outfit-btn" type="button">Add an outfit</button>
                     <!-- Suggestions built only from pieces you own (js/outfit-suggest.js); nothing is added until you press Use this outfit. -->
                     <button id="help-choose-btn" class="secondary-btn help-choose-btn" type="button" aria-controls="choose-panel">Help me choose</button>
@@ -229,17 +228,19 @@
                     <div id="planning-category-tabs" class="category-tabs"></div>
                     <!-- Sort and narrow the pieces to pick from (the same filters as the Closet), remembered (js/calendar.js). -->
                     <div class="picker-tools">
-                        <label class="closet-sort-label" for="picker-sort">Sort</label>
-                        <select id="picker-sort" class="filter-dropdown">
+                        <select id="picker-sort" class="filter-dropdown" aria-label="Sort">
                             <option value="rested">Most rested</option>
                             <option value="added">Order added</option>
                             <option value="name">Name</option>
                         </select>
                         <button type="button" id="picker-filters-btn" class="secondary-btn" aria-expanded="false" aria-controls="picker-filter-panel">Filters</button>
+                        <button type="button" id="picker-view-btn" class="secondary-btn" aria-expanded="false" aria-controls="picker-view-panel">View</button>
                     </div>
                     <div id="picker-filter-panel" class="picker-filter-panel hidden">
                         <select id="picker-occasion" class="filter-dropdown" aria-label="Occasion"><option value="all">Any occasion</option><option value="casual">Casual</option><option value="work">Work / professional</option><option value="formal">Formal / evening</option><option value="workout">Workout / active</option></select>
                         <select id="picker-color" class="filter-dropdown" aria-label="Color"><option value="all">Any color</option><option>Black</option><option>White</option><option>Gray</option><option>Beige</option><option>Brown</option><option>Navy</option><option>Blue</option><option>Green</option><option>Red</option><option>Pink</option><option>Purple</option><option>Yellow</option></select>
+                    </div>
+                    <div id="picker-view-panel" class="picker-filter-panel hidden">
                         <label class="chip-check"><input type="checkbox" id="picker-lastworn"><span>Last worn date</span></label>
                     </div>
                     <div id="planning-piece-grid" class="piece-grid" role="group" aria-labelledby="piece-picker-heading"></div>
@@ -629,6 +630,10 @@
                             <option value="mon">Monday</option>
                         </select>
                     </div>
+                    <label class="setting-row" for="past-worn-default">
+                        <span class="setting-text"><strong>Past days start as worn</strong></span>
+                        <input type="checkbox" id="past-worn-default" class="switch" role="switch">
+                    </label>
                     <div class="setting-row">
                         <label class="setting-text" for="pref-planner-open"><strong>Planner opens in</strong></label>
                         <select id="pref-planner-open" class="filter-dropdown"><option value="month">Month</option><option value="2weeks">2 weeks</option><option value="week">Week</option><option value="last">Where I left off</option></select>

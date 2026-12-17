@@ -103,7 +103,6 @@ document.addEventListener('DOMContentLoaded', () => {
         activeOutfitId = id;
         updateDay(selectedDateKey, outfits => [...outfits, { id, label: weekdayActivityFor(selectedDateKey, Store.getPrefs().weekdayActivities), itemIds: [], flagsOff: false, ...newOutfitExtras() }]);
     });
-    document.getElementById('past-worn-default').addEventListener('change', (e) => { pastWornDefault = e.target.checked; });
 
     window.waitForAuth().then(initCalendarLiveData);
 
@@ -833,9 +832,9 @@ function computeGapDays(itemId, excludeDateKey) {
 let activeOutfitId = null;
 
 // A day that has already passed: outfits added to it start as worn (what you wore), unless the person turns that off.
-let pastWornDefault = true;
+const pastWornDefaultOn = () => Store.getPrefs().pastDaysWorn !== false;
 const isPastDay = (dateKey) => dateKey < isoDateKey(new Date());
-function newOutfitExtras() { return isPastDay(selectedDateKey) && pastWornDefault ? { worn: true } : {}; }
+function newOutfitExtras() { return isPastDay(selectedDateKey) && pastWornDefaultOn() ? { worn: true } : {}; }
 
 function newOutfitId() {
     return 'out_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -1032,7 +1031,7 @@ function buildOutfitCard({ outfit, isActive, multiple = false, ctx, autoLabel, c
         onCommit: (label) => setOutfitActivity(outfit.id, label),
         onForget: forgetRecentActivity
     });
-    head.appendChild(combo.element);
+    combo.element.classList.add('hidden', 'activity-other');       // the full list and typing live behind "Other…" (below)
 
     // With more than one outfit on the day, say which one the pieces below will go into.
     if (multiple && isActive) {
@@ -1056,7 +1055,7 @@ function buildOutfitCard({ outfit, isActive, multiple = false, ctx, autoLabel, c
         worn.type = 'button';
         worn.className = 'worn-toggle' + (outfit.worn ? ' is-worn' : '');
         worn.setAttribute('aria-pressed', String(!!outfit.worn));
-        worn.textContent = outfit.worn ? 'Worn' : 'Mark as worn';
+        worn.textContent = outfit.worn ? 'Worn' : 'Mark worn';
         // What it does, where the button is: only worn outfits count in Wear stats (planning alone doesn't).
         worn.title = outfit.worn ? 'Marked as worn: counted in your Wear stats. Press to undo.' : 'Adds this outfit to your Wear stats. Planning alone doesn’t count.';
         worn.setAttribute('aria-describedby', 'worn-explainer');
@@ -1102,29 +1101,43 @@ function buildOutfitCard({ outfit, isActive, multiple = false, ctx, autoLabel, c
     card.appendChild(head);
     if (outfit.itemIds.length > 0) card.appendChild(buildCopyPanel(outfit));
 
-    // --- quick-pick activities for an outfit with no label yet ---
-    if (!outfit.label && chips.length) {
+    // --- activity: quick-pick chips, with "Other…" opening the full list / typing (one control, no second dropdown) ---
+    {
         const row = document.createElement('div');
         row.className = 'label-chips';
-        // "Recent:" says these are suggestions to pick from, not an activity already saved on this outfit.
-        const lead = document.createElement('span');
-        lead.className = 'label-chips-lead';
-        lead.id = `chips-lead-${outfit.id}`;
-        lead.textContent = 'Quick picks:';
         row.setAttribute('role', 'group');
-        row.setAttribute('aria-labelledby', lead.id);
-        row.appendChild(lead);
-        chips.forEach(text => {
+        row.setAttribute('aria-label', 'Activity');
+        const names = [...new Set([outfit.label, ...chips].filter(Boolean))].slice(0, 6);
+        names.forEach(text => {
+            const on = text === outfit.label;
             const chip = document.createElement('button');
             chip.type = 'button';
-            chip.className = 'label-chip';
+            chip.className = 'label-chip' + (on ? ' is-selected' : '');
+            chip.setAttribute('aria-pressed', String(on));
             chip.textContent = text;
             chip.addEventListener('click', () => {
                 activeOutfitId = outfit.id;
-                setOutfitActivity(outfit.id, text);
+                setOutfitActivity(outfit.id, on ? '' : text);          // pressing the chosen one clears it
             });
             row.appendChild(chip);
         });
+        const other = document.createElement('button');
+        other.type = 'button';
+        other.className = 'label-chip label-chip-other';
+        other.textContent = 'Other…';
+        other.addEventListener('click', () => {
+            activeOutfitId = outfit.id;
+            other.classList.add('hidden');
+            combo.element.classList.remove('hidden');
+            combo.input.focus();
+            combo.input.click();
+        });
+        combo.input.addEventListener('blur', () => setTimeout(() => {
+            if (document.activeElement === combo.input) return;
+            combo.element.classList.add('hidden');
+            other.classList.remove('hidden');
+        }, 250));
+        row.append(other, combo.element);
         card.appendChild(row);
     }
 
@@ -1348,10 +1361,12 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('picker-occasion').addEventListener('change', (e) => savePickerState({ occasion: e.target.value }));
     document.getElementById('picker-color').addEventListener('change', (e) => savePickerState({ color: e.target.value }));
     document.getElementById('picker-lastworn').addEventListener('change', (e) => savePickerState({ lastWorn: e.target.checked }));
-    document.getElementById('picker-filters-btn').addEventListener('click', () => {
-        const panel = document.getElementById('picker-filter-panel');
-        const open = panel.classList.toggle('hidden') === false;
-        document.getElementById('picker-filters-btn').setAttribute('aria-expanded', String(open));
+    [['picker-filters-btn', 'picker-filter-panel', 'picker-view-panel', 'picker-view-btn'], ['picker-view-btn', 'picker-view-panel', 'picker-filter-panel', 'picker-filters-btn']].forEach(([btn, panel, otherPanel, otherBtn]) => {
+        document.getElementById(btn).addEventListener('click', () => {
+            const open = document.getElementById(panel).classList.toggle('hidden') === false;
+            document.getElementById(btn).setAttribute('aria-expanded', String(open));
+            if (open) { document.getElementById(otherPanel).classList.add('hidden'); document.getElementById(otherBtn).setAttribute('aria-expanded', 'false'); }
+        });
     });
 });
 function syncPickerControls() {
@@ -1557,8 +1572,6 @@ function renderPlanningPanel() {
     const eyebrow = document.getElementById('planning-eyebrow');
     eyebrow.textContent = pieced.length > 0 && pieced.every(o => o.worn === true) ? 'Worn on' : past ? 'Log what you wore' : 'Planning';
     document.querySelector('.planning-panel').setAttribute('aria-labelledby', 'planning-eyebrow planning-date');
-    document.getElementById('past-worn-row').classList.toggle('hidden', !past);
-    document.getElementById('past-worn-default').checked = pastWornDefault;
 
     // The forecast for this day, or (when weather is on) a short note saying why there isn't one:
     // a past date, too far ahead ("not available yet", which isn't an error), still loading,

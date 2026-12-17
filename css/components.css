@@ -2736,3 +2736,15 @@ html[data-theme="dark"] .brand-logo { filter: brightness(0) invert(0.9) sepia(0.
 .care-field input, .care-field textarea { width: 100%; box-sizing: border-box; }
 .care-notes { grid-column: 1 / -1; }
 #edit-modal .modal-content { scroll-padding-bottom: 96px; }
+
+
+.label-chip.is-selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+.label-chips .activity-combo { flex: 1 1 100%; }
+
+
+/* Day window: the category chips are equal-width (three a row on a phone), and Sort / Filters / View line up with them */
+#planning-category-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 640px) { #category-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } #category-tabs .tab-btn { padding-left: 4px; padding-right: 4px; } }
+#planning-category-tabs .tab-btn, #category-tabs .tab-btn { width: 100%; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.picker-tools { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: stretch; }
+.picker-tools .filter-dropdown, .picker-tools .secondary-btn { height: 44px; min-height: 44px; box-sizing: border-box; width: 100%; padding-left: 10px; padding-right: 10px; }
