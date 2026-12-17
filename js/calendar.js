@@ -62,6 +62,12 @@ document.addEventListener('DOMContentLoaded', () => {
         page: createSaveStatusView(document.getElementById('calendar-save-status'), { onRetry: () => planSaves.retryFailed(), labels: PLAN_SAVE_LABELS })
     };
     document.getElementById('apply-undo-btn').addEventListener('click', undoApply);
+    // "Change in Settings" under the calendar: straight to the location field.
+    document.getElementById('calendar-defaults-btn').addEventListener('click', () => {
+        document.querySelector('.nav-btn[data-tab="settings-view"]').click();
+        const city = document.getElementById('city-input');
+        if (city && !city.disabled) { city.scrollIntoView({ block: 'center' }); city.focus(); }
+    });
     document.getElementById('weather-retry-btn').addEventListener('click', retryWeather);
     document.getElementById('planning-weather-retry').addEventListener('click', retryWeather);
     document.addEventListener('weather-status', () => renderCalendar());   // loading / loaded / failed
@@ -1014,6 +1020,7 @@ function buildOutfitCard({ outfit, isActive, ctx, autoLabel, catById, chips }) {
         x.type = 'button';
         x.className = 'remove-item-btn';
         x.setAttribute('aria-label', 'Remove');
+        x.title = 'Remove from this outfit';
         x.textContent = '×';
         x.addEventListener('click', () => {
             updateDay(selectedDateKey, outfits => {

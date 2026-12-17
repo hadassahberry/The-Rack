@@ -114,6 +114,7 @@ const HelpChoose = (function () {
     // The assumptions behind the ideas, in plain words. The Closet's builder has no day of its own, so it uses today;
     // a day with no activity or holiday gets an everyday look. (The weather and place are in the "Based on" line above.)
     function assumptionText(st, result) {
+        if (!(st.ctx.items || []).length) return '';                 // nothing to choose from: the message below says what to do
         const bits = [];
         if (st.kind === 'builder') {
             bits.push(`This uses today (${dayLabel(st.dateKey || isoDateKey(new Date()))}) and your saved location. For another day, open that day in the Planner and press Help me choose there.`);

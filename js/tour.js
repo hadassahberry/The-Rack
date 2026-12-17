@@ -27,7 +27,7 @@ const TOURS = {
             { target: () => document.getElementById('category-tabs'), title: 'Find things',
               text: 'Filter by category here, and by season with the menu above.' },
             { target: () => [...document.querySelectorAll('.build-trigger')].find(b => b.getClientRects().length), title: 'Build an outfit',
-              text: 'Tap pieces, name the outfit and save it. Then you can apply it to any day in the Planner.' },
+              text: 'Pick pieces, name the outfit and save it. Then you can apply it to any day in the Planner.' },
             { target: () => document.querySelector('#full-closet-grid .closet-card'), title: 'Open a piece',
               text: 'Click a piece to change its name, category or how its photo is framed.' },
             { target: () => !document.querySelector('#full-closet-grid .closet-card') ? document.getElementById('full-closet-grid') : null, title: 'Your clothes appear here',

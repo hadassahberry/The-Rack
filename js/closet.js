@@ -28,6 +28,8 @@ function escapeHtml(text) {
 
 let activeCategory = 'all';
 let activeSeason = 'all';
+let activeSearch = '';          // the Closet's search box (a piece matches when every word is in its name, kind, occasion, season or color name)
+let activeSort = 'default';     // 'default' | 'name' | 'category'
 let currentEditingItemId = null;
 let editFromTagQueue = false;
 let editSnapshot = null;          // the edit form as it was when opened, to tell if anything changed
@@ -240,10 +242,20 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    document.getElementById('detail-close-btn').addEventListener('click', () => closeDetailModal());
+    document.getElementById('detail-close2-btn').addEventListener('click', () => closeDetailModal());
+    document.getElementById('detail-edit-btn').addEventListener('click', () => { const id = detailItemId; closeDetailModal(); if (id) openEditModal(id); });
+    document.getElementById('detail-delete-btn').addEventListener('click', () => { if (detailItemId) deletePiece(detailItemId, 'detail'); });
+    closeOnBackdrop(document.getElementById('detail-modal'), () => closeDetailModal());
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !document.getElementById('detail-modal').classList.contains('hidden') && ModalDialogs.isOpen(document.getElementById('detail-modal'))) closeDetailModal();
+    });
     seasonFilter.addEventListener('change', (e) => {
         activeSeason = e.target.value;
         renderCloset();
     });
+    document.getElementById('closet-search').addEventListener('input', (e) => { activeSearch = e.target.value; renderCloset(); });
+    document.getElementById('closet-sort').addEventListener('change', (e) => { activeSort = e.target.value; renderCloset(); });
 
     // "+ Add clothes" (file picker) and phone camera (`capture` input) share
     // one handler. On touch devices "Take photo" opens the native camera;
@@ -360,6 +372,46 @@ function initClosetLiveData() {
     });
 }
 
+// ---- find, count, sort ----
+const searchWords = (text) => String(text || '').toLowerCase().split(/\s+/).filter(Boolean);
+// Every typed word must appear in the piece's name, kind, occasion, season or color name.
+function searchPieces(items, text) {
+    const words = searchWords(text);
+    if (!words.length) return items;
+    return items.filter(i => {
+        const hay = [i.name, i.category, i.occasion, i.season, typeof starterColorName === 'function' ? starterColorName(i.color) : ''].join(' ').toLowerCase();
+        return words.every(w => hay.includes(w));
+    });
+}
+function sortPieces(items, how) {
+    if (how === 'name') return [...items].sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base' }));
+    if (how === 'category') {
+        const rank = (i) => { const n = HEAD_TO_TOE.indexOf(i.category); return n === -1 ? HEAD_TO_TOE.length : n; };
+        return [...items].sort((a, b) => rank(a) - rank(b) || String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base' }));
+    }
+    return items;
+}
+const filtersAreOn = () => activeCategory !== 'all' || activeSeason !== 'all' || !!activeSearch.trim();
+function renderClosetCount(shown) {
+    const el = document.getElementById('closet-count');
+    if (!el) return;
+    const total = liveCloset.length;
+    el.textContent = !closetLoaded && total === 0 ? '' : total === 0 ? '' : filtersAreOn() ? `Showing ${shown} of ${pluralize(total, 'piece')}` : pluralize(total, 'piece');
+    if (filtersAreOn() && total) {
+        const clear = document.createElement('button');
+        clear.type = 'button'; clear.className = 'link-btn'; clear.textContent = 'Clear filters';
+        clear.addEventListener('click', clearClosetFilters);
+        el.append(' · ', clear);
+    }
+}
+function clearClosetFilters() {
+    activeCategory = 'all'; activeSeason = 'all'; activeSearch = '';
+    document.querySelectorAll('#category-tabs .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.category === 'all'));
+    document.getElementById('season-filter').value = 'all';
+    document.getElementById('closet-search').value = '';
+    renderCloset();
+}
+
 function renderCloset() {
     const grid = document.getElementById('full-closet-grid');
     if (!grid) return;
@@ -375,6 +427,9 @@ function renderCloset() {
 
     let filtered = activeCategory === 'all' ? liveCloset : liveCloset.filter(i => i.category === activeCategory);
     if (activeSeason !== 'all') filtered = filtered.filter(i => i.season === activeSeason || i.season === 'all-season');
+    filtered = searchPieces(filtered, activeSearch);
+    filtered = sortPieces(filtered, activeSort);
+    renderClosetCount(filtered.length);
 
     if (liveCloset.length === 0 && closetLoaded) {
         grid.innerHTML = `
@@ -390,7 +445,29 @@ function renderCloset() {
         return;
     }
     if (filtered.length === 0) {
-        grid.innerHTML = '<p style="grid-column: span 3; text-align: center; color: #888; margin-top: 30px;">No items match this filter.</p>';
+        // Never a dead end: say what is filtered, and offer to clear it or to add something.
+        const kind = activeCategory === 'all' ? 'pieces' : activeCategory;
+        const why = [activeSearch.trim() ? `matching “${activeSearch.trim()}”` : '', activeSeason !== 'all' ? `for ${activeSeason === 'all-season' ? 'all-season' : activeSeason}` : ''].filter(Boolean).join(' ');
+        const box = document.createElement('div');
+        box.className = 'closet-empty closet-filtered-empty';
+        const h = document.createElement('h3');
+        h.textContent = `No ${kind} ${why ? why : 'yet'}`.trim();
+        const p = document.createElement('p');
+        p.textContent = filtersAreOn() ? `You have ${pluralize(liveCloset.length, 'piece')} in all. Clear the filters to see them, or add something new.` : 'Add some clothes to get started.';
+        const actions = document.createElement('div');
+        actions.className = 'closet-empty-actions';
+        if (filtersAreOn()) {
+            const clear = document.createElement('button');
+            clear.type = 'button'; clear.className = 'primary-btn'; clear.textContent = 'Clear filters';
+            clear.addEventListener('click', clearClosetFilters);
+            actions.appendChild(clear);
+        }
+        const add = document.createElement('button');
+        add.type = 'button'; add.className = filtersAreOn() ? 'secondary-btn' : 'primary-btn'; add.textContent = 'Add clothes';
+        add.addEventListener('click', () => { const b = document.getElementById('add-clothes-btn'); b.scrollIntoView && b.scrollIntoView({ block: 'center' }); if (b.getAttribute('aria-expanded') !== 'true') b.click(); });
+        actions.appendChild(add);
+        box.append(h, p, actions);
+        grid.appendChild(box);
         return;
     }
 
@@ -412,7 +489,7 @@ function renderCloset() {
                     ${item.demo === true ? '<span class="badge badge-demo" title="A sample piece. Remove all demo pieces with one button above.">Demo</span>' : ''}
                     <span class="badge">${item.occasion}</span>
                     <span class="badge">${item.season}</span>
-                    ${!item.tagged && item.categoryGuess ? `<span class="badge badge-guess" title="Guessed from the name. Open the item and save it to confirm.">guessed: ${escapeHtml(item.category)}</span>` : ''}
+                    ${!item.tagged && item.categoryGuess ? `<span class="badge badge-guess" title="Guessed from the name. Open the piece and save it to confirm.">guessed: ${escapeHtml(item.category)}</span>` : ''}
                     ${!item.tagged ? '<span class="badge badge-untagged">needs tagging</span>' : ''}
                 </div>
             </div>
@@ -444,9 +521,9 @@ function renderCloset() {
             // Normally the whole card opens the item's details (no gear icon needed).
             card.setAttribute('role', 'button');
             card.setAttribute('aria-label', `Open details for ${item.name}`);
-            card.addEventListener('click', () => openEditModal(item.id));
+            card.addEventListener('click', () => openDetailModal(item.id));
             card.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openEditModal(item.id); }
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDetailModal(item.id); }
             });
         }
         grid.appendChild(card);
@@ -550,6 +627,10 @@ function openEditModal(itemId) {
     document.getElementById('edit-modal').classList.remove('hidden');
     renderClosetSaveStatus();
     PhotoFrame.load(item);          // after the popup is visible: the frame needs a size
+    // A drawing (no photo) has nothing to frame, so the zoom control and its hint aren't shown for it.
+    const isDrawing = item.noPhoto === true;
+    document.querySelector('#edit-modal .crop-controls').classList.toggle('hidden', isDrawing);
+    document.querySelector('#edit-modal .crop-hint').classList.toggle('hidden', isDrawing);
     editSnapshot = readEditForm();  // what "unchanged" means for this popup
     // Focus moves into the window (the name field; on a phone just the first control, so the
     // on-screen keyboard doesn't pop up), the page behind is blocked, and closing returns focus to
@@ -710,6 +791,55 @@ function renderOtherColors() {
     document.getElementById('modal-add-color-btn').classList.toggle('hidden', editOtherColors.length >= OTHER_COLORS_MAX);
 }
 
+// ---- the read-only detail view ----
+let detailItemId = null;
+function openDetailModal(itemId) {
+    const item = liveCloset.find(i => i.id === itemId);
+    if (!item) return;
+    detailItemId = itemId;
+    const $ = (id) => document.getElementById(id);
+    $('detail-title').textContent = item.name;
+    $('detail-img').src = item.image || itemPhoto(item);
+    $('detail-img').alt = item.noPhoto === true ? `Drawing of ${item.name}` : `Photo of ${item.name}`;
+    const OCC = { casual: 'Casual', work: 'Work / professional', formal: 'Formal / evening', workout: 'Workout / active' };
+    const SEASON = { 'all-season': 'All-season', summer: 'Summer', winter: 'Winter' };
+    const colorName = (hex) => (typeof starterColorName === 'function' && starterColorName(hex)) || (typeof nameOfColor === 'function' ? nameOfColor(hex) : hex);
+    const facts = [
+        ['Kind', (item.category || '').replace(/^./, c => c.toUpperCase())],
+        ['Occasion', OCC[item.occasion] || item.occasion],
+        ['Season', SEASON[item.season] || item.season],
+        ['Color', [item.color, ...cleanOtherColors(item.otherColors, item.color)].filter(Boolean).map(colorName).join(', ')],
+        ['Pattern', item.pattern ? item.pattern.replace(/^./, c => c.toUpperCase()) : 'Not set']
+    ].filter(([, v]) => v);
+    const dl = $('detail-facts');
+    dl.innerHTML = '';
+    facts.forEach(([k, v]) => { const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = v; dl.append(dt, dd); });
+    if (item.demo === true) { const dt = document.createElement('dt'); dt.textContent = 'Demo'; const dd = document.createElement('dd'); dd.textContent = 'A sample piece. It doesn’t count in your wear stats.'; dl.append(dt, dd); }
+
+    const h = pieceHistory({ itemId, schedule: typeof plannerOutfits !== 'undefined' ? plannerOutfits : {}, saved: liveSavedOutfits, todayKey: isoDateKey(new Date()) });
+    $('detail-worn').textContent = wornSentence(h);
+    const fill = (ul, rows) => { ul.innerHTML = ''; rows.forEach(t => { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); }); };
+    fill($('detail-worn-list'), h.recentWorn.map(w => shortDate(w.date) + (w.label ? ' · ' + w.label : '')));
+    const used = [];
+    if (h.plannedCount) used.push(`Planned on ${pluralize(h.plannedCount, 'upcoming day')}`);
+    if (h.savedOutfits.length) used.push(`${pluralize(h.savedOutfits.length, 'saved outfit')}`);
+    $('detail-used').textContent = used.length ? used.join(' and ') + '.' : 'Not in any saved outfit or upcoming plan yet.';
+    fill($('detail-used-list'), [...h.savedOutfits.map(n => 'Saved outfit: ' + n), ...h.nextPlanned.map(p => 'Planned ' + shortDate(p.date) + (p.label ? ' · ' + p.label : ''))]);
+
+    $('detail-modal').classList.remove('hidden');
+    ModalDialogs.open($('detail-modal'), {
+        initialFocus: $('detail-edit-btn'),
+        returnTo: () => cardForItem(itemId) || document.querySelector('.nav-btn[data-tab="closet-view"]')
+    });
+}
+function closeDetailModal() {
+    const modal = document.getElementById('detail-modal');
+    if (modal.classList.contains('hidden')) return;
+    modal.classList.add('hidden');
+    ModalDialogs.close(modal);
+    detailItemId = null;
+}
+
 function closeEditModal() {
     editOtherColors = [];
     colorsTouched = false;
@@ -779,7 +909,11 @@ async function saveEditModal() {
 // (with anything typed in it) stays open.
 async function deleteEditingItem() {
     if (!currentEditingItemId) return;
-    const id = currentEditingItemId;
+    return deletePiece(currentEditingItemId, 'edit');
+}
+
+// from: 'edit' (the Edit window is open) or 'detail' (the read-only window is).
+async function deletePiece(id, from) {
     const item = liveCloset.find(i => i.id === id);
     if (!item) return;
 
@@ -790,12 +924,16 @@ async function deleteEditingItem() {
         message: text.message,
         details: text.details,
         note: 'This can’t be undone.',
-        confirmLabel: 'Delete item'
+        confirmLabel: 'Delete piece'
     });
     if (!sure) return;
-    if (currentEditingItemId !== id) return;      // the popup was closed in the meantime
-
-    closeEditModal();
+    if (from === 'edit') {
+        if (currentEditingItemId !== id) return;      // the popup was closed in the meantime
+        closeEditModal();
+    } else {
+        if (detailItemId !== id) return;
+        closeDetailModal();
+    }
     try {
         await Store.deleteClosetItem(id);
         await Store.removeItemFromSchedule(id);

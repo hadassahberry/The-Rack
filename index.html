@@ -204,10 +204,10 @@
                 <h2>Your closet</h2>
                 <div class="closet-header-controls">
                     <select id="season-filter" class="filter-dropdown" aria-label="Filter by season">
-                        <option value="all">All seasons</option>
-                        <option value="summer">Summer</option>
-                        <option value="winter">Winter</option>
-                        <option value="all-season">All-season</option>
+                        <option value="all">Any season</option>
+                        <option value="summer">Summer (and all-season)</option>
+                        <option value="winter">Winter (and all-season)</option>
+                        <option value="all-season">All-season only</option>
                     </select>
                     <button type="button" class="primary-btn build-trigger" aria-controls="build-bar" aria-expanded="false" title="Pick pieces and save them together as an outfit you can reuse on any day">New saved outfit</button>
                 </div>
@@ -222,8 +222,20 @@
             <!-- Where an item edit is still saving, or failed, after its window was closed (js/save-state.js). -->
             <p id="closet-save-status" class="save-status hidden" role="status" aria-live="polite"></p>
 
+            <!-- Find, count and order the pieces (js/closet.js). -->
+            <div class="closet-find">
+                <input type="search" id="closet-search" class="closet-search" placeholder="Search by name, color or kind" aria-label="Search your closet" autocomplete="off">
+                <label class="closet-sort-label" for="closet-sort">Sort</label>
+                <select id="closet-sort" class="filter-dropdown">
+                    <option value="default">Order added</option>
+                    <option value="name">Name, A to Z</option>
+                    <option value="category">Kind of piece, head to toe</option>
+                </select>
+            </div>
+            <p id="closet-count" class="setting-hint closet-count" role="status" aria-live="polite"></p>
+
             <div class="category-tabs" id="category-tabs">
-                <button class="tab-btn active" data-category="all">All</button>
+                <button class="tab-btn active" data-category="all">All pieces</button>
                 <button class="tab-btn" data-category="tops">Tops</button>
                 <button class="tab-btn" data-category="bottoms">Bottoms</button>
                 <button class="tab-btn" data-category="outerwear">Outerwear</button>
@@ -741,11 +753,34 @@
         </div>
     </div>
 
+    <!-- A piece's details, read-only first: how it looks, when it was worn, what uses it. Edit opens the form below (js/closet.js). -->
+    <div id="detail-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+        <div class="modal-content detail-content">
+            <div class="modal-header-row">
+                <h3 id="detail-title">Piece</h3>
+                <button type="button" id="detail-close-btn" class="modal-close-btn" aria-label="Close">&times;</button>
+            </div>
+            <img id="detail-img" class="detail-img" src="" alt="">
+            <dl id="detail-facts" class="detail-facts"></dl>
+            <h4 class="detail-subhead">Worn</h4>
+            <p id="detail-worn" class="detail-text"></p>
+            <ul id="detail-worn-list" class="detail-list"></ul>
+            <h4 class="detail-subhead">Used in</h4>
+            <p id="detail-used" class="detail-text"></p>
+            <ul id="detail-used-list" class="detail-list"></ul>
+            <div class="modal-actions detail-actions">
+                <button type="button" id="detail-edit-btn" class="primary-btn">Edit</button>
+                <button type="button" id="detail-close2-btn" class="secondary-btn">Close</button>
+                <button type="button" id="detail-delete-btn" class="danger-outline-btn">Delete&hellip;</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Edit Modal -->
     <div id="edit-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
         <div class="modal-content">
             <div class="modal-header-row">
-                <h3 id="edit-modal-title">Edit item details</h3>
+                <h3 id="edit-modal-title">Edit piece details</h3>
                 <button type="button" id="edit-close-btn" class="modal-close-btn" aria-label="Close without saving">&times;</button>
             </div>
             <!-- Choose what part of the photo shows: drag to move, zoom to focus on one piece. -->
@@ -758,7 +793,7 @@
                 <input type="range" id="crop-zoom" min="100" max="400" value="100" step="1">
             </div>
             <p class="setting-hint crop-hint">Drag the photo to choose what shows. Zoom in to focus on one piece, like just the shirt.</p>
-            <label for="modal-name">Item name</label>
+            <label for="modal-name">Name</label>
             <input type="text" id="modal-name">
             <label for="modal-category">Category</label>
             <select id="modal-category">
@@ -872,7 +907,7 @@
             </div>
             <!-- Kept apart from Save on purpose. -->
             <div class="modal-danger-zone">
-                <button id="delete-item-btn" class="danger-outline-btn" type="button">Delete this item&hellip;</button>
+                <button id="delete-item-btn" class="danger-outline-btn" type="button">Delete this piece&hellip;</button>
             </div>
         </div>
     </div>
@@ -922,6 +957,7 @@
     <script src="js/features.js"></script>
     <script src="js/help-content.js"></script>
     <script src="js/item-name.js"></script>
+    <script src="js/piece-detail.js"></script>
     <script src="js/category-guess.js"></script>
     <script src="js/link-import.js"></script>
     <script src="js/welcome.js"></script>
