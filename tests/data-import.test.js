@@ -43,7 +43,7 @@ check('Delete my account stays off until a password is typed', () => {
     assert(/class="danger-outline-btn" type="button">Delete account/.test(html) && /class="danger-outline-btn" type="button">Clear my closet/.test(html));
 });
 check('every deletion offers Undo for several seconds', () => {
-    assert(/UNDO_TOAST_MS = 8000/.test(toast));
+    assert(/UNDO_TOAST_MS = 4000/.test(toast));
     assert(/showUndoToast\(`Deleted “\$\{item\.name\}”\.`/.test(read('js/closet.js')));
     assert(/showUndoToast\(`Deleted the saved outfit/.test(read('js/closet.js')));
     assert(/showUndoToast\(`Deleted the trip/.test(read('js/trips.js')));

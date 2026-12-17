@@ -86,7 +86,7 @@
         <div class="header-actions">
             <button id="tag-queue-btn" class="tag-pill hidden" title="Pick the kind, season and occasion for each new piece, one after another">0 pieces to tag</button>
             <div class="add-menu" id="add-menu">
-                <button id="add-clothes-btn" class="upload-btn" type="button" aria-haspopup="menu" aria-expanded="false">+ Add clothes &#9662;</button>
+                <button id="add-clothes-btn" class="upload-btn" type="button" aria-haspopup="menu" aria-expanded="false">Add clothes &#9662;</button>
                 <div id="add-menu-list" class="add-menu-list hidden" role="menu">
                     <button id="menu-upload-btn" type="button" role="menuitem">Upload photos</button>
                     <button id="menu-camera-btn" type="button" role="menuitem">Take a photo</button>
@@ -101,7 +101,6 @@
                  It says "Help" in words (the "?" is decoration), so nobody has to guess what the icon is for. -->
             <div class="add-menu help-menu" id="help-menu">
                 <button id="help-btn" class="help-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="help-menu-list" aria-label="Help" title="Help">
-                    <span class="help-btn-mark" aria-hidden="true">?</span>
                     <span class="help-btn-text">Help</span>
                 </button>
                 <div id="help-menu-list" class="add-menu-list hidden" role="menu">
@@ -135,8 +134,6 @@
                             <button id="prev-month-btn" class="month-arrow" aria-label="Previous month">&lsaquo;</button>
                             <button id="next-month-btn" class="month-arrow" aria-label="Next month">&rsaquo;</button>
                             <button id="today-btn" class="today-btn" type="button" aria-label="Go to today">Today</button>
-                            <button id="jump-btn" class="today-btn" type="button" aria-expanded="false" aria-controls="jump-row">Jump to&hellip;</button>
-                            <button type="button" class="view-help-btn planner-help-btn" aria-label="About this screen" aria-pressed="false">?</button>
                             <button id="trip-back-btn" class="today-btn trip-back-btn hidden" type="button">&larr; Back to trip</button>
                             <div class="month-title-block" aria-live="polite">
                                 <h2 id="month-label">Month Year</h2>
@@ -161,14 +158,6 @@
                         <label class="chip-check"><input type="checkbox" data-popt="holidays" checked><span>Holidays</span></label>
                         <label class="chip-check"><input type="checkbox" data-popt="activity" checked><span>Activity</span></label>
                         <label class="chip-check"><input type="checkbox" data-popt="photos" checked><span>Photos</span></label>
-                    </div>
-
-                    <!-- Go straight to any month and year (js/calendar.js). -->
-                    <div id="jump-row" class="jump-row hidden">
-                        <label>Month <select id="jump-month"></select></label>
-                        <label>Year <input type="number" id="jump-year" min="2000" max="2100" inputmode="numeric"></label>
-                        <button type="button" id="jump-go" class="primary-btn">Go</button>
-                        <button type="button" id="jump-cancel" class="link-btn">Cancel</button>
                     </div>
 
                     <div class="calendar-hint-row">
@@ -223,7 +212,7 @@
                     <p id="worn-explainer" class="setting-hint worn-explainer tip hidden" data-tip="worn"><strong>Worn</strong> counts in Wear stats.</p>
                     <!-- Past days only: an outfit added to a day that has passed starts as worn, unless this is off. -->
                     <label id="past-worn-row" class="past-worn-row hidden"><input type="checkbox" id="past-worn-default" checked> Mark outfits I add to this past day as worn</label>
-                    <button id="add-outfit-btn" class="link-btn add-outfit-btn" type="button">+ Add an outfit</button>
+                    <button id="add-outfit-btn" class="link-btn add-outfit-btn" type="button">Add an outfit</button>
                     <!-- Suggestions built only from pieces you own (js/outfit-suggest.js); nothing is added until you press Use this outfit. -->
                     <button id="help-choose-btn" class="secondary-btn help-choose-btn" type="button" aria-controls="choose-panel">Help me choose</button>
                     <div id="choose-panel" class="choose-panel hidden" role="region" aria-live="polite"></div>
@@ -262,7 +251,7 @@
         <!-- Closet View -->
         <section id="closet-view" class="view-section" data-closet-mode="pieces">
             <div class="closet-header-actions">
-                <h2>Your closet <button type="button" class="view-help-btn" aria-label="About this screen" aria-pressed="false">?</button></h2>
+                <h2>Your closet</h2>
                 <div class="closet-header-controls">
                     <select id="season-filter" class="filter-dropdown" aria-label="Filter by season">
                         <option value="all">Show every season</option>
@@ -403,7 +392,6 @@
             <div class="trips-header">
                 <h2>Trips</h2>
                 <button type="button" id="trip-add-btn" class="primary-btn">Add trip</button>
-                <button type="button" class="view-help-btn" aria-label="About this screen" aria-pressed="false">?</button>
             </div>
             <p class="setting-hint tip" data-tip="trips-intro">Weather is the destination’s forecast.</p>
             <p id="trip-notice" class="setting-hint hidden" role="status"></p>
@@ -454,7 +442,7 @@
 
         <!-- Analytics / Wear stats view -->
         <section id="analytics-view" class="view-section">
-            <div class="trips-header"><h2>Wear stats</h2><button type="button" class="view-help-btn" aria-label="About this screen" aria-pressed="false">?</button></div>
+            <div class="trips-header"><h2>Wear stats</h2></div>
             <p class="setting-hint tip" data-tip="wear-intro">Only outfits marked as worn count.</p>
             <div class="wear-range" role="group" aria-label="Time range for wear stats">
                 <button type="button" class="tab-btn" data-range="30" aria-pressed="false">Last 30 days</button>
@@ -519,7 +507,7 @@
         <!-- Settings View -->
         <section id="settings-view" class="view-section">
             <div class="settings-page">
-                <h2>Settings <button type="button" class="view-help-btn" aria-label="About this screen" aria-pressed="false">?</button></h2>
+                <h2>Settings</h2>
                 <input type="search" id="settings-search" class="settings-search" placeholder="Search settings" aria-label="Search settings" autocomplete="off">
                 <!-- Settings save as you change them: Saving... / Saved / Couldn't save - try again. -->
                 <p id="settings-save-status" class="save-status settings-save-status hidden" role="status" aria-live="polite"></p>
@@ -534,7 +522,6 @@
                     <p id="location-hint" class="setting-hint"></p>
                     <div class="location-search-row">
                         <div class="location-pill">
-                            <span class="pin-icon" aria-hidden="true">📍</span>
                             <input type="text" id="city-input" placeholder="City, e.g. Chicago or Jerusalem" aria-label="City" autocomplete="off" aria-describedby="city-help">
                         </div>
                         <button id="city-search-btn" class="primary-btn" type="button">Save city</button>
@@ -785,14 +772,12 @@
                         <span aria-hidden="true">&middot;</span>
                         <a href="delete-account.html">How to delete your account</a>
                     </p>
+                    <p id="app-credits" class="app-credits"></p>
                 </div>
             </div>
         </section>
     </main>
 
-    <footer class="app-footer">
-        <p id="app-credits" class="app-credits"></p>
-    </footer>
     </div>
 
     <!-- Clear Closet Modal -->
@@ -903,7 +888,7 @@
                 <p class="first-run-lead">Pick a kind and a <strong>color</strong> (<span class="required-mark">*</span> needed). The rest is optional. About 5&ndash;8 pieces works well; any number is fine.</p>
                 <p class="first-run-message builder-message hidden" role="alert"></p>
                 <div id="starter-rows" class="starter-rows"></div>
-                <button type="button" id="starter-add-row-btn" class="link-btn">+ Add another piece</button>
+                <button type="button" id="starter-add-row-btn" class="link-btn">Add another piece</button>
                 <p id="starter-count" class="setting-hint" aria-live="polite"></p>
                 <div class="modal-actions">
                     <button type="button" id="starter-save-btn" class="primary-btn">Add to my closet</button>
@@ -1181,7 +1166,7 @@
             <!-- A piece can have more than one color (the blue in a tan-and-blue stripe). Help me choose checks that a solid piece goes with every one. -->
             <span id="modal-other-colors-label" class="modal-label">Other colors in this piece (optional)</span>
             <div id="modal-other-colors" class="other-colors" role="group" aria-labelledby="modal-other-colors-label"></div>
-            <button type="button" id="modal-add-color-btn" class="link-btn other-colors-add">+ Add another color</button>
+            <button type="button" id="modal-add-color-btn" class="link-btn other-colors-add">Add another color</button>
             <p id="modal-colors-note" class="category-note hidden" role="status"></p>
             <p id="modal-colors-hint" class="setting-hint tip" data-tip="colors">Used to match solids with patterns.</p>
             <!-- Used when Help me choose scores how patterns go together. A piece with no pattern saved is "Unknown": it is never treated as solid. -->
@@ -1205,7 +1190,7 @@
             <p id="modal-pattern-hint" class="setting-hint tip" data-tip="pattern">Two bold patterns rank lower.</p>
             <details id="modal-care" class="modal-details">
                 <summary>Brand, size, price, notes and more (optional)</summary>
-                <label class="chip-check detail-favorite"><input type="checkbox" id="modal-favorite"><span>★ Favorite</span></label>
+                <label class="chip-check detail-favorite"><input type="checkbox" id="modal-favorite"><span>Favorite</span></label>
                 <span id="modal-also-seasons-label" class="modal-label">Also works in</span>
                 <div id="modal-also-seasons" class="also-occasions" role="group" aria-labelledby="modal-also-seasons-label"></div>
                 <label for="modal-storage">Stored in</label>

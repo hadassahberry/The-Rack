@@ -59,9 +59,9 @@ check('past days: outfits start as worn (with a switch); the window says "Log wh
     const c = read('js/calendar.js');
     assert(/const isPastDay = \(dateKey\) => dateKey < isoDateKey\(new Date\(\)\)/.test(c));
     assert((c.match(/\.\.\.newOutfitExtras\(\)/g) || []).length >= 3, 'every place an outfit is created uses it');
-    assert(/Log what you wore/.test(c) && /'Worn on'/.test(c) && /Nothing logged for this day yet/.test(c) && /\+ Log an outfit/.test(c));
+    assert(/Log what you wore/.test(c) && /'Worn on'/.test(c) && /Nothing logged for this day yet/.test(c) && /'Log an outfit'/.test(c));
     assert(/getFullYear\(\) === new Date\(\)\.getFullYear\(\)/.test(c) && /aria-labelledby', 'planning-eyebrow planning-date'/.test(c));
-    for (const id of ['past-worn-default', 'past-worn-row', 'planning-eyebrow', 'jump-btn', 'jump-row', 'jump-month', 'jump-year', 'jump-go']) assert(idsInPage.has(id), id);
+    for (const id of ['past-worn-default', 'past-worn-row', 'planning-eyebrow', ]) assert(idsInPage.has(id), id);
     assert(/cell-worn-tick/.test(c), 'a worn outfit shows a check on the grid');
 });
 

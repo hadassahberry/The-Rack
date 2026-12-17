@@ -1,6 +1,6 @@
 // One small message at the bottom of the screen with an Undo button, for every deletion (a piece, a saved outfit, a trip, a planned outfit).
 // It stays long enough to read and press (UNDO_TOAST_MS), pauses while the pointer or keyboard focus is on it, and a new one replaces it.
-const UNDO_TOAST_MS = 8000;
+const UNDO_TOAST_MS = 4000;
 let undoToastTimer = null;
 let undoToastEl = null;
 
@@ -53,3 +53,7 @@ function showUndoToast(message, onUndo, { ms = UNDO_TOAST_MS, actionLabel = 'Und
 }
 
 if (typeof module !== 'undefined') module.exports = { UNDO_TOAST_MS };
+
+
+// A message belongs to the screen it was made on: moving to another section closes it.
+if (typeof document !== 'undefined') document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.nav-btn')) hideUndoToast(); });

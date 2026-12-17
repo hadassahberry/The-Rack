@@ -102,9 +102,9 @@ check('trips: each message sits under its own field, and places appear as you ty
 });
 
 // ================= 7. add without a photo =================
-check('the + Add clothes menu has Add without a photo, which opens the starter form', () => {
+check('the Add clothes menu has Add without a photo, which opens the starter form', () => {
     assert(/id="menu-nophoto-btn"[^>]*>Add without a photo</.test(html));
-    assert(/menu-nophoto-btn'\)\.addEventListener\('click'[\s\S]{0,120}FirstRun\.start\('starter'\)/.test(read('js/closet.js')));
+    assert(/menu-nophoto-btn'\)\.addEventListener\('click'[\s\S]{0,120}FirstRun\.start\('starter', \{ menu: true \}\)/.test(read('js/closet.js')));
 });
 
 // ================= 8. starter form =================
@@ -233,7 +233,7 @@ check('a card opens the read-only details first; Edit and Delete are there; Save
 // ================= 14. orphan signals =================
 check('trash and close icons have words or tooltips, the help "?" has the word Help, and the month keeps its row height', () => {
     const cal = read('js/calendar.js'), css = read('css/components.css');
-    assert(/remove\.title = 'Remove this outfit from this day'/.test(cal) && /trashLabel\.textContent = 'Remove'/.test(cal));
+    assert(/remove\.title = 'Remove this outfit from this day'/.test(cal) && /remove\.textContent = 'Remove'/.test(cal));
     assert(/title="Delete this saved outfit"/.test(read('js/closet.js')));
     assert(/x\.title = 'Remove from this outfit'/.test(cal));
     assert(/\.month-grid\.view-month \{ --stack: 96px/.test(css), 'a planned outfit no longer stretches its month row');

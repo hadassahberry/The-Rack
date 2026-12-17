@@ -12,7 +12,7 @@ check('tips: shown twice, then retired; a bad stored count counts as zero', () =
 });
 check('tips: a master switch in Settings, a ? on the long screens, and no sentence-long hints left in the page', () => {
     assert(/id="pref-tips"/.test(html) && /Show tips and explanations/.test(html) && /showTips: true/.test(read('js/state.js')));
-    assert((html.match(/view-help-btn/g) || []).length >= 4);
+    assert((html.match(/view-help-btn/g) || []).length === 0, 'no per-screen ? buttons: the Settings switch and Help cover them');
     assert(/body\.tips-off \.tip/.test(read('css/components.css')));
     const hints = [...html.matchAll(/<p[^>]*class="[^"]*(?:setting-hint|empty)[^"]*"[^>]*>([^<]{90,})</g)].map(m => m[1]);
     assert.strictEqual(hints.length, 0, 'long hints: ' + hints.join(' | ').slice(0, 300));

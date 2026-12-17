@@ -103,29 +103,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     document.getElementById('past-worn-default').addEventListener('change', (e) => { pastWornDefault = e.target.checked; });
 
-    // Jump to any month and year.
-    const jumpRow = document.getElementById('jump-row'), jumpBtn = document.getElementById('jump-btn');
-    const jumpMonth = document.getElementById('jump-month'), jumpYear = document.getElementById('jump-year');
-    MONTH_NAMES.forEach((name, i) => { const o = document.createElement('option'); o.value = String(i); o.textContent = name; jumpMonth.appendChild(o); });
-    const setJumpOpen = (open) => {
-        jumpRow.classList.toggle('hidden', !open);
-        jumpBtn.setAttribute('aria-expanded', String(open));
-        if (open) { jumpMonth.value = String(anchorDate.getMonth()); jumpYear.value = String(anchorDate.getFullYear()); jumpMonth.focus(); }
-    };
-    jumpBtn.addEventListener('click', () => setJumpOpen(jumpRow.classList.contains('hidden')));
-    document.getElementById('jump-cancel').addEventListener('click', () => { setJumpOpen(false); jumpBtn.focus(); });
-    document.getElementById('jump-go').addEventListener('click', async () => {
-        const year = Number(jumpYear.value);
-        if (!Number.isInteger(year) || year < 2000 || year > 2100) { jumpYear.setAttribute('aria-invalid', 'true'); jumpYear.focus(); return; }
-        jumpYear.removeAttribute('aria-invalid');
-        anchorDate = new Date(year, Number(jumpMonth.value), 1);
-        setJumpOpen(false);
-        renderCalendar();
-        await refreshHolidaysForView(Store.getLocation());
-        renderCalendar();
-    });
-    jumpRow.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); document.getElementById('jump-go').click(); } else if (e.key === 'Escape') { e.stopPropagation(); setJumpOpen(false); jumpBtn.focus(); } });
-
     window.waitForAuth().then(initCalendarLiveData);
 
     renderCalendar();
@@ -165,7 +142,7 @@ function describeCalendarDefaults(prefs, location, unit) {
 function renderCalendarKey() {
     const ul = document.getElementById('calendar-key-list');
     if (!ul || ul.children.length || typeof CALENDAR_KEY_ROWS === 'undefined') return;
-    const glyphs = { 'key-weather': '☀', 'key-candle': '🕯', 'key-trip': '✈', 'key-worn': '✓', 'key-note': 'Aa' };
+    const glyphs = { 'key-weather': '☀', 'key-candle': '🕯', 'key-trip': '', 'key-worn': '✓', 'key-note': 'Aa' };
     CALENDAR_KEY_ROWS.forEach(r => {
         const li = document.createElement('li');
         const sw = document.createElement('span');
@@ -658,7 +635,7 @@ function renderCalendarGrid() {
         const weatherBadge = weather
             ? `<span class="cell-weather">${weatherInfo(weather.code, weather.high).icon} ${formatTemp(weather.high, true)}</span>` : '';
         const tripLabel = tripDay
-            ? `<span class="cell-trip" title="On a trip to ${escapeHtml(tripDay.trip.destination.label)}">✈ <span class="cell-trip-name">${escapeHtml(tripDay.trip.destination.name)}</span></span>` : '';
+            ? `<span class="cell-trip" title="On a trip to ${escapeHtml(tripDay.trip.destination.label)}"><span class="cell-trip-name">${escapeHtml(tripDay.trip.destination.name)}</span></span>` : '';
         cell.innerHTML = `
             ${tripLabel}
             ${holidayLabel}
@@ -668,7 +645,7 @@ function renderCalendarGrid() {
                 ${weatherBadge}
             </span>
             ${candleLabel}
-            <span class="cell-add" aria-hidden="true">+</span>
+            ${(plannerOutfits[dateKey] || []).length ? '' : '<span class="cell-add" aria-hidden="true">+</span>'}
         `;
         // Holiday names from the other calendars (built as elements: some come
         // from the network) and the Hijri date.
@@ -1077,7 +1054,7 @@ function buildOutfitCard({ outfit, isActive, multiple = false, ctx, autoLabel, c
         worn.type = 'button';
         worn.className = 'worn-toggle' + (outfit.worn ? ' is-worn' : '');
         worn.setAttribute('aria-pressed', String(!!outfit.worn));
-        worn.textContent = outfit.worn ? '✓ Worn' : 'Mark as worn';
+        worn.textContent = outfit.worn ? 'Worn' : 'Mark as worn';
         // What it does, where the button is: only worn outfits count in Wear stats (planning alone doesn't).
         worn.title = outfit.worn ? 'Marked as worn: counted in your Wear stats. Press to undo.' : 'Adds this outfit to your Wear stats. Planning alone doesn’t count.';
         worn.setAttribute('aria-describedby', 'worn-explainer');
@@ -1096,14 +1073,7 @@ function buildOutfitCard({ outfit, isActive, multiple = false, ctx, autoLabel, c
     remove.className = 'outfit-delete';
     remove.setAttribute('aria-label', 'Remove this outfit');
     remove.title = 'Remove this outfit from this day';
-    const trash = document.createElement('span');
-    trash.setAttribute('aria-hidden', 'true');
-    trash.textContent = '🗑️';
-    const trashLabel = document.createElement('span');
-    trashLabel.className = 'icon-label';
-    trashLabel.setAttribute('aria-hidden', 'true');
-    trashLabel.textContent = 'Remove';
-    remove.append(trash, trashLabel);
+    remove.textContent = 'Remove';
     remove.addEventListener('click', async () => {
         // An empty outfit with no activity has nothing in it to lose: remove it straight away.
         const hasContent = outfit.itemIds.length > 0 || !!outfit.label;
@@ -1286,7 +1256,7 @@ function renderOutfitCards(prefs, location, labelOf) {
             chips: suggestions.slice(0, 5)
         }));
     });
-    addBtn.textContent = isPastDay(selectedDateKey) ? (outfits.length ? '+ Log another outfit' : '+ Log an outfit') : (outfits.length ? '+ Add another outfit' : '+ Add an outfit');
+    addBtn.textContent = isPastDay(selectedDateKey) ? (outfits.length ? 'Log another outfit' : 'Log an outfit') : (outfits.length ? 'Add another outfit' : 'Add an outfit');
     const heading = document.getElementById('piece-picker-heading');
     if (heading) heading.textContent = outfits.length > 1 ? 'Pick pieces to add to the outfit marked “Adding pieces here”' : 'Pick pieces for the outfit above';
 }
@@ -1456,7 +1426,7 @@ function renderPicker() {
             pill.classList.add('is-planned');
             const tag = document.createElement('span');
             tag.className = 'pill-planned';
-            tag.textContent = '✓ Planned';
+            tag.textContent = 'Planned';
             pill.appendChild(tag);
             pill.setAttribute('aria-label', `${saved.name} (already planned on this day)`);
         }
@@ -1597,12 +1567,13 @@ function renderPlanningPanel() {
     const tripLine = document.getElementById('planning-trip');
     if (tripLine) {
         tripLine.classList.toggle('hidden', !tripDay);
-        tripLine.textContent = tripDay ? `✈ On your trip to ${tripDay.trip.destination.label} (${tripRangeLabel(tripDay.trip.start, tripDay.trip.end, isoDateKey(new Date()))}). The weather here is for ${tripDay.trip.destination.name}, not home.` : '';
+        tripLine.textContent = tripDay ? `On your trip to ${tripDay.trip.destination.label} (${tripRangeLabel(tripDay.trip.start, tripDay.trip.end, isoDateKey(new Date()))}). The weather here is for ${tripDay.trip.destination.name}, not home.` : '';
     }
     const { avail, forecast: weather } = tripDay ? tripDay : weatherFor(selectedDateKey, weatherMap, isoDateKey(new Date()));
     // (the place is named: "53°F" alone doesn't say where)
     const weatherPlace = tripDay ? tripDay.trip.destination.name : (location && location.city) || '';
-    weatherLine.textContent = weather ? `${weatherInfo(weather.code, weather.high).icon} ${formatTemp(weather.high, true)} · ${weatherInfo(weather.code, weather.high).label}${weatherPlace ? ' · ' + weatherPlace : ''}` : '';
+    weatherLine.textContent = weather ? `${weatherInfo(weather.code, weather.high).icon} ${formatTemp(weather.high, true)}${weatherPlace ? ' · ' + weatherPlace : ''}` : '';
+    weatherLine.title = weather ? weatherInfo(weather.code, weather.high).label : '';
     weatherLine.classList.toggle('hidden', !weather);
 
     let noteText = '';

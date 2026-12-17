@@ -57,7 +57,7 @@ const CALENDAR_KEY_ROWS = [
     { swatch: 'key-note', text: 'Christian and Islamic holidays: colored text on the day, in Settings → Calendars.' },
     { swatch: 'key-weather', text: 'Weather icon and the day’s high, in your chosen unit (°F or °C).' },
     { swatch: 'key-candle', text: '🕯 Candle-lighting time.' },
-    { swatch: 'key-trip', text: '✈ A day of a trip: the weather shown is the destination’s.' },
+    { swatch: 'key-trip', text: 'A day of a trip: the weather shown is the destination’s.' },
     { swatch: 'key-worn', text: '✓ An outfit you marked as worn. A day with only plans has no checkmark.' }
 ];
 

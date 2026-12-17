@@ -2336,7 +2336,7 @@ input[aria-invalid], select[aria-invalid] { border-color: var(--accent-pink) !im
 
 /* Help me choose looks like the button it is (it used to read as a grey, disabled bar) */
 .help-choose-btn { background: var(--surface); color: var(--primary); border: 2px solid var(--primary); border-radius: 999px; padding: 9px 18px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
-.help-choose-btn::before { content: "✨ "; }
+
 .help-choose-btn:hover, .help-choose-btn:focus-visible { background: var(--primary); color: #fff; }
 .help-choose-btn[aria-expanded="true"] { background: var(--lavender); }
 .choose-assumptions { color: var(--text-main); }
@@ -2694,3 +2694,15 @@ html.colorblind .month-cell.in-trip .cell-trip { font-weight: 700; }
     #analytics-view.active { max-width: 1040px; margin: 0 auto; }
 }
 .help-search { width: 100%; box-sizing: border-box; margin: 10px 0 0; padding: 10px 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text-main); font: inherit; }
+
+
+/* Dark mode: drawn pieces sit on the card's own dark tile, and any older cream-background drawing is toned down. */
+html[data-theme="dark"] img[src^="data:image/svg+xml"] { filter: brightness(0.82) contrast(1.05); }
+html[data-theme="dark"] .closet-card, html[data-theme="dark"] .piece-card-photo { background: var(--surface-2); }
+html[data-theme="dark"] input.switch:not(:checked) { background: #6b5a60; }
+html[data-theme="dark"] input.switch:not(:checked)::after { background: var(--text-main); }
+html[data-theme="dark"] .color-dot { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.55); }
+html[data-theme="dark"] .brand-logo { filter: brightness(0) invert(0.9) sepia(0.2); }
+
+
+@media (max-width: 640px) { .undo-toast { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); } }

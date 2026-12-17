@@ -390,7 +390,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // No photo at all: pick a kind and a color and the piece is drawn for you (the same form as the first-run starter closet).
     document.getElementById('menu-nophoto-btn').addEventListener('click', () => {
         setAddMenuOpen(false);
-        if (typeof FirstRun !== 'undefined') FirstRun.start('starter');
+        if (typeof FirstRun !== 'undefined') FirstRun.start('starter', { menu: true });
     });
     // "Add from a link" only appears once the server function behind it is set up (js/features.js).
     const linkBtn = document.getElementById('menu-link-btn');
@@ -664,6 +664,7 @@ function renderCloset() {
     }
 
     const wearInfo = (cardInfo.lastWorn || cardInfo.wearCount) ? wearSummary(typeof plannerOutfits !== 'undefined' ? plannerOutfits : {}) : {};
+    const anyWorn = Object.keys(wearInfo).length > 0;       // when nothing has been worn yet, "never worn" on every card says nothing
     filtered.forEach(item => {
         const card = document.createElement('div');
         card.className = 'closet-card';
@@ -674,17 +675,18 @@ function renderCloset() {
             <div class="closet-card-info">
                 <div class="closet-card-header-row">
                     <span class="color-dot" style="background:${item.color || '#ccc'}"></span>${otherColorDots(item)}
-                    <span class="closet-card-name">${item.favorite === true ? '<span class="fav-star" title="Favorite" aria-hidden="true">★</span> ' : ''}${escapeHtml(item.name)}</span>
+                    <span class="closet-card-name">${escapeHtml(item.name)}</span>
                 </div>
                 <button type="button" class="name-more hidden" tabindex="-1" aria-hidden="true">Show full name</button>
                 <div class="tags-row">
                     ${buildMode ? `<span class="badge badge-category">${escapeHtml(item.category)}</span>` : ''}
                     ${item.demo === true ? '<span class="badge badge-demo" title="A sample piece. Remove all demo pieces with one button above.">Demo</span>' : ''}
+                    ${item.favorite === true ? '<span class="badge badge-fav">Favorite</span>' : ''}
                     <span class="badge">${item.occasion}</span>
                     <span class="badge">${item.season}</span>
                     ${itemStatus(item) !== 'ready' && (cardInfo.laundry || itemStatus(item) === 'archived') ? `<span class="badge badge-status">${itemStatus(item) === 'laundry' ? 'in the laundry' : 'archived'}</span>` : ''}
                     ${cardInfo.wearCount ? `<span class="badge">worn ${(wearInfo[item.id] || { count: 0 }).count}×</span>` : ''}
-                    ${cardInfo.lastWorn ? `<span class="badge">${(wearInfo[item.id] || {}).last ? 'last worn ' + shortDate(wearInfo[item.id].last) : 'never worn'}</span>` : ''}
+                    ${cardInfo.lastWorn && ((wearInfo[item.id] || {}).last || anyWorn) ? `<span class="badge">${(wearInfo[item.id] || {}).last ? 'last worn ' + shortDate(wearInfo[item.id].last) : 'never worn'}</span>` : ''}
                     ${!item.tagged && item.categoryGuess ? `<span class="badge badge-guess" title="Guessed from the name. Open the piece and save it to confirm.">guessed: ${escapeHtml(item.category)}</span>` : ''}
                     ${!item.tagged ? '<span class="badge badge-untagged">needs tagging</span>' : ''}
                 </div>
@@ -704,7 +706,6 @@ function renderCloset() {
         if (buildMode) {
             // Building an outfit: the card is a checkbox. Tapping, Space or Enter selects it.
             card.classList.add('selectable');
-            card.insertAdjacentHTML('afterbegin', '<span class="select-mark" aria-hidden="true">✓</span>');
             card.setAttribute('role', 'checkbox');
             card.setAttribute('aria-label', `${item.name}, ${item.category}, ${item.occasion}`);
             setCardSelected(card, outfitBuilderSelectedIds.includes(item.id));
@@ -1823,7 +1824,7 @@ function renderSavedOutfitsList() {
             <div class="saved-outfit-thumbs" aria-hidden="true">${thumbs}</div>
             <button type="button" class="saved-outfit-open" data-outfit-open="${escapeHtml(outfit.id)}" aria-label="Open saved outfit ${escapeHtml(outfit.name)}">${escapeHtml(outfit.name)}</button>
             <span class="sr-only saved-outfit-pieces"></span>
-            <button type="button" class="pin-btn" aria-pressed="${outfit.pinned === true}" aria-label="${outfit.pinned === true ? 'Unpin' : 'Pin'} ${escapeHtml(outfit.name)}" title="${outfit.pinned === true ? 'Unpin' : 'Pin to the top'}"><span aria-hidden="true">${outfit.pinned === true ? '★' : '☆'}</span></button>
+            <button type="button" class="pin-btn" aria-pressed="${outfit.pinned === true}" aria-label="${outfit.pinned === true ? 'Unpin' : 'Pin'} ${escapeHtml(outfit.name)}" title="${outfit.pinned === true ? 'Unpin' : 'Pin to the top'}"><span aria-hidden="true">${outfit.pinned === true ? 'Pinned' : 'Pin'}</span></button>
             <button class="edit-icon-btn" type="button" aria-label="Delete saved outfit ${escapeHtml(outfit.name)}" title="Delete this saved outfit" data-outfit-id="${escapeHtml(outfit.id)}"><span aria-hidden="true">🗑️</span> <span class="icon-label" aria-hidden="true">Delete</span></button>
         `;
         card.querySelector('.saved-outfit-pieces').textContent = outfitPiecesSummary(pieces.map(i => i.name));

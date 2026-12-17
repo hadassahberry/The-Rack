@@ -58,9 +58,9 @@ function placeholderImage({ category, color, demo = false }) {
         '<feFlood flood-color="#2b2323" flood-opacity="0.55"/><feComposite in2="grow" operator="in" result="edge"/>' +
         '<feFlood flood-color="' + fill + '"/><feComposite in2="SourceAlpha" operator="in" result="shape"/>' +
         '<feMerge><feMergeNode in="edge"/><feMergeNode in="shape"/></feMerge></filter>';
-    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><defs>' + recolor + '</defs><rect width="300" height="300" fill="#faf3ee"/>' + band +
-        '<text x="150" y="196" text-anchor="middle" font-size="124" filter="url(#c)">' + (PLACEHOLDER_EMOJI[category] || '👚') + '</text>' +
-        '<rect y="262" width="300" height="38" fill="' + fill + '"/><rect y="262" width="300" height="2" fill="#2b2323" fill-opacity="0.25"/></svg>';
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><defs>' + recolor + '</defs>' + band +
+        '<text x="150" y="206" text-anchor="middle" font-size="124" filter="url(#c)">' + (PLACEHOLDER_EMOJI[category] || '👚') + '</text>' +
+        '</svg>';
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 }
 

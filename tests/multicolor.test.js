@@ -255,7 +255,7 @@ const html = read('index.html'), closet = read('js/closet.js');
 check('the editor has the other-colors area: a list, an Add button, a suggestion note and a hint', () => {
     for (const id of ['modal-other-colors-label', 'modal-other-colors', 'modal-add-color-btn', 'modal-colors-note', 'modal-colors-hint']) assert(html.includes(`id="${id}"`), id);
     assert(/<div id="modal-other-colors" class="other-colors" role="group" aria-labelledby="modal-other-colors-label">/.test(html));
-    assert(/Other colors in this piece \(optional\)/.test(html) && html.includes('+ Add another color'));
+    assert(/Other colors in this piece \(optional\)/.test(html) && html.includes('Add another color'));
     assert(/<p id="modal-colors-note" class="category-note hidden" role="status">/.test(html));
 });
 check('the editor loads the saved colors, notices changes in them, and saves them only through the patch helper (so other pieces are not rewritten)', () => {

@@ -143,8 +143,9 @@ const FirstRun = (function () {
     }
 
     // ---- the three ways to start ----
-    function start(kind) {
-        if (kind === 'starter') { resetRows(); openModal('starter', () => $('starter-rows').querySelector('select')); }
+    function start(kind, opts) {
+        state.fromMenu = !!(opts && opts.menu);          // opened from the Add menu ("Add without a photo"): never the first-run prompts
+        if (kind === 'starter') { resetRows(); $('first-run-title') && (TITLES.starter = state.fromMenu ? 'Add without a photo' : 'Your starter closet'); openModal('starter', () => $('starter-rows').querySelector('select')); }
         else if (kind === 'demo') addDemo();
         else if (kind === 'photos') addOwnPhotos();
         else if (kind === 'remove-demo') removeDemo();
@@ -360,6 +361,12 @@ const FirstRun = (function () {
 
     // ---- what happens once pieces were added ----
     function afterAdded(added, kind) {
+        // Someone who already has pieces, or used the Add menu, just gets their pieces: no "pick your first outfit" prompt.
+        if (state.fromMenu || ((state.closet || []).filter(i => !isDemoItem(i)).length > 0 && kind === 'starter')) {
+            closeModal();
+            announce(`Added ${pluralize(added.length, 'piece')} to your closet.`);
+            return;
+        }
         const known = new Map((state.closet || []).map(i => [i.id, i]));
         added.forEach(i => known.set(i.id, i));
         const readiness = outfitReadiness([...known.values()]);
@@ -452,10 +459,10 @@ const FirstRun = (function () {
             selects[selects.length - 1].focus();
         });
         $('starter-save-btn').addEventListener('click', saveStarter);
-        $('starter-back-btn').addEventListener('click', () => { showStep('choose'); const b = $('first-run-starter-btn'); if (b) b.focus(); });
+        $('starter-back-btn').addEventListener('click', () => { if (state.fromMenu) { closeModal(); return; } showStep('choose'); const b = $('first-run-starter-btn'); if (b) b.focus(); });
         $('starter-rows').addEventListener('change', refreshCount);
         $('first-run-help-btn').addEventListener('click', startHelpChoose);
-        $('first-run-notnow-btn').addEventListener('click', () => { closeModal(); announce('OK. Press Help me choose in any day of the Planner when you want ideas.'); });
+        $('first-run-notnow-btn').addEventListener('click', () => { closeModal(); });
         $('first-run-add-more-btn').addEventListener('click', addMore);
         $('first-run-close-btn').addEventListener('click', requestClose);
         if ($('first-run-offer-btn')) {
