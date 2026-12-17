@@ -180,9 +180,10 @@ const Trips = (function () {
         const plan = packingFor(trip);
         const box = $('trip-pack-list');
         box.innerHTML = '';
+        const guide = trip.tripPrefs ? ' ' + packingGuide({ days: tripDates(trip.start, trip.end).length, prefs: trip.tripPrefs, pieces: plan.total }).text : '';
         $('trip-pack-summary').textContent = !ready ? 'Loading your closet and plans…'
-            : plan.total === 0 ? 'Nothing to pack yet.'
-            : `${plan.packed} of ${plan.total} ${plan.total === 1 ? 'piece' : 'pieces'} packed.`;
+            : plan.total === 0 ? 'Nothing to pack yet.' + guide
+            : `${plan.packed} of ${plan.total} ${plan.total === 1 ? 'piece' : 'pieces'} packed.${guide}`;
         plan.groups.forEach(group => {
             const h = el('h4', 'trip-pack-group', CATEGORY_LABELS[group.category] || group.category);
             const ul = el('ul', 'trip-pack-items');
@@ -209,7 +210,7 @@ const Trips = (function () {
             });
             box.append(h, ul);
         });
-        renderExtras(trip);
+        renderExtras(trip); renderStaples(trip);
     }
 
     // ---- other things to pack (not from outfits): a name and how many, ticked off like the rest ----
@@ -239,8 +240,28 @@ const Trips = (function () {
     async function saveExtras(trip, extras, failText) {
         trip.extras = extras;
         renderExtras(trip);
+        renderStaples(trip);
         try { await Store.setTripExtras(trip.id, extras); return true; }
         catch (e) { console.error('Saving the extra items failed', e); $('trip-pack-note').textContent = failText; return false; }
+    }
+    // "My staples": things packed on every trip, one tap each (Settings account copy: packingStaples).
+    function renderStaples(trip) {
+        const box = $('trip-staples');
+        const staples = Store.getPrefs().packingStaples || [];
+        box.innerHTML = '';
+        box.classList.toggle('hidden', staples.length === 0);
+        staples.forEach(s => {
+            const have = (trip.extras || []).some(x => x.name.toLowerCase() === s.name.toLowerCase());
+            const chip = el('span', 'staple-chip' + (have ? ' is-have' : ''));
+            const add = el('button', 'staple-add', `${have ? '✓ ' : '+ '}${s.qty > 1 ? s.qty + ' × ' : ''}${s.name}`);
+            add.type = 'button'; add.disabled = have;
+            add.addEventListener('click', () => saveExtras(trip, [...(trip.extras || []), { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: s.name, qty: s.qty }], 'Couldn’t add it. Try again.'));
+            const rm = el('button', 'staple-remove', '×');
+            rm.type = 'button'; rm.setAttribute('aria-label', `Stop remembering ${s.name}`);
+            rm.addEventListener('click', () => { Store.savePrefs({ packingStaples: staples.filter(x => x !== s && x.name !== s.name) }).then(() => renderStaples(trip)); renderStaples(trip); });
+            chip.append(add, rm);
+            box.appendChild(chip);
+        });
     }
     async function addExtra() {
         const trip = selected(); if (!trip) return;
@@ -250,6 +271,11 @@ const Trips = (function () {
         const x = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: name.slice(0, 40), qty };
         $('trip-extra-name').value = ''; $('trip-extra-qty').value = '1';
         $('trip-pack-note').textContent = '';
+        if ($('trip-extra-remember').checked) {
+            const have = Store.getPrefs().packingStaples || [];
+            if (!have.some(s => s.name.toLowerCase() === name.toLowerCase())) Store.savePrefs({ packingStaples: [...have, { name: name.slice(0, 40), qty }].slice(0, 30) });
+            $('trip-extra-remember').checked = false;
+        }
         await saveExtras(trip, [...(trip.extras || []), x], 'Couldn’t save that item. Try again.');
         $('trip-extra-name').focus();
     }
@@ -372,6 +398,10 @@ const Trips = (function () {
         $('trip-dest-input').value = trip ? trip.destination.name : '';
         $('trip-start').value = trip ? trip.start : '';
         $('trip-end').value = trip ? trip.end : '';
+        const tp = (trip && trip.tripPrefs) || {};
+        $('trip-pref-purpose').value = tp.purpose || ''; $('trip-pref-season').value = tp.season || ''; $('trip-pref-perday').value = tp.perDay ? String(tp.perDay) : '';
+        $('trip-pref-rewear').value = tp.rewear ? String(tp.rewear) : ''; $('trip-pref-bag').value = tp.bag || '';
+        $('trip-prefs').open = Object.keys(tp).length > 0;
         $('trip-dest-results').classList.add('hidden');
         $('trip-dest-options').innerHTML = '';
         setDestStatus('');
@@ -446,6 +476,9 @@ const Trips = (function () {
         }
     }
 
+    function readTripPrefs() {
+        return cleanTripPrefs({ purpose: $('trip-pref-purpose').value, season: $('trip-pref-season').value, perDay: $('trip-pref-perday').value, rewear: $('trip-pref-rewear').value, bag: $('trip-pref-bag').value });
+    }
     async function saveForm() {
         if (state.saving) return;
         const editing = state.trips.find(t => t.id === state.editingId) || null;
@@ -466,6 +499,7 @@ const Trips = (function () {
             id: editing ? editing.id : 'trip_' + Date.now() + Math.random().toString(36).slice(2, 6),
             name: $('trip-name').value.trim().slice(0, 60),
             destination: state.chosen, start, end,
+            ...(Object.keys(readTripPrefs()).length ? { tripPrefs: readTripPrefs() } : {}),
             packed: editing ? editing.packed : {},
             createdAt: editing ? editing.createdAt : Date.now()
         };

@@ -96,8 +96,13 @@ const HelpChoose = (function () {
     const TUNE_SEASONS = ['auto', 'spring', 'summer', 'fall', 'winter'];
     const TUNE_WEATHER = { spring: { high: 62, low: 48, code: 1 }, summer: { high: 85, low: 70, code: 1 }, fall: { high: 58, low: 44, code: 3 }, winter: { high: 34, low: 22, code: 3 } };
     const TUNE_STYLES = ['either', 'dresses', 'separates'];
-    function applyTune(ctx, prefs, tune) {
-        const t = tune || {};
+    function applyTune(ctx, prefs, tune, dateKey) {
+        const t = { ...(tune || {}) };
+        // A day of a trip follows that trip's own preferences (Trips → Trip preferences) unless this use's Tune says otherwise.
+        const trip = dateKey && typeof tripForDate === 'function' ? tripForDate(dateKey) : null;
+        const tp = (trip && trip.tripPrefs) || {};
+        if (tp.season && !t.season) t.season = tp.season;
+        if (tp.purpose && typeof TRIP_PURPOSES !== 'undefined') ctx.texts = [...(ctx.texts || []), TRIP_PURPOSES[tp.purpose]];
         ctx.profile = suggestProfile({ recentDays: t.recentDays !== undefined && t.recentDays !== null ? t.recentDays : prefs.suggestRepeatDays, warmth: prefs.suggestWarmth, style: t.style || prefs.suggestStyle, novelty: prefs.suggestNovelty });
         if (t.season && t.season !== 'auto' && TUNE_WEATHER[t.season]) ctx.weather = { ...TUNE_WEATHER[t.season] };
     }
@@ -160,7 +165,7 @@ const HelpChoose = (function () {
         const mine = state;
         const env = liveEnv();
         const ctx = buildDayContext(mine.dateKey, env);
-        applyTune(ctx, env.prefs, mine.tune);
+        applyTune(ctx, env.prefs, mine.tune, mine.dateKey);
         const deps = liveVisionDeps();
         const visionOn = deps.enabled();
         const result = suggestOutfits(ctx, { ...mine.refine, exclude: mine.exclude, max: visionOn ? 5 : 3 });    // a few extra, so a vetoed one can be replaced

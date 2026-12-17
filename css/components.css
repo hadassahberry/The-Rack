@@ -2660,3 +2660,14 @@ html.colorblind .month-cell.in-trip .cell-trip { font-weight: 700; }
 .wear-customize summary { cursor: pointer; font-weight: 600; color: var(--primary); min-height: 40px; display: flex; align-items: center; }
 .wear-customize-body { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .wear-since { padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; font: inherit; background: var(--surface); color: var(--text-main); }
+
+
+.trip-prefs { margin: 10px 0; }
+.trip-prefs summary { cursor: pointer; font-weight: 600; color: var(--primary); min-height: 40px; display: flex; align-items: center; }
+.trip-prefs-grid { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; }
+.trip-prefs-grid label { margin: 0; }
+.trip-staples { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.staple-chip { display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); }
+.staple-chip.is-have { opacity: 0.6; }
+.staple-add, .staple-remove { border: 0; background: transparent; color: var(--text-main); font: inherit; cursor: pointer; padding: 8px 6px 8px 12px; min-height: 40px; }
+.staple-remove { padding: 8px 12px 8px 4px; color: var(--text-muted); }

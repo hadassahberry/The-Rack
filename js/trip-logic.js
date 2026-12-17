@@ -80,6 +80,31 @@ function cleanTripExtras(list) {
         .slice(0, 60).map(x => ({ id: x.id, name: x.name.trim().slice(0, 40), qty: Math.min(99, Math.max(1, Math.round(Number(x.qty)) || 1)) }));
 }
 
+// A trip's own preferences (the collapsed "Trip preferences"): what the trip is for, a season to plan for, how many outfits a day,
+// how often a piece can be worn again, and the bag. Only valid choices are kept; {} means "nothing chosen".
+const TRIP_PURPOSES = { casual: 'casual', business: 'work', formal: 'formal', active: 'workout' };      // the words Help me choose understands
+const TRIP_BAGS = { carryon: 10, checked: 24, none: 0 };                                               // pieces a bag comfortably holds (0 = no limit)
+function cleanTripPrefs(raw) {
+    const r = raw && typeof raw === 'object' ? raw : {};
+    const out = {};
+    if (Object.prototype.hasOwnProperty.call(TRIP_PURPOSES, r.purpose)) out.purpose = r.purpose;
+    if (['spring', 'summer', 'fall', 'winter'].includes(r.season)) out.season = r.season;
+    if ([2, 3].includes(Number(r.perDay))) out.perDay = Number(r.perDay);
+    if ([1, 2, 3].includes(Number(r.rewear))) out.rewear = Number(r.rewear);
+    if (r.bag === 'carryon' || r.bag === 'checked') out.bag = r.bag;
+    return out;
+}
+// How many pieces a trip needs: days x outfits a day, shared by how often a piece is worn again (rewear = wears per piece), against the bag.
+function packingGuide({ days, prefs = {}, pieces = 0 }) {
+    const p = cleanTripPrefs(prefs);
+    const outfits = Math.max(1, days) * (p.perDay || 1);
+    const wears = p.rewear || 1;
+    const need = Math.ceil(outfits / wears);
+    const limit = p.bag ? TRIP_BAGS[p.bag] : 0;
+    const over = limit > 0 && pieces > limit;
+    return { need, limit, over, text: `About ${need} ${need === 1 ? 'piece' : 'pieces'}${limit ? ` for a ${p.bag === 'carryon' ? 'carry-on' : 'checked bag'}${over ? `: ${pieces} is a lot` : ''}` : ''}.` };
+}
+
 // Dates written compactly, runs of consecutive days joined: ["2026-11-24","2026-11-25","2026-11-26","2026-11-29"] -> "Nov 24–26, Nov 29"
 function describeTripDates(dates) {
     const sorted = [...new Set(dates)].sort();
@@ -142,6 +167,7 @@ function normalizeTrip(id, data) {
         destination: { label: geoClean(d.label) || geoClean(d.name), name: geoClean(d.name), admin1: geoClean(d.admin1), country: geoClean(d.country), countryCode: geoClean(d.countryCode), latitude: d.latitude, longitude: d.longitude, timezone: geoClean(d.timezone) },
         start: data.start, end: data.end,
         extras: cleanTripExtras(data.extras),
+        ...(Object.keys(cleanTripPrefs(data.tripPrefs)).length ? { tripPrefs: cleanTripPrefs(data.tripPrefs) } : {}),
         packed: data.packed && typeof data.packed === 'object' ? Object.fromEntries(Object.entries(data.packed).filter(([, v]) => v === true || v === false)) : {},
         createdAt: Number.isFinite(data.createdAt) ? data.createdAt : 0
     };
@@ -283,7 +309,7 @@ function tripDaySummaries({ trip, outfitsByDate = {}, closet = [] }) {
 if (typeof module !== 'undefined') {
     module.exports = {
         TRIP_MAX_DAYS, TRIP_MAX_AHEAD_DAYS, TRIP_CATEGORY_ORDER,
-        isIsoDate, tripAddDays, tripDaysBetween, tripDates, tripShortDate, tripWeekdayDate, tripRangeLabel, tripRangeWithYear, tripCountdown, packingListText, cleanTripExtras, describeTripDates,
+        isIsoDate, tripAddDays, tripDaysBetween, tripDates, tripShortDate, tripWeekdayDate, tripRangeLabel, tripRangeWithYear, tripCountdown, packingListText, cleanTripExtras, cleanTripPrefs, packingGuide, TRIP_PURPOSES, TRIP_BAGS, describeTripDates,
         normalizeGeoResults, disambiguatePlaces, destinationFromPlace, validDestination,
         normalizeTrip, tripTitle, tripOnDate, tripLocation, validateTrip,
         parseTripForecast, tripWeatherAvailability, weatherSourceFor, buildPackingList, tripDaySummaries, tripPlansNotice

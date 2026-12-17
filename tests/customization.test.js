@@ -83,6 +83,18 @@ check('suggestion profile: dresses or separates nudge the ideas; the rest window
     assert(first(7).every(s => !s.itemIds.includes('t1') && !s.itemIds.includes('b1')), 'a piece worn yesterday rests for a week');
     assert(first(0).length >= 1);
 });
+const T = require('../js/trip-logic.js');
+check('trip preferences: only valid choices are kept, and a guide counts pieces against the bag', () => {
+    assert.deepStrictEqual(T.cleanTripPrefs({ purpose: 'business', season: 'winter', perDay: '2', rewear: 2, bag: 'carryon' }), { purpose: 'business', season: 'winter', perDay: 2, rewear: 2, bag: 'carryon' });
+    assert.deepStrictEqual(T.cleanTripPrefs({ purpose: 'party', season: 'monsoon', perDay: 9, bag: 'huge' }), {});
+    assert.deepStrictEqual(T.cleanTripPrefs(null), {});
+    const g = T.packingGuide({ days: 7, prefs: { perDay: 2, rewear: 2, bag: 'carryon' }, pieces: 14 });
+    assert.strictEqual(g.need, 7); assert.strictEqual(g.over, true); assert(/carry-on/.test(g.text));
+    assert.strictEqual(T.packingGuide({ days: 3, prefs: {}, pieces: 5 }).need, 3);
+    const trip = T.normalizeTrip('t1', { destination: { name: 'Paris', label: 'Paris, France', latitude: 48.85, longitude: 2.35 }, start: '2026-11-24', end: '2026-11-27', tripPrefs: { bag: 'checked', purpose: 'zzz' } });
+    assert.deepStrictEqual(trip.tripPrefs, { bag: 'checked' });
+    assert(!('tripPrefs' in T.normalizeTrip('t2', { destination: { name: 'Paris', label: 'Paris', latitude: 1, longitude: 2 }, start: '2026-11-24', end: '2026-11-27' })), 'nothing stored when nothing chosen');
+});
 check('the Tune row and the profile reach Help me choose', () => {
     const h = read('js/help-choose.js');
     assert(/tune:season/.test(h) && /tune:repeat/.test(h) && /tune:style/.test(h) && /applyTune\(ctx/.test(h) && /choose-tune/.test(h));
