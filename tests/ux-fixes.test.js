@@ -6,6 +6,7 @@ const html = read('index.html');
 const idsInPage = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]));
 const S = require('../js/starter-closet.js');
 const { pieceHistory, wornSentence, shortDate } = require('../js/piece-detail.js');
+const { isCameraFilename, nameFromFilename } = require('../js/item-name.js');
 const { tabForHash, hashForTab, TAB_ROUTES } = require('../js/navigation.js');
 
 // Runs the named top-level functions (or one-line consts) of a classic script in a sandbox, for scripts that can't load whole.
@@ -220,8 +221,8 @@ check('the wear sentence says so plainly, with and without history', () => {
 });
 check('a card opens the read-only details first; Edit and Delete are there; Save and Cancel stay in reach; drawings have no zoom', () => {
     const c = read('js/closet.js');
-    assert(/card\.addEventListener\('click', \(\) => openDetailModal\(item\.id\)\)/.test(c));
-    assert(!/card\.addEventListener\('click', \(\) => openEditModal\(item\.id\)\)/.test(c));
+    assert(/item\.tagged \? openDetailModal\(item\.id\) : openEditModal\(item\.id\)/.test(c), 'saved pieces show details first; a new piece goes straight to tagging');
+    assert(/card\.addEventListener\('click', openIt\)/.test(c));
     for (const id of ['detail-modal', 'detail-edit-btn', 'detail-delete-btn', 'detail-worn', 'detail-used']) assert(idsInPage.has(id), id);
     assert(/openEditModal\(id\)/.test(c.slice(c.indexOf("'detail-edit-btn'"), c.indexOf("'detail-edit-btn'") + 200)));
     assert(/#edit-modal \.modal-content > \.modal-actions \{ position: sticky; bottom: 0/.test(read('css/components.css')));
@@ -250,6 +251,32 @@ check('every section has an address, unknown addresses mean the Planner, and the
     const nav = read('js/navigation.js');
     assert(/addEventListener\('hashchange', followAddress\)/.test(nav) && /history\.replaceState/.test(nav));
     for (const b of html.match(/class="nav-btn[^"]*" data-tab="[^"]+"/g)) assert(Object.keys(TAB_ROUTES).includes(b.match(/data-tab="([^"]+)"/)[1]), b);
+});
+
+// ================= Photo upload =================
+check('camera and messenger file names are not kept as the piece\'s name; real words are', () => {
+    for (const n of ['IMG_4021.jpg', 'IMG_20250101_093000.JPG', 'PXL_20250101_093000123.jpg', 'DSC01234.jpg', 'image.png', 'image (3).png', 'Photo 2025-01-01.jpg', 'WhatsApp Image 2025-01-01 at 9.30.00 AM.jpeg', '20250101_093000.jpg', '1700000000.jpg', 'Screenshot_2025.png', 'New piece.jpg'.replace('New piece', '123456')])
+        assert.strictEqual(isCameraFilename(n), true, n);
+    for (const n of ['navy_skirt.jpg', 'Black dress.png', 'photo of my coat.jpg', 'image_shirt.jpg', 'Zara-blazer.webp', 'pxl-top.png', ''])
+        assert.strictEqual(isCameraFilename(n), false, n);
+    assert.strictEqual(nameFromFilename('navy_skirt.jpg'), 'Navy Skirt', 'the normal rule is unchanged');
+});
+const up = extract('js/closet.js', ['uploadStatusText']);
+check('after adding photos the note says how many were added, what that means, and which could not be read', () => {
+    const one = up.uploadStatusText({ added: 1, failed: [], waiting: 0 });
+    assert(/Added your photo as a new piece\./.test(one) && /needs tagging/.test(one) && /kind, season and occasion/.test(one));
+    const many = up.uploadStatusText({ added: 3, failed: ['a.heic', 'b.heic'], waiting: 0 });
+    assert(/Added 3 photos as new pieces\./.test(many) && /Couldn’t read 2 photos: a\.heic, b\.heic/.test(many) && /JPG or PNG/.test(many));
+    assert(/Couldn’t read this photo: x\.heic/.test(up.uploadStatusText({ added: 0, failed: ['x.heic'], waiting: 0 })));
+    assert(/waiting for the connection/.test(up.uploadStatusText({ added: 1, failed: [], waiting: 1 })));
+    assert.strictEqual(up.uploadStatusText({}), '');
+});
+check('a failed photo is reported (never only logged), the tagging window counts "2 of 5" and a saved piece moves on', () => {
+    const c = read('js/closet.js');
+    assert(/result\.failed\.push\(file\.name/.test(c) && /showUploadStatus\(result\)/.test(c));
+    assert(/Tag this piece/.test(c) && /Save and tag next/.test(c) && /tagRun\.done\+\+/.test(c));
+    for (const id of ['upload-status', 'upload-tag-btn', 'edit-tag-lead']) assert(idsInPage.has(id), id);
+    assert(/Upload photos</.test(html));
 });
 
 done();

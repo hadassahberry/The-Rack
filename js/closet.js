@@ -98,21 +98,36 @@ function compressImage(file) {
     });
 }
 
+// How long to wait for the server to confirm a new piece before moving on to the next photo. Offline, a save only finishes
+// when the connection is back, and the pieces already show on screen, so the rest of the photos must not wait behind it.
+const ADD_CONFIRM_WAIT_MS = 6000;
+
+// Adds the photos as new pieces (each "needs tagging"), then says what happened, in words: how many were added, which could
+// not be read (never silent), and what to do next. Returns { added, failed: [file names], waiting }.
 async function addImageFiles(files) {
-    for (const file of files) {
+    const list = [...files];
+    const result = { added: 0, failed: [], waiting: 0 };
+    if (!list.length) return result;
+    // Photos can be added from any tab; the new pieces appear in the Closet, so go there.
+    const closetTab = document.querySelector('.nav-btn[data-tab="closet-view"]');
+    if (closetTab && !closetTab.classList.contains('active')) closetTab.click();
+    for (let n = 0; n < list.length; n++) {
+        const file = list[n];
+        if (list.length > 1) showUploadStatus({ busy: `Adding photo ${n + 1} of ${list.length}…` });
+        else showUploadStatus({ busy: 'Adding your photo…' });
         try {
             const image = await compressImage(file);
             // The item's name comes from the file's name: extension removed, underscores turned into
             // spaces, Each Word Capitalized (js/item-name.js), and kept IN FULL. How much of it a card
             // shows is the card's business (it wraps and clamps, with a "Show full name" link); the
             // stored name is never shortened. 'Item' only when the file name leaves nothing.
-            const fullName = nameFromFilename(file.name);
+            const fullName = isCameraFilename(file.name) ? 'New piece' : nameFromFilename(file.name);
             const color = await pickItemColor(fullName, image);
             // A guess from the name (e.g. "...skirt" -> bottoms), or the old default of tops when
             // the name gives nothing to go on. Either way the item stays "needs tagging": the
             // category counts as confirmed only when the owner saves it in the editor.
             const guessed = guessCategory(fullName);
-            await Store.addClosetItem({
+            const saving = Store.addClosetItem({
                 id: 'item_' + Date.now() + Math.random().toString(36).substr(2, 5),
                 name: fullName,
                 category: guessed || 'tops', occasion: 'casual', season: 'all-season',
@@ -120,10 +135,36 @@ async function addImageFiles(files) {
                 ...(guessed ? { categoryGuess: 'name' } : {}),
                 image
             });
+            saving.catch(err => console.error('Saving a new piece failed', err));
+            const confirmed = await Promise.race([saving.then(() => true), new Promise(r => setTimeout(() => r(false), ADD_CONFIRM_WAIT_MS))]);
+            result.added++;
+            if (!confirmed) result.waiting++;
         } catch (err) {
             console.error('Failed to add item', err);
+            result.failed.push(file.name || 'a photo');
         }
     }
+    showUploadStatus(result);
+    return result;
+}
+
+// The note above the pieces after photos were added. busy: a progress line; otherwise the result of addImageFiles.
+function uploadStatusText({ added = 0, failed = [], waiting = 0 }) {
+    const parts = [];
+    if (added) parts.push(`Added ${added === 1 ? 'your photo' : added + ' photos'} as ${added === 1 ? 'a new piece' : 'new pieces'}. ${added === 1 ? 'It’s' : 'They’re'} marked “needs tagging”: pick the kind, season and occasion so Help me choose can use ${added === 1 ? 'it' : 'them'}.`);
+    if (waiting) parts.push('Still waiting for the connection to save. Keep this page open until you’re back online.');
+    if (failed.length) parts.push(`Couldn’t read ${failed.length === 1 ? 'this photo' : failed.length + ' photos'}: ${failed.slice(0, 3).join(', ')}${failed.length > 3 ? '…' : ''}. Try a JPG or PNG (on an iPhone, choose “Most Compatible” in Camera settings, or take the photo from here).`);
+    return parts.join(' ');
+}
+function showUploadStatus(state) {
+    const box = document.getElementById('upload-status');
+    if (!box) return;
+    const text = state.busy || uploadStatusText(state);
+    box.classList.toggle('hidden', !text);
+    box.classList.toggle('is-error', !state.busy && !!(state.failed && state.failed.length) && !state.added);
+    document.getElementById('upload-status-text').textContent = text;
+    document.getElementById('upload-tag-btn').classList.toggle('hidden', !!state.busy || !state.added);
+    document.getElementById('upload-dismiss-btn').classList.toggle('hidden', !!state.busy);
 }
 
 // "Add clothes" and "Build a starter closet": the two ways forward, for any place that finds the closet empty (the
@@ -223,7 +264,7 @@ function captureWebcamPhoto() {
     canvas.getContext('2d').drawImage(video, 0, 0);
     canvas.toBlob(async (blob) => {
         closeWebcam();
-        if (blob) await addImageFiles([new File([blob], 'New item.jpg', { type: 'image/jpeg' })]);
+        if (blob) await addImageFiles([new File([blob], 'New piece.jpg', { type: 'image/jpeg' })]);
     }, 'image/jpeg', 0.9);
 }
 
@@ -250,6 +291,8 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && !document.getElementById('detail-modal').classList.contains('hidden') && ModalDialogs.isOpen(document.getElementById('detail-modal'))) closeDetailModal();
     });
+    document.getElementById('upload-dismiss-btn').addEventListener('click', () => showUploadStatus({}));
+    document.getElementById('upload-tag-btn').addEventListener('click', () => { showUploadStatus({}); startTagQueue(); });
     seasonFilter.addEventListener('change', (e) => {
         activeSeason = e.target.value;
         renderCloset();
@@ -303,7 +346,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     tagQueueBtn.addEventListener('click', () => {
         document.querySelector('.nav-btn[data-tab="closet-view"]').click();
-        openNextUntaggedItem();
+        startTagQueue();
     });
 
     // Click the dark area around a popup (or press Esc) to close it. The edit popup asks
@@ -521,9 +564,11 @@ function renderCloset() {
             // Normally the whole card opens the item's details (no gear icon needed).
             card.setAttribute('role', 'button');
             card.setAttribute('aria-label', `Open details for ${item.name}`);
-            card.addEventListener('click', () => openDetailModal(item.id));
+            // A piece that still needs tagging goes straight to the form that tags it; a saved one shows its details first.
+            const openIt = () => (item.tagged ? openDetailModal(item.id) : openEditModal(item.id));
+            card.addEventListener('click', openIt);
             card.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDetailModal(item.id); }
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openIt(); }
             });
         }
         grid.appendChild(card);
@@ -564,8 +609,15 @@ function updateTagQueueUI() {
     const btn = document.getElementById('tag-queue-btn');
     if (!btn) return;
     const count = liveCloset.filter(i => !i.tagged).length;
-    btn.textContent = `${pluralize(count, 'item')} to tag`;
+    btn.textContent = `${pluralize(count, 'piece')} to tag`;
     btn.classList.toggle('hidden', count === 0);
+}
+
+// One run through the pieces that need tagging: how many there were when it started, and how many are done (for "2 of 5").
+let tagRun = { total: 0, done: 0 };
+function startTagQueue() {
+    tagRun = { total: liveCloset.filter(i => !i.tagged).length, done: 0 };
+    openNextUntaggedItem();
 }
 
 function openNextUntaggedItem() {
@@ -619,6 +671,14 @@ function openEditModal(itemId) {
         if (document.getElementById(id).value !== '' && detailShown(field)) anyDetail = true;
     });
     document.getElementById('modal-details').open = anyDetail;
+
+    // A piece that is new (not yet tagged) says so, and says where it is in the queue; Save moves on to the next one.
+    const untagged = liveCloset.filter(i => !i.tagged);
+    const tagging = !item.tagged;
+    const position = editFromTagQueue && tagRun.total > 1 ? `${Math.min(tagRun.done + 1, tagRun.total)} of ${tagRun.total}` : '';
+    document.getElementById('edit-modal-title').textContent = tagging ? `Tag this piece${position ? ' (' + position + ')' : ''}` : 'Edit piece details';
+    document.getElementById('edit-tag-lead').classList.toggle('hidden', !tagging);
+    document.getElementById('save-item-btn').textContent = tagging && editFromTagQueue && untagged.length > 1 ? 'Save and tag next' : 'Save';
 
     editSession++;
     editSaveStarted = false;
@@ -901,7 +961,7 @@ async function saveEditModal() {
     // Tagging an item remembers its category as the suggestion for the next untagged one.
     if (!wasTagged) lastTaggedCategory = patch.category;
     closeEditModal();
-    if (wasTagQueue) openNextUntaggedItem();
+    if (wasTagQueue) { tagRun.done++; openNextUntaggedItem(); }
 }
 
 // Deleting a piece also takes it out of every planned day and saved outfit, so the

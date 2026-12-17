@@ -48,6 +48,20 @@ function capitalizeFirstLetter(word) {
     return word.replace(/^([^\p{L}\p{N}]*)(\p{L})/u, (_, lead, letter) => lead + letter.toUpperCase());
 }
 
+// Phone cameras and messaging apps name photos with nothing in them ("IMG_4021.jpg", "PXL_20250101_093000.jpg",
+// "WhatsApp Image 2025-01-01 at 9.30.00 AM.jpeg", "image (3).png"). That isn't a name worth keeping, so the piece is called
+// "New piece" until the person names it. A name with real words in it ("navy_skirt.jpg") is never treated this way.
+function isCameraFilename(fileName) {
+    const base = stripFileExtension(fileName).trim();
+    if (!base) return false;
+    return /^(IMG|DSC[NF]?|PXL|MVIMG|VID|P)[ _-]?\d[\w .()-]*$/i.test(base)
+        || /^(image|photo|picture|pic|screenshot|snapchat|signal)[\s_()-]*[\d\W_]*$/i.test(base)
+        || /^whatsapp (image|photo)\b/i.test(base)
+        || /^\d{8}[_-]\d{4,6}\b/.test(base)
+        || /^[0-9a-f-]{20,}$/i.test(base)
+        || /^\d+$/.test(base);
+}
+
 // A new upload's name: "navy_button-down_shirt.jpg" -> "Navy Button-Down Shirt". When nothing
 // usable is left (a file called "___.jpg"), the fallback is used.
 function nameFromFilename(fileName, fallback = 'Item') {
@@ -96,5 +110,5 @@ function nameFromProductTitle(title, { siteName = '', brand = '', host = '' } = 
 }
 
 if (typeof module !== 'undefined') {
-    module.exports = { stripFileExtension, cleanItemName, nameFromFilename, nameFromProductTitle, brandOfHost };
+    module.exports = { isCameraFilename, stripFileExtension, cleanItemName, nameFromFilename, nameFromProductTitle, brandOfHost };
 }

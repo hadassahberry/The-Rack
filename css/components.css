@@ -2364,3 +2364,14 @@ input[aria-invalid], select[aria-invalid] { border-color: var(--accent-pink) !im
 .detail-actions .danger-outline-btn { margin-left: auto; }
 #edit-modal .modal-content > .modal-actions { position: sticky; bottom: 0; background: var(--card-bg); padding: 10px 0; border-top: 1px solid var(--border); z-index: 2; }
 @media (max-width: 640px) { .closet-search { flex: 1 1 100%; } }
+
+
+/* ---------- After photos are added: what happened and the next step ---------- */
+.upload-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: var(--lavender); color: #3f3366; border: 1px solid #cfc3ea; }
+.upload-status.is-error { background: #fbe6ea; color: #8a1f35; border-color: #f0b8c4; }
+.upload-status.hidden { display: none; }
+.upload-status-text { margin: 0; flex: 1 1 260px; font-size: 0.88rem; line-height: 1.45; }
+.upload-status-actions { display: flex; gap: 8px; }
+.upload-status-actions button { padding: 8px 14px; }
+.edit-tag-lead { background: var(--lavender); color: #3f3366; padding: 8px 12px; border-radius: 10px; margin: 0; }
+.edit-tag-lead.hidden { display: none; }

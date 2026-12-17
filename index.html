@@ -71,11 +71,11 @@
         </nav>
 
         <div class="header-actions">
-            <button id="tag-queue-btn" class="tag-pill hidden">0 pieces to tag</button>
+            <button id="tag-queue-btn" class="tag-pill hidden" title="Pick the kind, season and occasion for each new piece, one after another">0 pieces to tag</button>
             <div class="add-menu" id="add-menu">
                 <button id="add-clothes-btn" class="upload-btn" type="button" aria-haspopup="menu" aria-expanded="false">+ Add clothes &#9662;</button>
                 <div id="add-menu-list" class="add-menu-list hidden" role="menu">
-                    <button id="menu-upload-btn" type="button" role="menuitem">Upload a photo</button>
+                    <button id="menu-upload-btn" type="button" role="menuitem">Upload photos</button>
                     <button id="menu-camera-btn" type="button" role="menuitem">Take a photo</button>
                     <button id="menu-nophoto-btn" type="button" role="menuitem">Add without a photo</button>
                     <!-- Hidden until the server function behind it is set up (js/features.js, functions/README.md). -->
@@ -221,6 +221,15 @@
 
             <!-- Where an item edit is still saving, or failed, after its window was closed (js/save-state.js). -->
             <p id="closet-save-status" class="save-status hidden" role="status" aria-live="polite"></p>
+
+            <!-- What just happened to photos that were added (or couldn't be), and the next step (js/closet.js). -->
+            <div id="upload-status" class="upload-status hidden" role="status" aria-live="polite">
+                <p id="upload-status-text" class="upload-status-text"></p>
+                <span class="upload-status-actions">
+                    <button type="button" id="upload-tag-btn" class="primary-btn hidden">Tag them now</button>
+                    <button type="button" id="upload-dismiss-btn" class="secondary-btn">Dismiss</button>
+                </span>
+            </div>
 
             <!-- Find, count and order the pieces (js/closet.js). -->
             <div class="closet-find">
@@ -785,6 +794,7 @@
                 <h3 id="edit-modal-title">Edit piece details</h3>
                 <button type="button" id="edit-close-btn" class="modal-close-btn" aria-label="Close without saving">&times;</button>
             </div>
+            <p id="edit-tag-lead" class="setting-hint edit-tag-lead hidden">This piece is new. Check its name, kind, season and occasion, then save: Help me choose only uses pieces you&rsquo;ve saved here.</p>
             <!-- Choose what part of the photo shows: drag to move, zoom to focus on one piece. -->
             <div id="crop-frame" class="crop-frame" tabindex="0" role="group"
                  aria-label="Photo framing. Drag the photo to move it. Plus and minus keys zoom.">
