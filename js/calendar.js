@@ -1279,7 +1279,7 @@ function renderOutfitCards(prefs, location, labelOf) {
             empty.textContent = 'Your closet is empty, so there’s nothing to plan with yet. Add some clothes first:';
             box.append(empty, emptyClosetActions(closePlanningPopup));
         } else {
-            empty.textContent = isPastDay(selectedDateKey) ? 'Nothing logged for this day yet. Pick the pieces you wore below.' : 'Nothing planned yet. Pick pieces below to start an outfit for this day.';
+            empty.textContent = isPastDay(selectedDateKey) ? 'Nothing logged yet.' : 'Nothing planned yet.';
             box.appendChild(empty);
         }
     }
@@ -1298,7 +1298,7 @@ function renderOutfitCards(prefs, location, labelOf) {
     });
     addBtn.textContent = isPastDay(selectedDateKey) ? (outfits.length ? 'Log another outfit' : 'Log an outfit') : (outfits.length ? 'Add another outfit' : 'Add an outfit');
     const heading = document.getElementById('piece-picker-heading');
-    if (heading) heading.textContent = outfits.length > 1 ? 'Pick pieces to add to the outfit marked “Adding pieces here”' : 'Pick pieces for the outfit above';
+    if (heading) heading.textContent = outfits.length > 1 ? 'Pick pieces for the marked outfit' : 'Pick pieces';
 }
 
 // --- Applying a saved outfit to the selected day (rules: js/apply-outfit.js) ---
@@ -1428,7 +1428,7 @@ function renderPicker() {
         const empty = document.createElement('p');
         empty.className = 'planning-empty';
         empty.textContent = (dayHasPlan ? 'Your plan for this day is saved, but it isn’t a saved outfit. ' : '') +
-            'Saved outfits are reusable sets of pieces you can add to any day, and you don’t have any yet.';
+            'No saved outfits yet.';
         outfitsRow.appendChild(empty);
         if (plannerCloset.length > 0) {
             const make = document.createElement('button');

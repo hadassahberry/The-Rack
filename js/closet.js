@@ -555,7 +555,16 @@ function applyClosetMode() {
 // Only the choices that exist in this closet are listed (the one currently picked always stays).
 function refreshFilterChoices() {
     const have = availableFilterValues(liveCloset, wornPieceIds());
-    const trim = (id, set, keep) => document.querySelectorAll('#' + id + ' option').forEach(o => { if (o.value === 'all' || o.textContent === 'all') return; const v = o.value || o.textContent; o.hidden = !(set.has(v) || v === keep); o.disabled = o.hidden; });
+    // Only values the closet really has are listed. The options are removed, not hidden: iPhone browsers ignore "hidden" on an option.
+    const trim = (id, set, keep) => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        if (!sel._allOptions) sel._allOptions = [...sel.options].map(o => ({ value: o.value, text: o.textContent }));
+        const now = sel.value;
+        sel.innerHTML = '';
+        sel._allOptions.filter(o => o.value === 'all' || set.has(o.value) || o.value === keep).forEach(o => sel.add(new Option(o.text, o.value)));
+        sel.value = [...sel.options].some(o => o.value === now) ? now : 'all';
+    };
     trim('occasion-filter', have.occasions, activeOccasion);
     trim('color-filter', have.colors, activeColor);
     trim('status-filter', have.statuses, activeStatus);
@@ -1816,8 +1825,6 @@ function renderSavedOutfitsList() {
     const list = document.getElementById('saved-outfits-list');
     if (!list) return;
     list.innerHTML = '';
-    const toolbar = document.querySelector('.saved-header-row');
-    if (toolbar) toolbar.classList.toggle('hidden', liveSavedOutfits.length === 0);
 
     if (liveSavedOutfits.length === 0) {
         const box = document.createElement('div');
@@ -1872,7 +1879,7 @@ function renderSavedOutfitsList() {
         `;
         card.querySelector('.saved-outfit-pieces').textContent = outfitPiecesSummary(pieces.map(i => i.name));
         card.querySelector('.pin-btn').addEventListener('click', () => { Store.addSavedOutfit({ ...outfit, pinned: outfit.pinned !== true }).catch(err => console.error('Pinning failed', err)); });
-        card.addEventListener('click', (e) => { if (!e.target.closest('.edit-icon-btn') && !e.target.closest('.pin-btn')) openOutfitModal(outfit.id); });
+        card.addEventListener('click', (e) => { if (!e.target.closest('.pin-btn')) openOutfitModal(outfit.id); });
         list.appendChild(card);
     });
 }

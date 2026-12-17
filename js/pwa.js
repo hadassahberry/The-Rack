@@ -10,12 +10,15 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !Rack
     navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (!hadController || reloaded) return;
         reloaded = true;
-        // Say so and let the person choose when: reloading by itself would drop them back at the start of the app.
+        const typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && document.activeElement.value;
+        const signedIn = !!(window.Firebase && window.Firebase.auth && window.Firebase.auth.currentUser);
+        // Signed out: there is no place to lose, and an old sign-in page that does nothing is the bug this fixes, so load the new version now.
+        if (!signedIn && !typing) { location.reload(); return; }
+        // Signed in: say so and let the person choose when. Reloading by itself would drop them back at the start of the app.
         if (typeof showUndoToast === 'function') {
             showUndoToast('A new version is ready.', () => location.reload(), { ms: 15000, actionLabel: 'Reload', doneText: '' });
             return;
         }
-        const typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && document.activeElement.value;
         if (typing) return;
         location.reload();
     });

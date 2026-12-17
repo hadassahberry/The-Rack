@@ -14,7 +14,7 @@ body {
 /* The credits sit at the bottom of the window even on a short page. */
 #app-shell { display: flex; flex-direction: column; min-height: calc(100vh - 40px); }
 #app-shell > main { flex: 1 0 auto; }
-#app-shell > .app-footer { margin-top: auto; width: 100%; padding-top: 28px; }
+
 #app-shell.hidden { display: none; }
 
 header {

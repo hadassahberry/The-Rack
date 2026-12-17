@@ -2,7 +2,6 @@
 // and a "?" on each screen to bring them back on demand. A tip is any element with class "tip".
 //   body.tips-off      the master switch is off: every tip is hidden
 //   .tip-retired       this tip has been shown TIP_SHOWN_MAX times already
-//   .tips-forced       the screen's "?" was pressed: its tips show regardless
 const TIP_SHOWN_MAX = 2;
 
 // Decides, from how many times a tip has been shown before, whether it shows now. Pure (tests/copy-diet.test.js).
@@ -44,12 +43,6 @@ const Tips = (function () {
     document.addEventListener('DOMContentLoaded', () => {
         applyMaster();
         document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => setTimeout(() => noteView(b.dataset.tab), 0)));
-        // the "?" on a screen: show (or hide) that screen's tips on demand
-        document.querySelectorAll('.view-help-btn').forEach(b => b.addEventListener('click', () => {
-            const view = b.closest('.view-section');
-            const on = view.classList.toggle('tips-forced');
-            b.setAttribute('aria-pressed', String(on));
-        }));
         setTimeout(() => noteView(currentView()), 300);
     });
     return { applyMaster, noteView, resetAll };
