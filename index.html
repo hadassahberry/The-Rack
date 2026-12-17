@@ -1088,21 +1088,25 @@
             </div>
             <p id="edit-tag-lead" class="setting-hint edit-tag-lead hidden">New piece: check its details, then save.</p>
             <!-- Choose what part of the photo shows: drag to move, zoom to focus on one piece. -->
-            <div id="crop-frame" class="crop-frame" tabindex="0" role="group"
-                 aria-label="Photo framing. Drag the photo to move it. Plus and minus keys zoom.">
-                <img id="modal-img" src="" alt="Item preview" draggable="false">
+            <div class="edit-photo-row">
+                <div id="crop-frame" class="crop-frame" tabindex="0" role="group"
+                     aria-label="Photo framing. Drag the photo to move it. Plus and minus keys zoom.">
+                    <img id="modal-img" src="" alt="Item preview" draggable="false">
+                </div>
+                <div class="edit-photo-side">
+                    <div class="crop-controls">
+                        <label for="crop-zoom">Zoom</label>
+                        <input type="range" id="crop-zoom" min="100" max="400" value="100" step="1">
+                    </div>
+                    <p class="setting-hint crop-hint tip" data-tip="crop">Drag to move, zoom to focus.</p>
+                    <div class="photo-actions">
+                        <button type="button" id="replace-photo-btn" class="secondary-btn">Replace photo&hellip;</button>
+                        <button type="button" id="remove-photo-btn" class="secondary-btn">Remove photo</button>
+                        <input type="file" id="replace-photo-input" accept="image/*" class="hidden" aria-label="Choose a new photo for this piece">
+                    </div>
+                    <p id="photo-action-msg" class="setting-hint" role="status"></p>
+                </div>
             </div>
-            <div class="crop-controls">
-                <label for="crop-zoom">Zoom</label>
-                <input type="range" id="crop-zoom" min="100" max="400" value="100" step="1">
-            </div>
-            <p class="setting-hint crop-hint tip" data-tip="crop">Drag to move, zoom to focus.</p>
-            <div class="photo-actions">
-                <button type="button" id="replace-photo-btn" class="secondary-btn">Replace photo&hellip;</button>
-                <button type="button" id="remove-photo-btn" class="secondary-btn">Remove photo</button>
-                <input type="file" id="replace-photo-input" accept="image/*" class="hidden" aria-label="Choose a new photo for this piece">
-            </div>
-            <p id="photo-action-msg" class="setting-hint" role="status"></p>
             <label for="modal-name">Name</label>
             <input type="text" id="modal-name">
             <label for="modal-category">Category</label>

@@ -630,21 +630,23 @@ function renderCalendarGrid() {
         });
 
         const holidayLabel = holidayTitles.length > 0
-            ? `<span class="cell-holiday-label">${holidayTitles.join(' / ')}</span>` : '<span class="cell-holiday-label cell-holiday-spacer" aria-hidden="true">&nbsp;</span>';   // keeps the date numbers on one line across the row
+            ? `<span class="cell-holiday-label">${holidayTitles.join(' / ')}</span>` : '';
         const candleLabel = (holidayInfo && holidayInfo.candleLighting)
             ? `<span class="cell-candle-label">🕯 ${holidayInfo.candleLighting}</span>` : '';
         const weatherBadge = weather
             ? `<span class="cell-weather">${weatherInfo(weather.code, weather.high).icon} ${formatTemp(weather.high, true)}</span>` : '';
         const tripLabel = tripDay
             ? `<span class="cell-trip" title="On a trip to ${escapeHtml(tripDay.trip.destination.label)}"><span class="cell-trip-name">${escapeHtml(tripDay.trip.destination.name)}</span></span>` : '';
+        // The date row comes first and the labels (trip, holiday names, notes) go under it, so the numbers line up across a row
+        // however many labels a day has.
         cell.innerHTML = `
-            ${tripLabel}
-            ${holidayLabel}
             <span class="cell-top-row">
                 <span class="cell-weekday">${WEEKDAY_NAMES[cellDate.getDay()].slice(0, 3)}</span>
                 <span class="cell-date-num">${cellDate.getDate()}${isToday ? '<span class="sr-only"> (today)</span>' : ''}</span>
                 ${weatherBadge}
             </span>
+            ${tripLabel}
+            ${holidayLabel}
             ${candleLabel}
             ${(plannerOutfits[dateKey] || []).length ? '' : '<span class="cell-add" aria-hidden="true">+</span>'}
         `;
@@ -661,7 +663,7 @@ function renderCalendarGrid() {
                 note.title = n.text;
                 box.appendChild(note);
             });
-            topRow.before(box);
+            topRow.after(box);
         }
         if (prefs.hebrewCalendarEnabled && prefs.showHebrewDate && typeof hebrewDateText === 'function') {
             const hd = hebrewDateText(cellDate);

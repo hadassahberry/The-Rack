@@ -539,9 +539,21 @@ function restoreClosetView() {
     renderCloset();
     renderSavedOutfitsList();
 }
+// Filters and View are for one look at the list: they fold away when the list changes (Pieces/Outfits) or you leave the Closet.
+function closeClosetPanels() {
+    [['closet-filters-btn', 'closet-filters-panel'], ['closet-view-btn', 'closet-view-panel']].forEach(([btn, panel]) => {
+        const p = document.getElementById(panel), b = document.getElementById(btn);
+        if (p) p.classList.add('hidden');
+        if (b) b.setAttribute('aria-expanded', 'false');
+    });
+}
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', closeClosetPanels));
+});
 function setClosetMode(mode) {
     if (mode !== 'outfits') mode = 'pieces';
     if (mode === 'outfits' && buildMode) return;       // the builder works on pieces: finish or leave it first
+    if (mode !== closetMode) closeClosetPanels();
     closetMode = mode;
     rememberCloset();
     applyClosetMode();
@@ -862,15 +874,7 @@ function applyEditExtras(item) {
     document.getElementById('modal-storage').value = item.storage || '';
     document.getElementById('modal-tags').value = Array.isArray(item.tags) ? item.tags.join(', ') : '';
     renderAlsoSeasons(Array.isArray(item.alsoSeasons) ? item.alsoSeasons : []);
-    // "More details" and the care section open the way the person last left them (or when something is set in them)
-    const mem = UIMemory.get('editOpen', {}) || {};
-    const care = document.getElementById('modal-care'), more = document.getElementById('modal-details');
-    if (mem.care === true) care.open = true;
-    if (mem.details === true) more.open = true;
-    // the section opens by itself when the piece has something set in it
-    const colorsMore = typeof item.otherColors === 'string' ? item.otherColors.length > 0 : Array.isArray(item.otherColors) && item.otherColors.length > 0;
-    if ((item.pattern && item.pattern !== 'unknown') || item.patternStrength || (item.status && item.status !== 'ready') || (Array.isArray(item.alsoOccasions) && item.alsoOccasions.length) || colorsMore) more.open = true;
-    if (item.favorite === true || item.storage || (Array.isArray(item.tags) && item.tags.length) || (Array.isArray(item.alsoSeasons) && item.alsoSeasons.length)) care.open = true;
+    // "More details" and "Brand, size, notes" always start folded; one tap opens them.
     // a new piece starts from the occasion, season and formality used last time
     if (!item.tagged) {
         const last = UIMemory.get('lastNew', null);
@@ -888,8 +892,6 @@ function rememberLastNew() {
 document.addEventListener('DOMContentLoaded', () => {
     const care = document.getElementById('modal-care'), more = document.getElementById('modal-details');
     if (!care || !more) return;
-    const save = () => UIMemory.set('editOpen', { care: care.open, details: more.open });
-    care.addEventListener('toggle', save); more.addEventListener('toggle', save);
     document.getElementById('modal-season').addEventListener('change', () => renderAlsoSeasons());
 });
 function renderAlsoOccasions(selected) {
@@ -1021,10 +1023,10 @@ function openEditModal(itemId) {
         if (document.getElementById(id).value !== v) document.getElementById(id).value = '';      // an unknown stored value reads as not set
         if (document.getElementById(id).value !== '' && detailShown(field)) anyDetail = true;
     });
-    document.getElementById('modal-details').open = anyDetail;
+    document.getElementById('modal-details').open = false;
     document.getElementById('modal-status').value = itemStatus(item);
     ['brand', 'size', 'price', 'notes'].forEach(k => { document.getElementById('modal-' + k).value = item[k] || ''; });
-    document.getElementById('modal-care').open = !!(item.brand || item.size || item.price || item.notes);
+    document.getElementById('modal-care').open = false;
     renderAlsoOccasions(Array.isArray(item.alsoOccasions) ? item.alsoOccasions : []);
     applyEditExtras(item);
     renderColorSwatches();
