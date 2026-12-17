@@ -206,14 +206,15 @@ const FirstRun = (function () {
         const sea = makeSelect('starter-season', 'Season', STARTER_SEASONS, STARTER_SEASON_LABELS, row.season || 'all-season', v => { row.season = v; });
         const pat = makeSelect('starter-pattern', 'Pattern', STARTER_PATTERNS, STARTER_PATTERN_LABELS, row.pattern || 'solid', v => { row.pattern = v; });
         top.append(labeled('Kind', cat, true), labeled('Occasion', occ), labeled('Season', sea), labeled('Pattern', pat));
+        let removeBtn = null;
         if (state.rows.length > 1) {
             const remove = document.createElement('button');
             remove.type = 'button';
             remove.className = 'starter-remove';
             remove.setAttribute('aria-label', `Remove piece ${i + 1}`);
-            remove.textContent = '×';
+            remove.textContent = '× Remove';
             remove.addEventListener('click', () => { state.rows.splice(i, 1); renderRows(); const next = $('starter-rows').querySelectorAll('.starter-category')[Math.min(i, state.rows.length - 1)]; if (next) next.focus(); });
-            top.appendChild(remove);
+            removeBtn = remove;           // sits beside the Color heading, not on a line of its own
         }
 
         const colorHead = document.createElement('p');
@@ -282,7 +283,11 @@ const FirstRun = (function () {
             preview.alt = '';
             bottom.appendChild(preview);
         }
-        el.append(top, colorHead, colors, rowError, bottom);
+        const colorBar = document.createElement('div');
+        colorBar.className = 'starter-color-bar';
+        colorBar.append(colorHead);
+        if (removeBtn) colorBar.appendChild(removeBtn);
+        el.append(top, colorBar, colors, rowError, bottom);
         return el;
     }
     function renderRows() {

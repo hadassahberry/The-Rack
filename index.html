@@ -82,8 +82,8 @@
                     <button id="menu-link-btn" type="button" role="menuitem" class="hidden">Add from a link</button>
                 </div>
             </div>
-            <input type="file" id="item-upload" accept="image/*" multiple style="display: none;">
-            <input type="file" id="item-camera" accept="image/*" capture="environment" style="display: none;">
+            <input type="file" id="item-upload" aria-label="Choose photos of your clothes" accept="image/*" multiple style="display: none;">
+            <input type="file" id="item-camera" aria-label="Take a photo of a piece" accept="image/*" capture="environment" style="display: none;">
             <!-- Help: in the header's own row, so it never sits on top of the calendar, the closet or a dialog's buttons.
                  It says "Help" in words (the "?" is decoration), so nobody has to guess what the icon is for. -->
             <div class="add-menu help-menu" id="help-menu">
@@ -294,7 +294,11 @@
             </div>
             <p class="setting-hint">Plan what to wear on a trip with the Planner and Help me choose. A trip day&rsquo;s weather is the forecast for the trip&rsquo;s destination, never your home location.</p>
             <p id="trip-notice" class="setting-hint hidden" role="status"></p>
-            <p id="trips-empty" class="planning-empty">No trips yet. Press + Add a trip, choose a destination and the dates, then plan each day.</p>
+            <div id="trips-empty" class="empty-state">
+                <h3>No trips yet</h3>
+                <p>A trip is a few days away from home. Choose a destination and the dates: The Rack shows that place&rsquo;s forecast for each day, lets you plan an outfit per day, and works out what to pack from those outfits.</p>
+                <button type="button" id="trips-empty-add-btn" class="primary-btn">Plan your first trip</button>
+            </div>
             <div id="trips-list" class="trips-list"></div>
 
             <div id="trip-detail" class="trip-detail hidden">
@@ -727,7 +731,7 @@
                     <legend>Choose the photo to use</legend>
                     <div id="link-import-candidates" class="link-import-grid"></div>
                     <button type="button" id="link-import-upload-btn" class="secondary-btn">Upload a photo instead</button>
-                    <input type="file" id="link-import-file" accept="image/*" class="hidden">
+                    <input type="file" id="link-import-file" aria-label="Choose a product photo" accept="image/*" class="hidden">
                 </fieldset>
                 <label for="link-import-name">Name</label>
                 <input type="text" id="link-import-name">

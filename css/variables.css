@@ -4,11 +4,11 @@
     --primary: #7d2a44;
     --primary-hover: #611f34;
     --accent: #c29b61;
-    --accent-pink: #e2536c;
+    --accent-pink: #c2334d;       /* darker than before: 5.4:1 on white (was 3.7:1), so pink text and errors can be read */
     --lavender: #e4dbf3;
     --lavender-text: #6a5a93;
     --text-main: #2b2323;
-    --text-muted: #8a7d78;
+    --text-muted: #6b5e59;        /* 5.4:1 on the page background (was 3.4:1) */
     --border: #ecdfd7;
     --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.06);
     --radius: 16px;

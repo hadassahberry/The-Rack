@@ -82,7 +82,32 @@ async function renderAnalytics() {
     wornGrid.innerHTML = '';
     const worn = stats.perItem.filter(p => p.worn > 0).sort((a, b) => b.worn - a.worn).slice(0, 4);
     if (worn.length === 0) {
-        wornGrid.innerHTML = '<p class="planning-empty">Nothing marked as worn yet. Add pieces to an outfit on today or a past day in the Planner, then press “Mark as worn” on it. The button appears once an outfit has at least one piece.</p>';
+        // Nothing is worn yet: say what this screen is for, and offer the step that fills it.
+        const box = document.createElement('div');
+        box.className = 'empty-state';
+        const h = document.createElement('h3');
+        const p = document.createElement('p');
+        const noPieces = closet.filter(i => i.demo !== true).length === 0;
+        if (noPieces) {
+            h.textContent = 'Nothing to count yet';
+            p.textContent = 'Wear stats show which of your pieces you wear most and which just sit there. Add some clothes first, then mark outfits as worn in the Planner and the numbers fill in.';
+            box.append(h, p);
+            if (typeof emptyClosetActions === 'function') box.appendChild(emptyClosetActions());
+        } else {
+            h.textContent = 'No wears counted yet';
+            p.textContent = 'Wear stats show which of your pieces you wear most and which just sit there. Plan an outfit for today or a past day in the Planner, then press “Mark as worn” on it (the button appears once an outfit has a piece). Each marked outfit counts once for every piece in it.';
+            const go = document.createElement('button');
+            go.type = 'button'; go.className = 'primary-btn'; go.textContent = 'Open today in the Planner';
+            go.addEventListener('click', () => {
+                document.querySelector('.nav-btn[data-tab="calendar-view"]').click();
+                const today = document.getElementById('today-btn');
+                if (today) today.click();
+                const cell = document.querySelector('.month-cell.today');
+                if (cell) cell.click();
+            });
+            box.append(h, p, go);
+        }
+        wornGrid.appendChild(box);
         return;
     }
     worn.forEach(p => {
@@ -90,7 +115,7 @@ async function renderAnalytics() {
             <div class="worn-card">
                 <img src="${itemPhoto(p.item)}" alt="">
                 <span>${escapeHtml(p.item.name)}</span>
-                <span style="font-size:0.7rem; color:#888;">Worn ${p.worn}x${p.planned ? ` · planned ${p.planned}x` : ''}</span>
+                <span style="font-size:0.7rem; color:var(--text-muted);">Worn ${p.worn}x${p.planned ? ` · planned ${p.planned}x` : ''}</span>
             </div>
         `;
     });

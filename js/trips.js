@@ -416,6 +416,8 @@ const Trips = (function () {
         packSaves = createSaveTracker({ onChange: (s) => packStatus.render(s) });
         warnBeforeLeavingWhileSaving(packSaves);
         $('trip-add-btn').addEventListener('click', () => openForm(null));
+        const emptyAdd = $('trips-empty-add-btn');          // the same action, offered where the list would be
+        if (emptyAdd) emptyAdd.addEventListener('click', () => openForm(null));
         $('trip-edit-btn').addEventListener('click', () => { const t = selected(); if (t) openForm(t); });
         $('trip-delete-btn').addEventListener('click', deleteTripAsked);
         $('trip-weather-retry-btn').addEventListener('click', () => { const t = selected(); if (t) refreshWeather(t, { force: true }); });

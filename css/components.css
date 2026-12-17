@@ -295,7 +295,7 @@ button.month-cell {
 }
 
 .month-cell.not-current {
-    opacity: 0.4;
+    opacity: 0.6;
 }
 
 .month-cell.holiday {
@@ -1244,7 +1244,9 @@ button.piece-card {
     border-radius: 16px;
     width: 340px;
     max-height: 92vh;            /* taller than the window? scroll inside the popup */
+    max-height: 92dvh;           /* on a phone, the part of the window that is really showing (not behind the address bar) */
     overflow-y: auto;
+    overscroll-behavior: contain;   /* reaching the end of a popup doesn't start scrolling the page behind it */
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -2154,7 +2156,7 @@ body.planning-open .planning-panel { padding-top: 0; }
 .starter-row { border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; background: #fffdfb; }
 .starter-row-top { display: flex; gap: 8px; align-items: center; }
 .starter-row-top select { flex: 1 1 0; min-width: 0; }
-.starter-remove { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border); background: #fff; color: var(--text-muted); font-size: 1.2rem; line-height: 1; cursor: pointer; }
+.starter-remove { flex: 0 0 auto; min-width: 36px; height: 36px; padding: 0 12px; font-size: 0.8rem; font-weight: 600; border-radius: 18px; border: 1px solid var(--border); background: #fff; color: var(--text-muted); font-size: 1.2rem; line-height: 1; cursor: pointer; }
 .starter-remove:hover { border-color: var(--accent-pink); color: var(--accent-pink); }
 .starter-colors { display: flex; flex-wrap: wrap; gap: 4px; }
 .swatch { position: relative; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
@@ -2312,7 +2314,7 @@ input[aria-invalid], select[aria-invalid] { border-color: var(--accent-pink) !im
 
 /* ---------- Starter form: labeled choices, required marks, errors beside the piece ---------- */
 .starter-row-top { flex-wrap: wrap; align-items: flex-end; }
-.starter-field { display: flex; flex-direction: column; gap: 2px; flex: 1 1 90px; min-width: 0; }
+.starter-field { display: flex; flex-direction: column; gap: 2px; flex: 1 1 130px; min-width: 0; }
 .starter-field > select { width: 100%; }
 .starter-field-label { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); margin: 0; }
 .starter-row.has-error { border-color: var(--accent-pink); box-shadow: 0 0 0 1px var(--accent-pink); }
@@ -2375,3 +2377,49 @@ input[aria-invalid], select[aria-invalid] { border-color: var(--accent-pink) !im
 .upload-status-actions button { padding: 8px 14px; }
 .edit-tag-lead { background: var(--lavender); color: #3f3366; padding: 8px 12px; border-radius: 10px; margin: 0; }
 .edit-tag-lead.hidden { display: none; }
+
+
+/* ---------- Phones: every control is at least 44px to touch ---------- */
+@media (max-width: 640px) {
+    .primary-btn, .secondary-btn, .upload-btn, .google-btn, .danger-outline-btn, .tab-btn, .outfit-pill, .tag-pill, .modal-close-btn, .starter-remove, .remove-item-btn, .worn-toggle, .outfit-delete,
+    .label-chip, .add-menu-list button, .nav-btn { min-height: 44px; }
+    .modal-close-btn, .remove-item-btn { min-width: 44px; }
+    .swatch { width: 42px; height: 42px; }
+    .starter-remove { height: 44px; }
+    .link-btn { min-height: 44px; display: inline-flex; align-items: center; padding-top: 10px; padding-bottom: 10px; }
+    #prev-month-btn, #next-month-btn { min-width: 44px; min-height: 44px; }
+    #today-btn { min-height: 44px; }
+    .closet-search, .filter-dropdown, .modal-content select, .modal-content input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]), .auth-card input { min-height: 44px; }
+    .app-footer a, .auth-legal a, .settings-card a { display: inline-block; padding: 12px 4px; }
+}
+@media (max-width: 640px) {
+    .app-footer a, .auth-legal a, .settings-card a { padding: 14px 4px; }
+    .location-pill input { min-height: 40px; }
+}
+
+
+.starter-color-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.starter-color-bar .starter-field-label { margin: 0; }
+
+
+/* ---------- Keyboard focus is always visible ---------- */
+/* One clear ring for everything a keyboard can reach; the few controls with their own ring keep it (more specific rules above). */
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--primary); outline-offset: 1px; }
+.location-pill:focus-within { outline: 3px solid var(--primary); outline-offset: 2px; }
+.location-pill input:focus-visible { outline: none; }                       /* the pill around it shows the ring */
+.add-menu-list button:focus-visible { outline: 3px solid var(--primary); outline-offset: -3px; }
+.outfit-label:focus-visible { outline: 3px solid var(--primary); outline-offset: 1px; }
+.auth-card input:focus-visible { outline: 3px solid var(--primary); outline-offset: 1px; }
+/* A dark ring on a dark button would vanish: leave a light gap between them. */
+.primary-btn:focus-visible, .upload-btn:focus-visible, .tab-btn.active:focus-visible, .nav-btn.active:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; box-shadow: 0 0 0 2px #fff; }
+
+
+/* ---------- Empty screens: what this is, and the button that fills it ---------- */
+.empty-state { text-align: center; padding: 24px 16px; margin: 8px 0 16px; border: 1px dashed var(--border); border-radius: var(--radius); background: var(--card-bg); grid-column: 1 / -1; }
+.empty-state.hidden, .empty-state[hidden] { display: none; }
+.empty-state h3 { color: var(--primary); margin: 0 0 6px; }
+.empty-state p { color: var(--text-muted); margin: 0 auto 14px; max-width: 460px; line-height: 1.5; font-size: 0.9rem; }
+.empty-state .closet-empty-actions { margin-top: 4px; }
+.secondary-btn { border: 1px solid #cdc3be; }
+.month-cell.not-current { opacity: 0.75; }

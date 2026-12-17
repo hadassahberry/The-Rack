@@ -137,8 +137,8 @@ check('the drawing is filled with the chosen color (white shoes are white, not a
 check('the button the instructions name exists: New saved outfit (no "Build from pieces" anywhere)', () => {
     assert(!/Build from pieces/.test(html + read('js/closet.js') + read('js/calendar.js') + read('js/help-content.js') + read('js/tour.js')));
     assert((html.match(/>New saved outfit</g) || []).length === 2);
-    assert(/press New saved outfit in the Closet tab/.test(read('js/calendar.js')));
-    assert(/Press “New saved outfit”/.test(read('js/closet.js')));
+    assert(/Make a saved outfit in the Closet/.test(read('js/calendar.js')), 'the empty saved-outfits note offers the button that makes one');
+    assert(/Make your first saved outfit/.test(read('js/closet.js')));
 });
 check('the day window says what Mark as worn affects, and the save label says what was saved', () => {
     assert(/id="worn-explainer"[^>]*>[\s\S]*adds an outfit to your Wear stats/.test(html));
@@ -277,6 +277,48 @@ check('a failed photo is reported (never only logged), the tagging window counts
     assert(/Tag this piece/.test(c) && /Save and tag next/.test(c) && /tagRun\.done\+\+/.test(c));
     for (const id of ['upload-status', 'upload-tag-btn', 'edit-tag-lead']) assert(idsInPage.has(id), id);
     assert(/Upload photos</.test(html));
+});
+
+// ================= Empty screens =================
+check('every empty screen says what it is and offers the action that fills it', () => {
+    const c = read('js/closet.js'), a = read('js/analytics.js'), cal = read('js/calendar.js');
+    // Trips
+    assert(/id="trips-empty"[^>]*class="empty-state"/.test(html) && /id="trips-empty-add-btn"[^>]*>Plan your first trip/.test(html));
+    assert(/trips-empty-add-btn/.test(read('js/trips.js')));
+    // Wear stats: with and without pieces
+    assert(/Nothing to count yet/.test(a) && /emptyClosetActions/.test(a) && /No wears counted yet/.test(a) && /Open today in the Planner/.test(a) && /Mark as worn/.test(a));
+    // Saved outfits (Closet list and Planner)
+    assert(/No saved outfits yet/.test(c) && /Make your first saved outfit/.test(c) && /setBuildMode\(true\)/.test(c));
+    assert(/Make a saved outfit in the Closet/.test(cal));
+    // Each Closet kind explains itself and offers a button named for it
+    for (const k of ['tops', 'bottoms', 'outerwear', 'shoes', 'dresses', 'accessories']) assert(new RegExp(k + ': \\{ one: ').test(c), k);
+    assert(c.includes('Add ${about.one}') && c.includes('pendingUploadCategory = activeCategory') && c.includes("guessed || chosenKind || 'tops'"));
+});
+
+// ================= Phone size and accessibility =================
+check('text colors meet the 4.5:1 contrast the guidelines ask for', () => {
+    const v = read('css/variables.css');
+    const hex = (name) => (v.match(new RegExp('--' + name + ':\\s*(#[0-9a-fA-F]{6})')) || [])[1];
+    const lum = (h) => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(c => c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+    const bg = hex('bg-main') || '#f7ece5';
+    for (const name of ['text-muted', 'accent-pink', 'primary']) {
+        assert(hex(name), name + ' is a plain hex color');
+        assert(ratio(hex(name), '#ffffff') >= 4.5, name + ' on white: ' + ratio(hex(name), '#ffffff').toFixed(2));
+        assert(ratio(hex(name), bg) >= 4.5, name + ' on the page: ' + ratio(hex(name), bg).toFixed(2));
+    }
+});
+check('keyboard focus is visible everywhere, and on phones every control is at least 44px', () => {
+    const css = read('css/components.css');
+    assert(/(^|\n):focus-visible \{ outline: 3px solid var\(--primary\)/.test(css));
+    const phone = css.slice(css.indexOf('Phones: every control is at least 44px'));
+    for (const sel of ['.primary-btn', '.secondary-btn', '.tab-btn', '.modal-close-btn', '.nav-btn', '.closet-search', '#prev-month-btn']) assert(phone.includes(sel), sel);
+    assert(/min-height: 44px/.test(phone));
+    assert(/max-height: 92dvh/.test(css) && /overscroll-behavior: contain/.test(css), 'popups fit the visible window on phones and do not scroll the page behind them');
+});
+check('every control without visible text has a name for screen readers', () => {
+    for (const id of ['item-upload', 'item-camera', 'link-import-file']) assert(new RegExp('id="' + id + '" aria-label="[^"]+"').test(html), id);
+    assert(/aria-label="Close"|aria-label="Close[^"]*"/.test(html));
 });
 
 done();

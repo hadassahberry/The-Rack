@@ -102,11 +102,24 @@ function compressImage(file) {
 // when the connection is back, and the pieces already show on screen, so the rest of the photos must not wait behind it.
 const ADD_CONFIRM_WAIT_MS = 6000;
 
+// What each kind of piece is, for the screen shown while that kind is empty, and the name of one of them for the button.
+const CATEGORY_ABOUT = {
+    tops: { one: 'a top', what: 'Tops are shirts, blouses, tees and sweaters.' },
+    bottoms: { one: 'a bottom', what: 'Bottoms are pants, jeans, skirts and shorts.' },
+    outerwear: { one: 'outerwear', what: 'Outerwear is jackets, coats, blazers and cardigans.' },
+    shoes: { one: 'shoes', what: 'Shoes are sneakers, boots, heels, sandals and flats.' },
+    dresses: { one: 'a dress', what: 'Dresses are dresses and jumpsuits: a whole outfit in one piece.' },
+    accessories: { one: 'an accessory', what: 'Accessories are bags, belts, scarves, hats and jewelry.' }
+};
+// Set by the "Add a dress" button of an empty kind: the next photo picked is filed under that kind (cleared if the picker is cancelled).
+let pendingUploadCategory = null;
+
 // Adds the photos as new pieces (each "needs tagging"), then says what happened, in words: how many were added, which could
 // not be read (never silent), and what to do next. Returns { added, failed: [file names], waiting }.
 async function addImageFiles(files) {
     const list = [...files];
     const result = { added: 0, failed: [], waiting: 0 };
+    const chosenKind = pendingUploadCategory; pendingUploadCategory = null;
     if (!list.length) return result;
     // Photos can be added from any tab; the new pieces appear in the Closet, so go there.
     const closetTab = document.querySelector('.nav-btn[data-tab="closet-view"]');
@@ -130,7 +143,7 @@ async function addImageFiles(files) {
             const saving = Store.addClosetItem({
                 id: 'item_' + Date.now() + Math.random().toString(36).substr(2, 5),
                 name: fullName,
-                category: guessed || 'tops', occasion: 'casual', season: 'all-season',
+                category: guessed || chosenKind || 'tops', occasion: 'casual', season: 'all-season',
                 color, tagged: false,
                 ...(guessed ? { categoryGuess: 'name' } : {}),
                 image
@@ -304,6 +317,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // one handler. On touch devices "Take photo" opens the native camera;
     // on laptops/desktops it opens an in-page webcam preview instead.
     const itemCamera = document.getElementById('item-camera');
+    itemUpload.addEventListener('cancel', () => { pendingUploadCategory = null; });
     [itemUpload, itemCamera].forEach(input => input.addEventListener('change', async (e) => {
         const files = [...e.target.files];
         e.target.value = '';
@@ -490,24 +504,35 @@ function renderCloset() {
     if (filtered.length === 0) {
         // Never a dead end: say what is filtered, and offer to clear it or to add something.
         const kind = activeCategory === 'all' ? 'pieces' : activeCategory;
+        // Only a kind is picked (no search, no season): that kind is simply empty, so explain it and offer to add one.
+        const about = !activeSearch.trim() && activeSeason === 'all' ? CATEGORY_ABOUT[activeCategory] : null;
         const why = [activeSearch.trim() ? `matching “${activeSearch.trim()}”` : '', activeSeason !== 'all' ? `for ${activeSeason === 'all-season' ? 'all-season' : activeSeason}` : ''].filter(Boolean).join(' ');
         const box = document.createElement('div');
         box.className = 'closet-empty closet-filtered-empty';
         const h = document.createElement('h3');
         h.textContent = `No ${kind} ${why ? why : 'yet'}`.trim();
         const p = document.createElement('p');
-        p.textContent = filtersAreOn() ? `You have ${pluralize(liveCloset.length, 'piece')} in all. Clear the filters to see them, or add something new.` : 'Add some clothes to get started.';
+        p.textContent = !about && filtersAreOn() ? `You have ${pluralize(liveCloset.length, 'piece')} in all. Clear the filters to see them, or add something new.`
+            : about ? `${about.what} Add a photo and it will show up here, ready for outfits and Help me choose.`
+            : 'Add some clothes to get started.';
         const actions = document.createElement('div');
         actions.className = 'closet-empty-actions';
-        if (filtersAreOn()) {
+        if (!about && filtersAreOn()) {
             const clear = document.createElement('button');
             clear.type = 'button'; clear.className = 'primary-btn'; clear.textContent = 'Clear filters';
             clear.addEventListener('click', clearClosetFilters);
             actions.appendChild(clear);
         }
         const add = document.createElement('button');
-        add.type = 'button'; add.className = filtersAreOn() ? 'secondary-btn' : 'primary-btn'; add.textContent = 'Add clothes';
-        add.addEventListener('click', () => { const b = document.getElementById('add-clothes-btn'); b.scrollIntoView && b.scrollIntoView({ block: 'center' }); if (b.getAttribute('aria-expanded') !== 'true') b.click(); });
+        add.type = 'button'; add.className = !about && filtersAreOn() ? 'secondary-btn' : 'primary-btn';
+        if (about) {
+            // From an empty category: pick a photo and it is filed under this kind (the person can still change it when tagging).
+            add.textContent = `Add ${about.one}`;
+            add.addEventListener('click', () => { pendingUploadCategory = activeCategory; document.getElementById('item-upload').click(); });
+        } else {
+            add.textContent = 'Add clothes';
+            add.addEventListener('click', () => { const b = document.getElementById('add-clothes-btn'); b.scrollIntoView && b.scrollIntoView({ block: 'center' }); if (b.getAttribute('aria-expanded') !== 'true') b.click(); });
+        }
         actions.appendChild(add);
         box.append(h, p, actions);
         grid.appendChild(box);
@@ -1245,7 +1270,21 @@ function renderSavedOutfitsList() {
     list.innerHTML = '';
 
     if (liveSavedOutfits.length === 0) {
-        list.innerHTML = '<p style="color:#888; font-size:0.85rem;">No saved outfits yet. Press “New saved outfit”, pick the pieces you want, name the outfit and save it.</p>';
+        const box = document.createElement('div');
+        box.className = 'empty-state';
+        const h = document.createElement('h3'); h.textContent = 'No saved outfits yet';
+        const p = document.createElement('p');
+        if (liveCloset.length === 0) {
+            p.textContent = 'A saved outfit is a set of pieces you like together, ready to drop onto any day in the Planner. Add some pieces to your closet first, then combine them here.';
+            box.append(h, p);
+        } else {
+            p.textContent = 'A saved outfit is a set of pieces you like together, like “Studio casual”, ready to drop onto any day in the Planner in one tap. Pick the pieces, name it and save.';
+            const make = document.createElement('button');
+            make.type = 'button'; make.className = 'primary-btn'; make.textContent = 'Make your first saved outfit';
+            make.addEventListener('click', () => setBuildMode(true));
+            box.append(h, p, make);
+        }
+        list.appendChild(box);
         return;
     }
 

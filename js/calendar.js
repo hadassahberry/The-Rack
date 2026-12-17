@@ -1190,8 +1190,19 @@ function renderPicker() {
         const empty = document.createElement('p');
         empty.className = 'planning-empty';
         empty.textContent = (dayHasPlan ? 'Your plan for this day is saved, but it isn’t a saved outfit. ' : '') +
-            'Saved outfits are reusable sets of pieces you can add to any day, and you don’t have any yet. To make one, press New saved outfit in the Closet tab.';
+            'Saved outfits are reusable sets of pieces you can add to any day, and you don’t have any yet.';
         outfitsRow.appendChild(empty);
+        if (plannerCloset.length > 0) {
+            const make = document.createElement('button');
+            make.type = 'button'; make.className = 'secondary-btn'; make.textContent = 'Make a saved outfit in the Closet';
+            make.addEventListener('click', () => {
+                closePlanningPopup();
+                document.querySelector('.nav-btn[data-tab="closet-view"]').click();
+                const trigger = [...document.querySelectorAll('.build-trigger')].find(b => b.offsetParent !== null);
+                if (trigger) trigger.click();
+            });
+            outfitsRow.appendChild(make);
+        }
     }
     plannerSavedOutfits.forEach(saved => {
         const pill = document.createElement('button');
