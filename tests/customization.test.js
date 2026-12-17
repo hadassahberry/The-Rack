@@ -83,6 +83,15 @@ check('suggestion profile: dresses or separates nudge the ideas; the rest window
     assert(first(7).every(s => !s.itemIds.includes('t1') && !s.itemIds.includes('b1')), 'a piece worn yesterday rests for a week');
     assert(first(0).length >= 1);
 });
+const F = require('../js/closet-filters.js');
+check('piece extras: favorite, storage, tags and other seasons are written only when changed, and filters see them', () => {
+    assert.deepStrictEqual(F.parseTags(' shul, Travel ,shul,, '), ['shul', 'Travel']);
+    assert.deepStrictEqual(F.extraFieldsPatch({}, { favorite: false, storage: '', tags: '', alsoSeasons: [] }), {}, 'nothing for a piece that never had them');
+    assert.deepStrictEqual(F.extraFieldsPatch({}, { favorite: true, storage: ' Attic ', tags: 'a, b', alsoSeasons: ['fall', 'summer', 'monsoon'], primarySeason: 'summer' }), { favorite: true, storage: 'Attic', tags: ['a', 'b'], alsoSeasons: ['fall'] });
+    assert.deepStrictEqual(F.extraFieldsPatch({ favorite: true, tags: ['a'] }, { favorite: false, storage: '', tags: 'a', alsoSeasons: [] }), { favorite: null });
+    assert(F.suitsSeason({ season: 'summer', alsoSeasons: ['spring'] }, 'spring') && !F.suitsSeason({ season: 'summer' }, 'winter') && F.suitsSeason({ season: 'all-season' }, 'winter') && !F.suitsSeason({ season: 'summer' }, 'all-season'));
+    assert(F.matchesClosetFilters({ id: 'a', favorite: true }, { status: 'favorite' }) && !F.matchesClosetFilters({ id: 'b' }, { status: 'favorite' }));
+});
 const T = require('../js/trip-logic.js');
 check('trip preferences: only valid choices are kept, and a guide counts pieces against the bag', () => {
     assert.deepStrictEqual(T.cleanTripPrefs({ purpose: 'business', season: 'winter', perDay: '2', rewear: 2, bag: 'carryon' }), { purpose: 'business', season: 'winter', perDay: 2, rewear: 2, bag: 'carryon' });

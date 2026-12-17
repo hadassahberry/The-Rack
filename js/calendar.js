@@ -1361,6 +1361,33 @@ function undoApply() {
     renderApplyStatus();
 }
 
+// The day window's piece picker: how it is sorted and narrowed, remembered on this device.
+function pickerState() {
+    return { sort: 'rested', occasion: 'all', color: 'all', lastWorn: false, ...(typeof UIMemory !== 'undefined' ? (UIMemory.get('picker', {}) || {}) : {}) };
+}
+function savePickerState(patch) {
+    if (typeof UIMemory !== 'undefined') UIMemory.set('picker', { ...pickerState(), ...patch });
+    renderPicker();
+}
+document.addEventListener('DOMContentLoaded', () => {
+    const sort = document.getElementById('picker-sort');
+    if (!sort) return;
+    sort.addEventListener('change', () => savePickerState({ sort: sort.value }));
+    document.getElementById('picker-occasion').addEventListener('change', (e) => savePickerState({ occasion: e.target.value }));
+    document.getElementById('picker-color').addEventListener('change', (e) => savePickerState({ color: e.target.value }));
+    document.getElementById('picker-lastworn').addEventListener('change', (e) => savePickerState({ lastWorn: e.target.checked }));
+    document.getElementById('picker-filters-btn').addEventListener('click', () => {
+        const panel = document.getElementById('picker-filter-panel');
+        const open = panel.classList.toggle('hidden') === false;
+        document.getElementById('picker-filters-btn').setAttribute('aria-expanded', String(open));
+    });
+});
+function syncPickerControls() {
+    const s = pickerState(), sort = document.getElementById('picker-sort');
+    if (!sort) return;
+    sort.value = s.sort; document.getElementById('picker-occasion').value = s.occasion; document.getElementById('picker-color').value = s.color; document.getElementById('picker-lastworn').checked = !!s.lastWorn;
+}
+
 // Saved outfits, the category tabs and the piece grid (all act on the active outfit).
 function renderPicker() {
     const outfitsRow = document.getElementById('planning-saved-outfits');
@@ -1455,7 +1482,14 @@ function renderPicker() {
     // Piece grid
     pieceGrid.innerHTML = '';
     const anyPlannedIds = new Set(Object.values(plannerSchedule).flat());
-    const pieces = plannerCloset.filter(i => i.category === planningActiveCategory && i.status !== 'archived');
+    const pf = pickerState();
+    if (typeof syncPickerControls === 'function') syncPickerControls();
+    let pieces = plannerCloset.filter(i => i.category === planningActiveCategory && i.status !== 'archived');
+    const wears = wearSummary(plannerOutfits);
+    if (pf.occasion !== 'all' || pf.color !== 'all') pieces = pieces.filter(i => matchesClosetFilters(i, { occasion: pf.occasion, color: pf.color }, new Set()));
+    if (pf.sort === 'rested') pieces = sortByWear(pieces, 'least-worn', wears);          // never worn, then the longest since the last wear
+    else if (pf.sort === 'name') pieces = [...pieces].sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base' }));
+    document.getElementById('picker-filters-btn').textContent = pf.occasion !== 'all' || pf.color !== 'all' ? 'Filters (' + [pf.occasion, pf.color].filter(v => v !== 'all').length + ')' : 'Filters';
     if (pieces.length === 0) {
         pieceGrid.innerHTML = '';
         const none = document.createElement('p');
@@ -1498,7 +1532,7 @@ function renderPicker() {
         const st = document.createElement('span');
         st.className = 'piece-card-status';
         st.id = `piece-status-${index}`;
-        st.textContent = (item.demo === true ? 'Demo · ' : '') + status;
+        st.textContent = (item.demo === true ? 'Demo · ' : '') + status + (pf.lastWorn && wears[item.id] ? ' · last worn ' + shortDate(wears[item.id].last) : '');
         card.title = item.name;                      // the full name on hover, when a long one is shortened
         card.setAttribute('aria-labelledby', name.id);
         card.setAttribute('aria-describedby', st.id);

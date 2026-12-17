@@ -2671,3 +2671,12 @@ html.colorblind .month-cell.in-trip .cell-trip { font-weight: 700; }
 .staple-chip.is-have { opacity: 0.6; }
 .staple-add, .staple-remove { border: 0; background: transparent; color: var(--text-main); font: inherit; cursor: pointer; padding: 8px 6px 8px 12px; min-height: 40px; }
 .staple-remove { padding: 8px 12px 8px 4px; color: var(--text-muted); }
+
+
+.picker-tools { display: flex; align-items: center; gap: 8px; margin: 8px 0; flex-wrap: wrap; }
+.picker-filter-panel { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.picker-filter-panel .filter-dropdown { flex: 1 1 130px; min-width: 0; }
+
+.detail-favorite { margin: 6px 0; }
+
+.fav-star { color: var(--accent); }

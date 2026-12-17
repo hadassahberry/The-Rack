@@ -49,6 +49,7 @@ function matchesClosetFilters(item, { occasion = 'all', color = 'all', status = 
     }
     if (status === 'needs-tagging') return item.tagged === false || !item.tagged;
     if (status === 'never-worn') return !wornIds.has(item.id) && itemStatus(item) !== 'archived';
+    if (status === 'favorite') return item.favorite === true;
     if (status === 'laundry' || status === 'archived') return itemStatus(item) === status;
     return true;
 }
@@ -87,6 +88,33 @@ function alsoOccasionsPatch(existing, chosen, primary) {
 }
 
 
+// The extra fields of a piece (the editor's "More details"): a favorite flag, where it is stored, free tags, other seasons it works in.
+const EXTRA_SEASONS = ['spring', 'summer', 'fall', 'winter'];
+function parseTags(text) {
+    return [...new Set(String(text || '').split(',').map(t => t.trim().replace(/\s+/g, ' ').slice(0, 24)).filter(Boolean))].slice(0, 12);
+}
+// What saving writes for them: only what changed (nothing for a piece that never had them).
+function extraFieldsPatch(existing, form) {
+    const e = existing || {}, f = form || {};
+    const out = {};
+    if ((f.favorite === true) !== (e.favorite === true)) out.favorite = f.favorite === true ? true : null;
+    const storage = String(f.storage || '').trim().slice(0, 40);
+    if (storage !== String(e.storage || '')) out.storage = storage || null;
+    const tags = parseTags(f.tags);
+    const had = Array.isArray(e.tags) ? e.tags : [];
+    if (tags.length !== had.length || tags.some((t, i) => t !== had[i])) out.tags = tags.length ? tags : null;
+    const seasons = [...new Set((f.alsoSeasons || []).filter(s => EXTRA_SEASONS.includes(s) && s !== f.primarySeason))];
+    const hadS = Array.isArray(e.alsoSeasons) ? e.alsoSeasons : [];
+    if (seasons.length !== hadS.length || seasons.some(s => !hadS.includes(s))) out.alsoSeasons = seasons.length ? seasons : null;
+    return out;
+}
+// Does a piece suit a season filter ('all' = every piece; its own season, all-season, or one of its other seasons)?
+function suitsSeason(item, season) {
+    if (season === 'all') return true;
+    if (season === 'all-season') return item.season === 'all-season';
+    return item.season === season || item.season === 'all-season' || (Array.isArray(item.alsoSeasons) && item.alsoSeasons.includes(season));
+}
+
 // How often and when each piece was worn: { id: { count, last } } from the planner ({ 'YYYY-MM-DD': [{ itemIds, worn }] }).
 function wearSummary(schedule) {
     const out = {};
@@ -117,6 +145,7 @@ function availableFilterValues(items, wornIds = new Set()) {
         const s = itemStatus(i);
         if (s === 'laundry' || s === 'archived') statuses.add(s);
         if (!i.tagged) statuses.add('needs-tagging');
+        if (i.favorite === true) statuses.add('favorite');
         if (!wornIds.has(i.id) && s !== 'archived') statuses.add('never-worn');
     });
     return { occasions, colors, statuses };
@@ -145,4 +174,4 @@ function outfitCover(outfit, pieces) {
     return pieces.find(p => p.id === outfit.coverId) || pieces[0] || null;
 }
 
-if (typeof module !== 'undefined') module.exports = { PIECE_STATUSES, OCCASION_CHOICES, CLOSET_COLOR_FAMILIES, itemStatus, colorFamily, itemOccasions, matchesClosetFilters, outfitGaps, sameOutfitName, carePatch, alsoOccasionsPatch, wearSummary, sortByWear, availableFilterValues, activeFilterCount, outfitMatches, pinnedFirst, outfitCover };
+if (typeof module !== 'undefined') module.exports = { PIECE_STATUSES, OCCASION_CHOICES, CLOSET_COLOR_FAMILIES, itemStatus, colorFamily, itemOccasions, matchesClosetFilters, outfitGaps, sameOutfitName, carePatch, alsoOccasionsPatch, parseTags, extraFieldsPatch, suitsSeason, EXTRA_SEASONS, wearSummary, sortByWear, availableFilterValues, activeFilterCount, outfitMatches, pinnedFirst, outfitCover };

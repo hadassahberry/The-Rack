@@ -505,7 +505,7 @@ function searchPieces(items, text) {
     const words = searchWords(text);
     if (!words.length) return items;
     return items.filter(i => {
-        const hay = [i.name, i.category, i.occasion, i.season, typeof starterColorName === 'function' ? starterColorName(i.color) : ''].join(' ').toLowerCase();
+        const hay = [i.name, i.category, i.occasion, i.season, i.storage, ...(Array.isArray(i.tags) ? i.tags : []), typeof starterColorName === 'function' ? starterColorName(i.color) : ''].join(' ').toLowerCase();
         return words.every(w => hay.includes(w));
     });
 }
@@ -603,7 +603,7 @@ function renderCloset() {
     });
 
     let filtered = activeCategory === 'all' ? liveCloset : liveCloset.filter(i => i.category === activeCategory);
-    if (activeSeason !== 'all') filtered = filtered.filter(i => i.season === activeSeason || i.season === 'all-season');
+    if (activeSeason !== 'all') filtered = filtered.filter(i => suitsSeason(i, activeSeason));
     if (extraFiltersOn()) filtered = filtered.filter(i => matchesClosetFilters(i, { occasion: activeOccasion, color: activeColor, status: activeStatus }, wornPieceIds()));
     if (buildMode && activeStatus !== 'archived') filtered = filtered.filter(i => itemStatus(i) !== 'archived');      // archived pieces are not used in outfits
     refreshFilterChoices();
@@ -674,7 +674,7 @@ function renderCloset() {
             <div class="closet-card-info">
                 <div class="closet-card-header-row">
                     <span class="color-dot" style="background:${item.color || '#ccc'}"></span>${otherColorDots(item)}
-                    <span class="closet-card-name">${escapeHtml(item.name)}</span>
+                    <span class="closet-card-name">${item.favorite === true ? '<span class="fav-star" title="Favorite" aria-hidden="true">★</span> ' : ''}${escapeHtml(item.name)}</span>
                 </div>
                 <button type="button" class="name-more hidden" tabindex="-1" aria-hidden="true">Show full name</button>
                 <div class="tags-row">
@@ -811,6 +811,58 @@ function renderColorSwatches() {
     });
     document.getElementById('modal-color-name').textContent = exact ? exact.name : `custom, close to ${colorFamily(current).name}`;
 }
+// The editor's extra fields (favorite, other seasons, where it is stored, tags), the remembered state of its two "more" sections,
+// and the occasion / season / formality last used for a new piece.
+function renderAlsoSeasons(selected) {
+    const box = document.getElementById('modal-also-seasons');
+    const keep = selected || readAlsoSeasons();
+    const primary = document.getElementById('modal-season').value;
+    box.innerHTML = '';
+    EXTRA_SEASONS.filter(s => s !== primary).forEach(s => {
+        const label = document.createElement('label');
+        const cb = document.createElement('input');
+        cb.type = 'checkbox'; cb.value = s; cb.checked = keep.includes(s);
+        label.append(cb, ' ' + s.charAt(0).toUpperCase() + s.slice(1));
+        box.appendChild(label);
+    });
+}
+function readAlsoSeasons() { return [...document.querySelectorAll('#modal-also-seasons input:checked')].map(i => i.value); }
+function readEditExtras() {
+    return { favorite: document.getElementById('modal-favorite').checked, storage: document.getElementById('modal-storage').value, tags: document.getElementById('modal-tags').value,
+        alsoSeasons: readAlsoSeasons(), primarySeason: document.getElementById('modal-season').value };
+}
+function applyEditExtras(item) {
+    document.getElementById('modal-favorite').checked = item.favorite === true;
+    document.getElementById('modal-storage').value = item.storage || '';
+    document.getElementById('modal-tags').value = Array.isArray(item.tags) ? item.tags.join(', ') : '';
+    renderAlsoSeasons(Array.isArray(item.alsoSeasons) ? item.alsoSeasons : []);
+    // "More details" and the care section open the way the person last left them (or when something is set in them)
+    const mem = UIMemory.get('editOpen', {}) || {};
+    const care = document.getElementById('modal-care'), more = document.getElementById('modal-details');
+    if (mem.care === true) care.open = true;
+    if (mem.details === true) more.open = true;
+    if (item.favorite === true || item.storage || (Array.isArray(item.tags) && item.tags.length) || (Array.isArray(item.alsoSeasons) && item.alsoSeasons.length)) care.open = true;
+    // a new piece starts from the occasion, season and formality used last time
+    if (!item.tagged) {
+        const last = UIMemory.get('lastNew', null);
+        if (last) {
+            ['occasion', 'season'].forEach(k => { const el = document.getElementById('modal-' + k); if (last[k] && [...el.options].some(o => o.value === last[k])) el.value = last[k]; });
+            const f = document.getElementById('modal-formality');
+            if (last.formality !== undefined && last.formality !== null && f && !f.value && [...f.options].some(o => o.value === String(last.formality))) f.value = String(last.formality);
+            renderAlsoSeasons([]);
+        }
+    }
+}
+function rememberLastNew() {
+    UIMemory.set('lastNew', { occasion: document.getElementById('modal-occasion').value, season: document.getElementById('modal-season').value, formality: document.getElementById('modal-formality').value || null });
+}
+document.addEventListener('DOMContentLoaded', () => {
+    const care = document.getElementById('modal-care'), more = document.getElementById('modal-details');
+    if (!care || !more) return;
+    const save = () => UIMemory.set('editOpen', { care: care.open, details: more.open });
+    care.addEventListener('toggle', save); more.addEventListener('toggle', save);
+    document.getElementById('modal-season').addEventListener('change', () => renderAlsoSeasons());
+});
 function renderAlsoOccasions(selected) {
     const box = document.getElementById('modal-also-occasions');
     const keep = selected || readAlsoOccasions();
@@ -945,6 +997,7 @@ function openEditModal(itemId) {
     ['brand', 'size', 'price', 'notes'].forEach(k => { document.getElementById('modal-' + k).value = item[k] || ''; });
     document.getElementById('modal-care').open = !!(item.brand || item.size || item.price || item.notes);
     renderAlsoOccasions(Array.isArray(item.alsoOccasions) ? item.alsoOccasions : []);
+    applyEditExtras(item);
     renderColorSwatches();
     updatePatternStrengthState();
     updatePhotoButtons(item);
@@ -1029,7 +1082,8 @@ function readEditForm() {
         status: document.getElementById('modal-status').value,
         alsoOccasions: readAlsoOccasions().join(','),
         brand: document.getElementById('modal-brand').value, size: document.getElementById('modal-size').value,
-        price: document.getElementById('modal-price').value, notes: document.getElementById('modal-notes').value
+        price: document.getElementById('modal-price').value, notes: document.getElementById('modal-notes').value,
+        extras: JSON.stringify(readEditExtras())
     };
 }
 
@@ -1238,6 +1292,7 @@ async function saveEditModal() {
         ...(detailShown('coverage') ? { coverage: document.getElementById('modal-coverage').value || null } : {}),        // shoes: open / closed / boot (a sandal is not worn in the cold)
         ...(document.getElementById('modal-status').value !== itemStatus(existing) ? { status: document.getElementById('modal-status').value } : {}),
         ...alsoOccasionsPatch(existing, readAlsoOccasions(), document.getElementById('modal-occasion').value),
+        ...extraFieldsPatch(existing, readEditExtras()),
         ...carePatch(existing, { brand: document.getElementById('modal-brand').value, size: document.getElementById('modal-size').value, price: document.getElementById('modal-price').value, notes: document.getElementById('modal-notes').value }),
         tagged: true,
         ...(existing.categoryGuess ? { categoryGuess: null } : {}),   // saving confirms it: no longer a guess
@@ -1258,7 +1313,7 @@ async function saveEditModal() {
     document.getElementById('save-item-btn').disabled = false;
     if (!ok) return;                                          // stays open: "Couldn’t save – try again"; nothing typed is lost
     // Tagging an item remembers its category as the suggestion for the next untagged one.
-    if (!wasTagged) lastTaggedCategory = patch.category;
+    if (!wasTagged) { lastTaggedCategory = patch.category; rememberLastNew(); }
     closeEditModal();
     if (wasTagQueue) { tagRun.done++; openNextUntaggedItem(); }
 }
