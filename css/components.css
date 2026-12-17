@@ -2572,3 +2572,5 @@ body.planning-open .month-grid.view-month .month-cell.selected { padding: 3px 1p
 .city-suggest-item:hover, .city-suggest-item:focus-visible { background: var(--lavender); }
 .help-more { margin-top: 10px; }
 .help-more > summary { cursor: pointer; color: var(--primary); font-weight: 600; padding: 8px 0; }
+.color-dot { border: 1px solid rgba(0, 0, 0, 0.3); box-sizing: border-box; }      /* white and cream pieces still show their color dot */
+@media (max-width: 640px) { .nav-btn.active { box-shadow: inset 0 3px 0 var(--primary); } }

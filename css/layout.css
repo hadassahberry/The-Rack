@@ -118,15 +118,34 @@ header {
         justify-content: center;
     }
 
+    /* The five tabs become a bar at the bottom of the screen, where a thumb reaches it. The logo and the two buttons
+       stay at the top, so the page starts higher up. Dialogs (z-index 900 and up) sit above the bar. */
     .nav-tabs {
         display: flex;
+        position: fixed;
+        left: 0; right: 0; bottom: 0;
+        z-index: 800;
+        border-radius: 0;
+        background: #fff;
+        border-top: 1px solid var(--border);
+        box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+        padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+        gap: 2px;
     }
+    body { padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
+    /* While typing (the on-screen keyboard is up) the bar gets out of the way. */
+    body:has(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus, textarea:focus) .nav-tabs { display: none; }
 
     .nav-btn {
         flex: 1;
-        padding: 9px 6px;
-        font-size: 0.85rem;
+        padding: 8px 2px;
+        font-size: 0.78rem;
+        line-height: 1.15;
+        min-height: 52px;
+        border-radius: 12px;
     }
+    .nav-btn.active { box-shadow: none; background: #f6e9ee; }
+    .undo-toast { bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
 
     .header-actions {
         justify-content: center;
