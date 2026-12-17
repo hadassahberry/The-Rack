@@ -2140,7 +2140,7 @@ body.planning-open .planning-panel { padding-top: 0; }
 .first-run-lead { margin: 0; line-height: 1.5; font-size: 0.95rem; }
 .first-run-step { display: flex; flex-direction: column; gap: 10px; }
 .first-run-step.hidden { display: none; }
-.first-run-option { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 12px 14px; }
+.first-run-option { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 12px 14px; white-space: normal; border-radius: 14px; }
 .first-run-option-title { font-weight: 700; font-size: 1rem; }
 .first-run-option-note { font-size: 0.82rem; font-weight: 400; opacity: 0.9; line-height: 1.35; }
 .first-run-skip { align-self: center; padding: 10px 14px; }
@@ -2309,7 +2309,7 @@ input[aria-invalid], select[aria-invalid] { border-color: var(--accent-pink) !im
 
 /* ---------- Starter form: labeled choices, required marks, errors beside the piece ---------- */
 .starter-row-top { flex-wrap: wrap; align-items: flex-end; }
-.starter-field { display: flex; flex-direction: column; gap: 2px; flex: 1 1 110px; min-width: 0; }
+.starter-field { display: flex; flex-direction: column; gap: 2px; flex: 1 1 90px; min-width: 0; }
 .starter-field > select { width: 100%; }
 .starter-field-label { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); margin: 0; }
 .starter-row.has-error { border-color: var(--accent-pink); box-shadow: 0 0 0 1px var(--accent-pink); }
