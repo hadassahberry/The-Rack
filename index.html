@@ -861,17 +861,34 @@
                 <button type="button" id="first-run-x-btn" class="modal-close-btn" aria-label="Close and skip for now">&times;</button>
             </div>
 
+            <!-- Three quick questions that set up Settings quietly (js/first-run.js). Skippable. -->
+            <div id="first-run-quick" class="first-run-step hidden">
+                <label for="quick-city">Where are you?</label>
+                <div class="quick-row">
+                    <input type="text" id="quick-city" placeholder="City" autocomplete="off">
+                    <select id="quick-unit" class="filter-dropdown" aria-label="Temperature"><option value="auto">Auto</option><option value="F">&deg;F</option><option value="C">&deg;C</option></select>
+                </div>
+                <label for="quick-week">A usual week</label>
+                <select id="quick-week" class="filter-dropdown"><option value="">Mixed</option><option value="office">Office on weekdays</option><option value="casual">Mostly casual</option><option value="formal">Often dressed up</option></select>
+                <label for="quick-repeat">Wear a piece again</label>
+                <select id="quick-repeat" class="filter-dropdown"><option value="0">Anytime</option><option value="3">After a few days</option><option value="7" selected>After a week</option></select>
+                <div class="modal-actions">
+                    <button type="button" id="quick-next-btn" class="primary-btn">Next</button>
+                    <button type="button" id="quick-skip-btn" class="link-btn">Skip</button>
+                </div>
+            </div>
+
             <div id="first-run-choose" class="first-run-step">
-                <p class="first-run-lead">Add a few pieces and The Rack can suggest outfits from them. Pick whichever is easiest. Nothing here is required, and you can add more any time.</p>
+                <p class="first-run-lead">Add a few pieces to get outfit suggestions. Nothing here is required.</p>
                 <button type="button" id="first-run-starter-btn" class="primary-btn first-run-option">
                     <span class="first-run-option-title">Build a starter closet</span>
                     <span class="first-run-option-tag">Yours to keep</span>
-                    <span class="first-run-option-note">For clothes you really own, with no photos needed. Pick a kind and a color for about 5&ndash;8 pieces. They go into your closet as real pieces you can edit or delete any time.</span>
+                    <span class="first-run-option-note">No photos needed. Real pieces you can edit.</span>
                 </button>
                 <button type="button" id="first-run-photos-btn" class="secondary-btn first-run-option">
                     <span class="first-run-option-title">I&rsquo;ll add my own photos</span>
                     <span class="first-run-option-tag">Yours to keep</span>
-                    <span class="first-run-option-note">Upload or take a photo of each piece. Takes longest, and looks best.</span>
+                    <span class="first-run-option-note">Slowest, looks best.</span>
                 </button>
                 <button type="button" id="first-run-demo-btn" class="secondary-btn first-run-option">
                     <span class="first-run-option-title">Try demo pieces</span>
@@ -883,7 +900,7 @@
             </div>
 
             <div id="first-run-starter" class="first-run-step hidden">
-                <p class="first-run-lead">Pick a kind and a <strong>color</strong> for each piece you own (<span class="required-mark">*</span> marks what&rsquo;s needed). Occasion, season, pattern, name and photo are optional: what you see chosen is what gets saved, so change it if it&rsquo;s not right. About 5&ndash;8 pieces gives good ideas, but any number works, and you can add more later.</p>
+                <p class="first-run-lead">Pick a kind and a <strong>color</strong> (<span class="required-mark">*</span> needed). The rest is optional. About 5&ndash;8 pieces works well; any number is fine.</p>
                 <p class="first-run-message builder-message hidden" role="alert"></p>
                 <div id="starter-rows" class="starter-rows"></div>
                 <button type="button" id="starter-add-row-btn" class="link-btn">+ Add another piece</button>

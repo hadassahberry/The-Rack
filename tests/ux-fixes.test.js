@@ -51,7 +51,7 @@ check('the three first-run choices say which are kept and which are temporary, a
     assert(/Yours to keep/.test(modal) && /Temporary/.test(modal));
     assert(/id="first-run-x-btn"[^>]*aria-label="Close and skip for now"/.test(modal));
     assert(/labeled Demo, left out of your wear stats/.test(modal));
-    assert(/real pieces you can edit or delete/.test(modal));
+    assert(/Real pieces you can edit/.test(modal));
 });
 check('the Help button says "Help" in words', () => {
     assert(/<span class="help-btn-text">Help<\/span>/.test(html));
@@ -119,7 +119,7 @@ check('the form marks what is required, shows its defaults, and puts a color pro
     const fr = read('js/first-run.js');
     assert(/required-mark/.test(fr) && /starter-row-error/.test(fr) && /has-error/.test(fr));
     assert(/season: 'all-season', pattern: 'solid'/.test(fr), 'new rows start on the defaults that are shown');
-    assert(/marks what&rsquo;s needed/.test(html));
+    assert(/<span class="required-mark">\*<\/span> needed/.test(html));
     const step = html.slice(html.indexOf('id="first-run-starter"'), html.indexOf('id="first-run-ready"'));
     assert(step.indexOf('first-run-message') < step.indexOf('id="starter-rows"'), 'the message is above the long form, not below it');
 });

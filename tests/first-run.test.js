@@ -122,11 +122,11 @@ check('either order of arrival works', () => {
     const b = makePage(); b.FirstRun.notePrefs({}, FRESH); b.FirstRun.noteCloset([], FRESH);
     assert(!a.modal.classList.contains('hidden') && !b.modal.classList.contains('hidden'));
 });
-check('when it is shown: it opens on the choice step, is recorded as seen once (with the old welcome card), and the old card is not also shown', () => {
+check('when it is shown: it opens on the quick questions (the choice step for someone who already answered), is recorded as seen once (with the old welcome card), and the old card is not also shown', () => {
     const p = makePage();
     p.FirstRun.notePrefs({}, FRESH); p.FirstRun.noteCloset([], FRESH);
-    assert.strictEqual(p.step('choose'), true);
-    assert.strictEqual(['starter', 'ready', 'missing'].some(p.step), false);
+    assert.strictEqual(p.step('quick'), true);
+    assert.strictEqual(['choose', 'starter', 'ready', 'missing'].some(p.step), false);
     assert.strictEqual(p.calls.seen, 1);
     assert.strictEqual(p.calls.welcome, 0, 'the welcome card is not shown on top of it');
     p.FirstRun.noteCloset([], FRESH); p.FirstRun.notePrefs({}, FRESH);
@@ -625,7 +625,7 @@ check('the live listeners say whether an answer came from the server (the loadin
 // ================= the page =================
 const html = read('index.html');
 check('the page has the setup window, its four steps, two Demo banners and the offer bar', () => {
-    for (const id of ['first-run-modal', 'first-run-title', 'first-run-choose', 'first-run-starter', 'first-run-ready', 'first-run-missing', 'first-run-starter-btn', 'first-run-demo-btn', 'first-run-photos-btn', 'first-run-skip-btn', 'starter-rows', 'starter-add-row-btn', 'starter-save-btn', 'starter-back-btn', 'first-run-help-btn', 'first-run-notnow-btn', 'first-run-add-more-btn', 'first-run-close-btn', 'first-run-offer', 'first-run-offer-btn', 'first-run-offer-dismiss-btn', 'wear-demo-note'])
+    for (const id of ['first-run-modal', 'first-run-title', 'first-run-quick', 'quick-city', 'quick-unit', 'quick-week', 'quick-repeat', 'quick-next-btn', 'quick-skip-btn', 'first-run-choose', 'first-run-starter', 'first-run-ready', 'first-run-missing', 'first-run-starter-btn', 'first-run-demo-btn', 'first-run-photos-btn', 'first-run-skip-btn', 'starter-rows', 'starter-add-row-btn', 'starter-save-btn', 'starter-back-btn', 'first-run-help-btn', 'first-run-notnow-btn', 'first-run-add-more-btn', 'first-run-close-btn', 'first-run-offer', 'first-run-offer-btn', 'first-run-offer-dismiss-btn', 'wear-demo-note'])
         assert(html.includes(`id="${id}"`), id);
     assert.strictEqual((html.match(/data-demo-banner/g) || []).length, 2, 'one in the Planner, one in the Closet');
     assert.strictEqual((html.match(/data-first-run="remove-demo"/g) || []).length, 2);
@@ -634,7 +634,7 @@ check('the page has the setup window, its four steps, two Demo banners and the o
 check('it is skippable from the first screen (a visible x and Skip for now), and says photos are optional and 5-8 is a suggestion', () => {
     assert(/id="first-run-skip-btn"[^>]*>Skip for now</.test(html));
     assert(/id="first-run-x-btn"[^>]*aria-label="Close and skip for now"/.test(html));
-    assert(/no photos needed/.test(html) && /About 5&ndash;8 pieces gives good ideas, but any number works/.test(html));
+    assert(/No photos needed/.test(html) && /About 5&ndash;8 pieces works well; any number is fine/.test(html));
     assert(/Nothing here is required/.test(html));
 });
 check('the scripts are on the page, in an order that works, and cached for offline', () => {

@@ -2680,3 +2680,7 @@ html.colorblind .month-cell.in-trip .cell-trip { font-weight: 700; }
 .detail-favorite { margin: 6px 0; }
 
 .fav-star { color: var(--accent); }
+
+.quick-row { display: flex; gap: 8px; }
+.quick-row input { flex: 1; min-width: 0; }
+#first-run-quick label { display: block; margin: 12px 0 4px; font-weight: 600; }

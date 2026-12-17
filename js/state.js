@@ -262,6 +262,7 @@ const Store = {
         // Suggestions (js/outfit-suggest.js suggestProfile)
         suggestRepeatDays: 7, suggestWarmth: 'normal', suggestStyle: 'either', suggestNovelty: 'balanced',
         packingStaples: [],          // [{ name, qty }] things to pack on every trip, offered as one-tap chips in Trips
+        quickSetupDone: false,       // the three quick questions at first run were answered or skipped
         weekdayOffered: [],          // weekdays already offered a learned default (asked once each)
         weekdayActivities: {},       // { 0..6: 'Work' }: the activity a new outfit starts with on that weekday
         hebrewCandle: true, hebrewParsha: false, hebrewMinor: true,       // the parts of the Hebrew calendar that show

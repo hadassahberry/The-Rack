@@ -20,8 +20,8 @@ const FirstRun = (function () {
         awaiting: false,      // chose to add their own photos (or closed while something was missing): offer Help me choose once they can
         offered: false
     };
-    const STEPS = ['choose', 'starter', 'ready', 'missing'];
-    const TITLES = { choose: 'Let’s set up your closet', starter: 'Your starter closet', ready: 'Ready for your first outfit', missing: 'Almost there' };
+    const STEPS = ['quick', 'choose', 'starter', 'ready', 'missing'];
+    const TITLES = { quick: 'Quick setup', choose: 'Let’s set up your closet', starter: 'Your starter closet', ready: 'Ready for your first outfit', missing: 'Almost there' };
 
     const announce = (text) => { const a = $('app-announcer'); if (a) a.textContent = text; };
     const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
@@ -65,7 +65,30 @@ const FirstRun = (function () {
     function showFirstRun() {
         // Recorded the moment it appears (as the welcome card is), on the account, so it holds on every device.
         Store.markFirstRunSeen().catch(e => console.error('Couldn’t record the setup as seen', e));
-        openModal('choose');
+        openModal(state.prefs && state.prefs.quickSetupDone ? 'choose' : 'quick', () => $('quick-city') || $('first-run-starter-btn'));
+    }
+
+    // The three quick questions set Settings quietly: city and unit, a usual week (weekday activities), how soon a piece is worn again.
+    function finishQuick(apply) {
+        const patch = { quickSetupDone: true };
+        if (apply) {
+            patch.tempUnit = $('quick-unit').value;
+            patch.suggestRepeatDays = Number($('quick-repeat').value);
+            const week = $('quick-week').value;
+            if (week === 'office' || week === 'formal') {
+                const label = week === 'office' ? 'Work' : 'Formal';
+                const days = { ...(Store.getPrefs().weekdayActivities || {}) };
+                [1, 2, 3, 4, 5].forEach(d => { if (!days[d]) days[d] = label; });
+                patch.weekdayActivities = days;
+            }
+            const city = $('quick-city').value.trim();
+            const settingsCity = document.getElementById('city-input'), searchBtn = document.getElementById('city-search-btn');
+            if (city && settingsCity && searchBtn) { settingsCity.value = city; searchBtn.click(); }        // the same lookup and save as Settings
+        }
+        Store.savePrefs(patch).catch(e => console.error('Couldn’t save the quick setup', e));
+        showStep('choose');
+        const first = $('first-run-starter-btn');
+        if (first) first.focus();
     }
 
     // ---- the window ----
@@ -112,7 +135,7 @@ const FirstRun = (function () {
             const leave = await confirmDialog({ title: 'Leave without adding them?', message: 'The pieces you filled in won’t be added.', confirmLabel: 'Leave', cancelLabel: 'Keep editing' });
             if (!leave) return;
         }
-        const onChoose = !$('first-run-choose').classList.contains('hidden');
+        const onChoose = !$('first-run-choose').classList.contains('hidden') || !$('first-run-quick').classList.contains('hidden');
         const onMissing = !$('first-run-missing').classList.contains('hidden');
         closeModal();
         if (onMissing) state.awaiting = true;           // they will get the offer once they have what was missing
@@ -166,7 +189,7 @@ const FirstRun = (function () {
     const rowHasInput = (r) => !!(r.color || String(r.name || '').trim() || r.photo);
     const newRow = (category) => ({ category: category || 'tops', occasion: 'casual', season: 'all-season', pattern: 'solid', color: '', name: '', photo: null });
     function resetRows(categories) {
-        state.rows = (categories || STARTER_SLOTS).map(newRow);
+        state.rows = (categories || STARTER_SLOTS.slice(0, 1)).map(newRow);       // one row to start: more are added one at a time
         renderRows();
     }
     function option(value, text, selected) {
@@ -415,6 +438,8 @@ const FirstRun = (function () {
         const modal = $('first-run-modal');
         if (!modal) return;
         $('first-run-starter-btn').addEventListener('click', () => start('starter'));
+        $('quick-next-btn').addEventListener('click', () => finishQuick(true));
+        $('quick-skip-btn').addEventListener('click', () => finishQuick(false));
         $('first-run-demo-btn').addEventListener('click', () => start('demo'));
         $('first-run-photos-btn').addEventListener('click', () => start('photos'));
         $('first-run-skip-btn').addEventListener('click', requestClose);
