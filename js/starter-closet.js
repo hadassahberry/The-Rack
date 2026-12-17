@@ -20,6 +20,11 @@ const STARTER_CATEGORY_LABELS = { tops: 'Top', bottoms: 'Bottom', dresses: 'Dres
 const STARTER_CATEGORY_NOUNS = { tops: 'top', bottoms: 'bottom', dresses: 'dress', outerwear: 'jacket', shoes: 'shoes', accessories: 'accessory' };
 const STARTER_OCCASIONS = ['casual', 'work', 'formal', 'workout'];
 const STARTER_OCCASION_LABELS = { casual: 'Casual', work: 'Work', formal: 'Dressy', workout: 'Workout' };
+// Season and pattern are asked for in the form, each already showing its default, so nothing is saved that wasn't on screen.
+const STARTER_SEASONS = ['all-season', 'summer', 'winter'];
+const STARTER_SEASON_LABELS = { 'all-season': 'All-season', summer: 'Summer', winter: 'Winter' };
+const STARTER_PATTERNS = ['solid', 'striped', 'plaid', 'floral', 'other'];
+const STARTER_PATTERN_LABELS = { solid: 'Solid', striped: 'Striped', plaid: 'Plaid', floral: 'Floral', other: 'Other pattern' };
 
 // The rows the form starts with: enough for a few different outfits. The person can change any category or add more.
 const STARTER_SLOTS = ['tops', 'tops', 'bottoms', 'bottoms', 'shoes', 'outerwear'];
@@ -37,17 +42,25 @@ const isDemoItem = (item) => !!item && item.demo === true;
 const isDemoId = (id, demoIds) => (demoIds && demoIds.has(id)) || (typeof id === 'string' && id.indexOf('demo_') === 0);
 
 // ---- the picture of a piece that has no photo ----
-// A small drawing (an emoji for the kind of piece on a soft background, with a bar in the piece's color), stored as the
-// piece's picture so it shows everywhere a photo does. Demo pieces also carry a DEMO band across the top.
+// A small drawing (the shape of the kind of piece, filled with the piece's own color, on a soft background, with a bar in
+// the same color), stored as the piece's picture so it shows everywhere a photo does. White shoes are drawn white and a
+// black skirt black, so the picture agrees with the color that was picked. Demo pieces also carry a DEMO band across the top.
 const PLACEHOLDER_EMOJI = { tops: '👚', bottoms: '👖', dresses: '👗', outerwear: '🧥', shoes: '👟', accessories: '👜' };
 function placeholderImage({ category, color, demo = false }) {
     const fill = isHexColor(color) ? color : '#cccccc';
     const band = demo
         ? '<rect width="300" height="46" fill="#c29b61"/><text x="150" y="32" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" letter-spacing="4" fill="#ffffff">DEMO</text>'
         : '';
-    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><rect width="300" height="300" fill="#faf3ee"/>' + band +
-        '<text x="150" y="196" text-anchor="middle" font-size="124">' + (PLACEHOLDER_EMOJI[category] || '👚') + '</text>' +
-        '<rect y="262" width="300" height="38" fill="' + fill + '"/></svg>';
+    // The emoji is only used as a shape: the filter fills that shape with the color (and adds a thin dark edge, so a white
+    // or pale piece still shows against the background).
+    const recolor = '<filter id="c" x="-10%" y="-10%" width="120%" height="120%">' +
+        '<feMorphology in="SourceAlpha" operator="dilate" radius="2.5" result="grow"/>' +
+        '<feFlood flood-color="#2b2323" flood-opacity="0.55"/><feComposite in2="grow" operator="in" result="edge"/>' +
+        '<feFlood flood-color="' + fill + '"/><feComposite in2="SourceAlpha" operator="in" result="shape"/>' +
+        '<feMerge><feMergeNode in="edge"/><feMergeNode in="shape"/></feMerge></filter>';
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><defs>' + recolor + '</defs><rect width="300" height="300" fill="#faf3ee"/>' + band +
+        '<text x="150" y="196" text-anchor="middle" font-size="124" filter="url(#c)">' + (PLACEHOLDER_EMOJI[category] || '👚') + '</text>' +
+        '<rect y="262" width="300" height="38" fill="' + fill + '"/><rect y="262" width="300" height="2" fill="#2b2323" fill-opacity="0.25"/></svg>';
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 }
 
@@ -81,8 +94,8 @@ function starterNames(completeRows) {
     });
 }
 
-// The closet documents to save. Only category and color are asked for; the rest start at the app's own defaults
-// (casual, all-season), and every piece counts as tagged, so Help me choose can use it right away.
+// The closet documents to save. Only category and color are required; the form shows the rest with their defaults
+// (casual, all-season, solid) so they can be changed, and every piece counts as tagged, so Help me choose can use it right away.
 function makeStarterItems(rows, { now = Date.now(), rand = Math.random } = {}) {
     const { complete } = validateStarterRows(rows);
     const names = starterNames(complete);
@@ -91,7 +104,8 @@ function makeStarterItems(rows, { now = Date.now(), rand = Math.random } = {}) {
         name: names[n],
         category: row.category,
         occasion: STARTER_OCCASIONS.includes(row.occasion) ? row.occasion : 'casual',
-        season: 'all-season',
+        season: STARTER_SEASONS.includes(row.season) ? row.season : 'all-season',
+        pattern: STARTER_PATTERNS.includes(row.pattern) ? row.pattern : 'solid',
         color: row.color,
         tagged: true,
         image: row.photo || placeholderImage({ category: row.category, color: row.color }),

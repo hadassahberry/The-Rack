@@ -277,6 +277,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (window.matchMedia('(pointer: coarse)').matches) itemCamera.click();
         else openWebcam();
     });
+    // No photo at all: pick a kind and a color and the piece is drawn for you (the same form as the first-run starter closet).
+    document.getElementById('menu-nophoto-btn').addEventListener('click', () => {
+        setAddMenuOpen(false);
+        if (typeof FirstRun !== 'undefined') FirstRun.start('starter');
+    });
     // "Add from a link" only appears once the server function behind it is set up (js/features.js).
     const linkBtn = document.getElementById('menu-link-btn');
     if (featureEnabled('linkImport')) linkBtn.classList.remove('hidden');

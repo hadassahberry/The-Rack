@@ -2305,3 +2305,13 @@ input[aria-invalid], select[aria-invalid] { border-color: var(--accent-pink) !im
 .location-search-row { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; }
 .location-search-row .location-pill { flex: 1 1 200px; }
 .location-search-row .primary-btn { flex: none; padding: 8px 16px; }
+
+
+/* ---------- Starter form: labeled choices, required marks, errors beside the piece ---------- */
+.starter-row-top { flex-wrap: wrap; align-items: flex-end; }
+.starter-field { display: flex; flex-direction: column; gap: 2px; flex: 1 1 110px; min-width: 0; }
+.starter-field > select { width: 100%; }
+.starter-field-label { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); margin: 0; }
+.starter-row.has-error { border-color: var(--accent-pink); box-shadow: 0 0 0 1px var(--accent-pink); }
+.starter-row-error { margin: 0; }
+.first-run-lead strong { color: var(--primary); }

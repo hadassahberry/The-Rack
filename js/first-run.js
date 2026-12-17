@@ -164,7 +164,7 @@ const FirstRun = (function () {
 
     // ---- the starter closet form ----
     const rowHasInput = (r) => !!(r.color || String(r.name || '').trim() || r.photo);
-    const newRow = (category) => ({ category: category || 'tops', occasion: 'casual', color: '', name: '', photo: null });
+    const newRow = (category) => ({ category: category || 'tops', occasion: 'casual', season: 'all-season', pattern: 'solid', color: '', name: '', photo: null });
     function resetRows(categories) {
         state.rows = (categories || STARTER_SLOTS).map(newRow);
         renderRows();
@@ -180,19 +180,32 @@ const FirstRun = (function () {
         el.setAttribute('role', 'group');
         el.setAttribute('aria-label', `Piece ${i + 1}`);
 
+        // Each choice has a visible label, and shows the value that will be saved.
+        const labeled = (text, selectEl, required) => {
+            const wrap = document.createElement('label');
+            wrap.className = 'starter-field';
+            const cap = document.createElement('span');
+            cap.className = 'starter-field-label';
+            cap.textContent = text;
+            if (required) { const star = document.createElement('span'); star.className = 'required-mark'; star.textContent = ' *'; cap.appendChild(star); }
+            wrap.append(cap, selectEl);
+            return wrap;
+        };
+        const makeSelect = (cls, name, values, labels, current, onChange) => {
+            const s = document.createElement('select');
+            s.className = cls;
+            s.setAttribute('aria-label', `${name} for piece ${i + 1}`);
+            values.forEach(v => s.appendChild(option(v, labels[v], v === current)));
+            s.addEventListener('change', () => onChange(s.value));
+            return s;
+        };
         const top = document.createElement('div');
         top.className = 'starter-row-top';
-        const cat = document.createElement('select');
-        cat.className = 'starter-category';
-        cat.setAttribute('aria-label', `Kind of piece ${i + 1}`);
-        STARTER_CATEGORIES.forEach(c => cat.appendChild(option(c, STARTER_CATEGORY_LABELS[c], c === row.category)));
-        cat.addEventListener('change', () => { row.category = cat.value; });
-        const occ = document.createElement('select');
-        occ.className = 'starter-occasion';
-        occ.setAttribute('aria-label', `Occasion for piece ${i + 1}`);
-        STARTER_OCCASIONS.forEach(o => occ.appendChild(option(o, STARTER_OCCASION_LABELS[o], o === row.occasion)));
-        occ.addEventListener('change', () => { row.occasion = occ.value; });
-        top.append(cat, occ);
+        const cat = makeSelect('starter-category', 'Kind of piece', STARTER_CATEGORIES, STARTER_CATEGORY_LABELS, row.category, v => { row.category = v; });
+        const occ = makeSelect('starter-occasion', 'Occasion', STARTER_OCCASIONS, STARTER_OCCASION_LABELS, row.occasion, v => { row.occasion = v; });
+        const sea = makeSelect('starter-season', 'Season', STARTER_SEASONS, STARTER_SEASON_LABELS, row.season || 'all-season', v => { row.season = v; });
+        const pat = makeSelect('starter-pattern', 'Pattern', STARTER_PATTERNS, STARTER_PATTERN_LABELS, row.pattern || 'solid', v => { row.pattern = v; });
+        top.append(labeled('Kind', cat, true), labeled('Occasion', occ), labeled('Season', sea), labeled('Pattern', pat));
         if (state.rows.length > 1) {
             const remove = document.createElement('button');
             remove.type = 'button';
@@ -203,6 +216,14 @@ const FirstRun = (function () {
             top.appendChild(remove);
         }
 
+        const colorHead = document.createElement('p');
+        colorHead.className = 'starter-field-label';
+        colorHead.append('Color ');
+        const colorStar = document.createElement('span'); colorStar.className = 'required-mark'; colorStar.textContent = '*';
+        colorHead.appendChild(colorStar);
+        const rowError = document.createElement('p');
+        rowError.className = 'field-error starter-row-error hidden';
+        rowError.setAttribute('role', 'alert');
         const colors = document.createElement('div');
         colors.className = 'starter-colors';
         colors.setAttribute('role', 'radiogroup');
@@ -216,7 +237,7 @@ const FirstRun = (function () {
             input.name = 'starter-color-' + i;
             input.value = c.hex;
             input.checked = row.color === c.hex;
-            input.addEventListener('change', () => { row.color = c.hex; setMessage(''); });
+            input.addEventListener('change', () => { row.color = c.hex; setMessage(''); rowError.classList.add('hidden'); el.classList.remove('has-error'); });
             const dot = document.createElement('span');
             dot.className = 'swatch-dot';
             dot.style.background = c.hex;
@@ -261,7 +282,7 @@ const FirstRun = (function () {
             preview.alt = '';
             bottom.appendChild(preview);
         }
-        el.append(top, colors, bottom);
+        el.append(top, colorHead, colors, rowError, bottom);
         return el;
     }
     function renderRows() {
@@ -278,11 +299,19 @@ const FirstRun = (function () {
         if (state.busy) return;
         const { complete, problems } = validateStarterRows(state.rows);
         if (problems.length || complete.length === 0) {
+            // The message is under the instructions at the top, and each piece that is missing its color says so itself,
+            // right where the colors are (the form can be long: the person is taken to the first one).
             setMessage(problems.length ? problems[0].text : 'Pick a color for at least one piece to add it, or press Back.');
-            const bad = problems.length ? problems[0].index : 0;
-            const target = $('starter-rows').querySelectorAll('.starter-row')[bad];
+            const rowEls = $('starter-rows').querySelectorAll('.starter-row');
+            problems.forEach(p => {
+                const r = rowEls[p.index];
+                const err = r && r.querySelector('.starter-row-error');
+                if (err) { err.textContent = p.text; err.classList.remove('hidden'); r.classList.add('has-error'); }
+            });
+            const target = rowEls[problems.length ? problems[0].index : 0];
             const swatch = target && target.querySelector('.swatch input');
-            if (swatch) swatch.focus();
+            if (target && target.scrollIntoView) target.scrollIntoView({ block: 'center' });
+            if (swatch) swatch.focus({ preventScroll: true });
             return;
         }
         const items = makeStarterItems(state.rows);
