@@ -484,8 +484,8 @@ button.month-cell {
     /* The month shows the whole month at once: a planned outfit must not make its week much taller than the others, so its
        photos share a smaller height here (the week and 2-week views have room for big ones). */
     .month-grid.view-month { --stack: max(96px, 100cqw); --thumb-max: max(96px, 100cqw); }
-    .month-grid.view-2weeks { --stack: max(290px, 200cqw); --thumb-max: max(150px, 100cqw); }
-    .month-grid.view-week { --stack: max(380px, 200cqw); --thumb-max: max(190px, 100cqw); }
+    .month-grid.view-2weeks { --stack: max(290px, 250cqw); --thumb-max: max(150px, 100cqw); }
+    .month-grid.view-week { --stack: max(380px, 400cqw); --thumb-max: max(190px, 100cqw); }
 
     .cell-groups { justify-content: flex-start; flex-wrap: wrap; }   /* a third outfit wraps underneath */
     .cell-groups > .cell-group { flex: 0 0 auto; }
@@ -494,6 +494,9 @@ button.month-cell {
     /* The pieces of an outfit form a grid: one column head to toe, or (month view, a lone outfit of 3+ pieces) two columns. */
     .cell-group { --cols: 1; --rows: var(--n, 1); }
     .month-grid.view-month .cell-group { --cols: var(--pcols, 1); --rows: var(--prows, var(--n, 1)); }
+    .month-grid.view-2weeks .cell-group, .month-grid.view-week .cell-group { --cols: var(--pcols-tall, 1); --rows: var(--prows-tall, var(--n, 1)); }
+    /* a lone outfit has the whole day, and its photos are centred in it (not a strip against the left edge) */
+    .cell-groups:not(.multi) > .cell-group { flex: 1 1 100%; }
     .cell-photos { display: grid; grid-template-columns: repeat(var(--cols, 1), max-content); justify-content: center; align-content: start; }
 
     /* Never smaller than 28px: past that a photo can't be told apart. */
@@ -2806,10 +2809,13 @@ html[data-theme="dark"] .brand-logo { filter: brightness(0) invert(0.9) sepia(0.
 /* Photos scale with the day: on a wide window the days are square-ish and the outfit fills most of it (the photo sizes above are
    measured from the day's own width); on a phone they stay compact. */
 @media (min-width: 1000px) {
-    /* square-ish days, but never shorter than their own content (a long holiday name must not push the photos out of the day) */
-    .month-grid.view-month .month-cell { aspect-ratio: 1 / 1.2; min-height: min-content; }
+    /* Days are at least square-ish (a share of the column's width) and GROW with what is in them, so photos never leave their day: a long
+       holiday name or a tall stack makes the day (and its row) taller, nothing is cut off or spills below the calendar. */
+    .month-grid { container-type: inline-size; --gap: 8px; --cols: 7; }
+    .calendar-panel.opt-no-weekends .month-grid { --cols: 5; }
+    .month-grid.view-month .month-cell { min-height: calc((100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols) * 1.2); }
+    .month-grid.view-2weeks .month-cell { min-height: calc((100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols) * 1.25); }
     .month-grid .cell-items { flex-shrink: 0; }          /* the photos keep their height; the day grows instead of squeezing them */
-    .month-grid.view-2weeks .month-cell { aspect-ratio: 1 / 1.25; min-height: min-content; }
 }
 
 
@@ -2829,4 +2835,12 @@ html[data-theme="dark"] .brand-logo { filter: brightness(0) invert(0.9) sepia(0.
     .piece-card:hover, .worn-card:hover { box-shadow: 0 3px 10px rgba(125, 42, 68, 0.14); }
     .cell-thumb:hover { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); }
     .setting-row:hover { background: var(--surface-2); border-radius: 8px; }
+}
+
+@media (min-width: 1280px) { .month-grid { --gap: 10px; } }
+
+
+/* Phone, Week and 2-week lists: each day is a full-width row, so an outfit's pieces sit side by side (wrapping) instead of one narrow column. */
+@media (max-width: 640px) {
+    .month-grid.view-week .cell-photos, .month-grid.view-2weeks .cell-photos { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; align-items: flex-start; }
 }

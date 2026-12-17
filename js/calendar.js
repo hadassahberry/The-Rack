@@ -466,9 +466,14 @@ function buildCellItems(outfits, closetById, showPhotos) {
         box.style.setProperty('--n', String(tallestStack));
         // A lone outfit of three or more pieces is laid out in two columns (2 x 2 for four) so each photo is about half the day's width,
         // instead of one narrow column of tiny ones. With several outfits side by side each already has only its share of the width.
-        const cols = withPieces <= 1 && tallestStack >= 3 ? 2 : 1;
-        box.style.setProperty('--pcols', String(cols));
-        box.style.setProperty('--prows', String(Math.ceil(tallestStack / cols)));
+        // Month view (a small day): a lone outfit of two or more pieces is two columns. A 2-week day is taller: up to three pieces stay one
+        // centred column (bigger photos), four become 2 x 2. A week day is tallest: always one column. Several outfits side by side keep one each.
+        const lone = withPieces <= 1;
+        const colsMonth = lone && tallestStack >= 2 ? 2 : 1, colsTall = lone && tallestStack >= 4 && viewMode === '2weeks' ? 2 : 1;
+        box.style.setProperty('--pcols', String(colsMonth));
+        box.style.setProperty('--prows', String(Math.ceil(tallestStack / colsMonth)));
+        box.style.setProperty('--pcols-tall', String(colsTall));
+        box.style.setProperty('--prows-tall', String(Math.ceil(tallestStack / colsTall)));
     }
     return box;
 }

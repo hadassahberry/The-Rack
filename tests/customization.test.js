@@ -142,10 +142,10 @@ check('day picker: Most rested is strictly by last-worn date (never worn first);
 });
 check('a lone outfit of 3+ pieces is a two-column grid in the month; the photo box never squeezes; the day is never shorter than its content', () => {
     const cal = read('js/calendar.js'), css = read('css/components.css');
-    assert(/withPieces <= 1 && tallestStack >= 3 \? 2 : 1/.test(cal) && /--pcols/.test(cal) && /--prows/.test(cal));
+    assert(/lone && tallestStack >= 2 \? 2 : 1/.test(cal) && /--pcols/.test(cal) && /--prows/.test(cal) && /--pcols-tall/.test(cal));
     assert(/tallestStack = Math\.max\(tallestStack, photos\.children\.length\);[^\n]*\n\s*if \(tick\)/.test(cal), 'the worn check is not counted as a photo');
     assert(/\.cell-photos \{ display: grid; grid-template-columns: repeat\(var\(--cols, 1\), max-content\)/.test(css));
-    assert(/var\(--rows, 1\)/.test(css) && /\.month-grid \.cell-items \{ flex-shrink: 0; \}/.test(css) && /view-month \.month-cell \{ aspect-ratio: 1 \/ 1\.2; min-height: min-content; \}/.test(css));
+    assert(/var\(--rows, 1\)/.test(css) && /\.month-grid \.cell-items \{ flex-shrink: 0; \}/.test(css) && /view-month \.month-cell \{ min-height: calc\(\(100cqw/.test(css) && !/aspect-ratio: 1 \/ 1\.2/.test(css), 'days grow with their photos (a minimum height, not a fixed ratio)');
 });
 check('defaults come from the device; a saved choice always wins', () => {
     assert.strictEqual(resolveWeekStart('mon'), 'mon'); assert.strictEqual(resolveWeekStart('sun'), 'sun');
