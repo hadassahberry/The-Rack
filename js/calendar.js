@@ -57,8 +57,9 @@ document.addEventListener('DOMContentLoaded', () => {
         dayGrid.querySelectorAll('.month-cell').forEach(c => { c.tabIndex = c === day ? 0 : -1; });
     });
     planSaveViews = {
-        panel: createSaveStatusView(document.getElementById('plan-save-status'), { onRetry: () => planSaves.retryFailed() }),
-        page: createSaveStatusView(document.getElementById('calendar-save-status'), { onRetry: () => planSaves.retryFailed() })
+        // Worded as being about the plan, so it never floats there as a bare "Saved" with nothing to say what was saved.
+        panel: createSaveStatusView(document.getElementById('plan-save-status'), { onRetry: () => planSaves.retryFailed(), labels: PLAN_SAVE_LABELS }),
+        page: createSaveStatusView(document.getElementById('calendar-save-status'), { onRetry: () => planSaves.retryFailed(), labels: PLAN_SAVE_LABELS })
     };
     document.getElementById('apply-undo-btn').addEventListener('click', undoApply);
     document.getElementById('weather-retry-btn').addEventListener('click', retryWeather);
@@ -138,6 +139,8 @@ function renderCalendarDefaults(prefs) {
     box.classList.toggle('hidden', !text);
     document.getElementById('calendar-defaults-text').textContent = text;
 }
+
+const PLAN_SAVE_LABELS = { saving: 'Saving your plan…', saved: '✓ Plan saved', failed: 'Couldn’t save your plan –' };
 
 function formatLocationLabel(location) {
     if (!location) return '';
@@ -877,6 +880,9 @@ function buildOutfitCard({ outfit, isActive, ctx, autoLabel, catById, chips }) {
         worn.className = 'worn-toggle' + (outfit.worn ? ' is-worn' : '');
         worn.setAttribute('aria-pressed', String(!!outfit.worn));
         worn.textContent = outfit.worn ? '✓ Worn' : 'Mark as worn';
+        // What it does, where the button is: only worn outfits count in Wear stats (planning alone doesn't).
+        worn.title = outfit.worn ? 'Marked as worn: counted in your Wear stats. Press to undo.' : 'Adds this outfit to your Wear stats. Planning alone doesn’t count.';
+        worn.setAttribute('aria-describedby', 'worn-explainer');
         worn.addEventListener('click', () => {
             updateDay(selectedDateKey, outfits => {
                 const o = outfits.find(x => x.id === outfit.id);
@@ -891,7 +897,15 @@ function buildOutfitCard({ outfit, isActive, ctx, autoLabel, catById, chips }) {
     remove.type = 'button';
     remove.className = 'outfit-delete';
     remove.setAttribute('aria-label', 'Remove this outfit');
-    remove.textContent = '🗑️';
+    remove.title = 'Remove this outfit from this day';
+    const trash = document.createElement('span');
+    trash.setAttribute('aria-hidden', 'true');
+    trash.textContent = '🗑️';
+    const trashLabel = document.createElement('span');
+    trashLabel.className = 'icon-label';
+    trashLabel.setAttribute('aria-hidden', 'true');
+    trashLabel.textContent = 'Remove';
+    remove.append(trash, trashLabel);
     remove.addEventListener('click', async () => {
         // An empty outfit with no activity has nothing in it to lose: remove it straight away.
         const hasContent = outfit.itemIds.length > 0 || !!outfit.label;
@@ -1056,6 +1070,8 @@ function renderOutfitCards(prefs, location, labelOf) {
             box.appendChild(empty);
         }
     }
+    const explainer = document.getElementById('worn-explainer');
+    if (explainer) explainer.classList.toggle('hidden', !(selectedDateKey <= isoDateKey(new Date()) && outfits.some(o => o.itemIds.length > 0)));
     outfits.forEach(outfit => {
         box.appendChild(buildOutfitCard({
             outfit,
@@ -1166,7 +1182,7 @@ function renderPicker() {
         const dayHasPlan = (plannerOutfits[selectedDateKey] || []).length > 0;
         const empty = document.createElement('p');
         empty.className = 'planning-empty';
-        empty.textContent = (dayHasPlan ? 'This day’s plan isn’t a saved outfit. ' : '') +
+        empty.textContent = (dayHasPlan ? 'Your plan for this day is saved, but it isn’t a saved outfit. ' : '') +
             'Saved outfits are reusable sets of pieces you can add to any day, and you don’t have any yet. To make one, press New saved outfit in the Closet tab.';
         outfitsRow.appendChild(empty);
     }

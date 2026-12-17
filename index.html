@@ -71,7 +71,7 @@
         </nav>
 
         <div class="header-actions">
-            <button id="tag-queue-btn" class="tag-pill hidden">0 items to tag</button>
+            <button id="tag-queue-btn" class="tag-pill hidden">0 pieces to tag</button>
             <div class="add-menu" id="add-menu">
                 <button id="add-clothes-btn" class="upload-btn" type="button" aria-haspopup="menu" aria-expanded="false">+ Add clothes &#9662;</button>
                 <div id="add-menu-list" class="add-menu-list hidden" role="menu">
@@ -102,9 +102,9 @@
     <main class="app-container">
         <!-- Offered once the person's own pieces can make an outfit (js/first-run.js); never a window that lands on top of what they are doing. -->
         <div id="first-run-offer" class="demo-banner first-run-offer hidden" role="region" aria-label="Your first outfit">
-            <span>You have enough pieces for outfit ideas. Want to pick your first outfit for today?</span>
+            <span>You have enough pieces for outfit ideas. Want ideas for today&rsquo;s outfit? This opens today in the Planner.</span>
             <span class="first-run-offer-actions">
-                <button type="button" id="first-run-offer-btn" class="primary-btn">Help me choose</button>
+                <button type="button" id="first-run-offer-btn" class="primary-btn">Help me choose for today</button>
                 <button type="button" id="first-run-offer-dismiss-btn" class="secondary-btn">Not now</button>
             </span>
         </div>
@@ -134,10 +134,11 @@
                         </div>
                     </div>
 
-                    <p class="calendar-hint"><span class="only-touch">Tap</span><span class="only-mouse">Click</span> any day to plan what to wear.</p>
-
-                    <!-- Plans save as you go; this shows the state of a save when the day popup is closed (js/save-state.js). -->
-                    <p id="calendar-save-status" class="save-status hidden" role="status" aria-live="polite"></p>
+                    <div class="calendar-hint-row">
+                        <p class="calendar-hint"><span class="only-touch">Tap</span><span class="only-mouse">Click</span> any day to plan what to wear.</p>
+                        <!-- Plans save as you go; this says so (as "Plan saved") when the day popup is closed (js/save-state.js). -->
+                        <p id="calendar-save-status" class="save-status hidden" role="status" aria-live="polite"></p>
+                    </div>
 
                     <div class="weekday-row">
                         <span>SUN</span><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span>
@@ -174,6 +175,8 @@
                     <p id="plan-save-status" class="save-status hidden" role="status" aria-live="polite"></p>
 
                     <div id="planning-items" class="planning-items"></div>
+                    <!-- Shown when an outfit on today or a past day can be marked as worn (js/calendar.js). -->
+                    <p id="worn-explainer" class="setting-hint worn-explainer hidden"><strong>Mark as worn</strong> adds an outfit to your Wear stats. Planning an outfit on its own doesn’t count.</p>
                     <button id="add-outfit-btn" class="link-btn add-outfit-btn" type="button">+ Add an outfit</button>
                     <!-- Suggestions built only from pieces you own (js/outfit-suggest.js); nothing is added until you press Use this outfit. -->
                     <button id="help-choose-btn" class="secondary-btn help-choose-btn" type="button" aria-controls="choose-panel">Help me choose</button>
@@ -187,7 +190,7 @@
                         <button id="apply-undo-btn" class="link-btn" type="button">Undo</button>
                     </div>
 
-                    <h3 id="piece-picker-heading" class="panel-subhead">Add a piece</h3>
+                    <h3 id="piece-picker-heading" class="panel-subhead">Pick pieces for the outfit above</h3>
                     <div id="planning-category-tabs" class="category-tabs"></div>
                     <div id="planning-piece-grid" class="piece-grid" role="group" aria-labelledby="piece-picker-heading"></div>
                 </aside>
@@ -206,7 +209,7 @@
                         <option value="winter">Winter</option>
                         <option value="all-season">All-season</option>
                     </select>
-                    <button type="button" class="primary-btn build-trigger" aria-controls="build-bar" aria-expanded="false">Build from pieces</button>
+                    <button type="button" class="primary-btn build-trigger" aria-controls="build-bar" aria-expanded="false" title="Pick pieces and save them together as an outfit you can reuse on any day">New saved outfit</button>
                 </div>
             </div>
 
@@ -564,7 +567,7 @@
             <h3 id="welcome-title">Welcome to The Rack</h3>
             <div id="welcome-steps"></div>
             <div class="modal-actions">
-                <button type="button" id="welcome-add-btn" class="primary-btn">Add my first item</button>
+                <button type="button" id="welcome-add-btn" class="primary-btn">Add my first piece</button>
                 <button type="button" id="welcome-skip-btn" class="secondary-btn">Skip for now</button>
             </div>
         </div>
@@ -614,7 +617,7 @@
             <div id="first-run-ready" class="first-run-step hidden">
                 <p id="first-run-ready-text" class="first-run-lead"></p>
                 <div class="modal-actions">
-                    <button type="button" id="first-run-help-btn" class="primary-btn">Help me choose</button>
+                    <button type="button" id="first-run-help-btn" class="primary-btn">Help me choose for today</button>
                     <button type="button" id="first-run-notnow-btn" class="secondary-btn">Not now</button>
                 </div>
             </div>

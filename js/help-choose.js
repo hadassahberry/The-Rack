@@ -100,7 +100,8 @@ const HelpChoose = (function () {
         const w = result.need.weather;
         if (w.has) {
             const temp = `${formatTemp(ctx.weather.low)}–${formatTemp(ctx.weather.high, true)}`;
-            const where = ctx.weatherPlace ? ` in ${ctx.weatherPlace}` : '';
+            const homeCity = (typeof Location !== 'undefined' && Location.get && typeof formatLocationLabel === 'function') ? formatLocationLabel(Location.get()) : '';
+            const where = ctx.weatherPlace ? ` in ${ctx.weatherPlace}` : (homeCity ? ` in ${homeCity}` : '');
             bits.push(w.snow ? `${temp}, snow${where}` : w.rain ? `${temp}, rain${where}` : `${temp}${where}`);
         } else {
             bits.push(ctx.weatherPlace ? `no forecast for ${ctx.weatherPlace} on this day yet, so the weather wasn’t used` : 'no forecast for this day, so the weather wasn’t used');
@@ -108,6 +109,17 @@ const HelpChoose = (function () {
         result.need.formality.events.slice(0, 3).forEach(e => bits.push(e.text));
         bits.push('nothing worn in the last 7 days');
         return `Based on: ${bits.join(' · ')}.`;
+    }
+
+    // The assumptions behind the ideas, in plain words. The Closet's builder has no day of its own, so it uses today;
+    // a day with no activity or holiday gets an everyday look. (The weather and place are in the "Based on" line above.)
+    function assumptionText(st, result) {
+        const bits = [];
+        if (st.kind === 'builder') {
+            bits.push(`This uses today (${dayLabel(st.dateKey || isoDateKey(new Date()))}) and your saved location. For another day, open that day in the Planner and press Help me choose there.`);
+        }
+        if (!result.need.formality.events.length) bits.push('No activity or holiday is set, so these aim for an everyday look. Type what you’re doing below to change that.');
+        return bits.join(' ');
     }
 
     // After a refinement button: if the ideas are the same as before, say so (instead of quietly showing the same choices).
@@ -224,6 +236,14 @@ const HelpChoose = (function () {
         basis.className = 'choose-basis';
         basis.textContent = basisText(result, state.ctx);
         box.appendChild(basis);
+        // What was assumed, up front (not only after the ideas): which day, and what "no activity" means.
+        const assume = assumptionText(state, result);
+        if (assume) {
+            const a = document.createElement('p');
+            a.className = 'choose-basis choose-assumptions';
+            a.textContent = assume;
+            box.appendChild(a);
+        }
 
         if (result.suggestions.length === 0) {
             const none = document.createElement('p');
@@ -314,6 +334,10 @@ const HelpChoose = (function () {
             });
             refine.append(button('Different ideas', 'more'));
             box.appendChild(refine);
+            const what = document.createElement('p');
+            what.className = 'choose-basis choose-what';
+            what.textContent = 'More casual, More dressy, Warmer and Lighter re-rank your closet. Keep… holds one piece and changes the rest. Different ideas swaps in other combinations. Nothing changes your plan until you press Use this outfit.';
+            box.appendChild(what);
 
             const textRow = document.createElement('div');
             textRow.className = 'choose-text';

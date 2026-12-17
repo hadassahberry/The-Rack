@@ -2315,3 +2315,23 @@ input[aria-invalid], select[aria-invalid] { border-color: var(--accent-pink) !im
 .starter-row.has-error { border-color: var(--accent-pink); box-shadow: 0 0 0 1px var(--accent-pink); }
 .starter-row-error { margin: 0; }
 .first-run-lead strong { color: var(--primary); }
+
+
+/* ---------- Icon buttons say what they do ---------- */
+.icon-label { font-size: 0.72rem; font-weight: 600; color: var(--text-muted); margin-left: 2px; }
+.outfit-delete { display: inline-flex; align-items: center; gap: 2px; opacity: 0.85; }
+.saved-outfit-card .edit-icon-btn { display: inline-flex; align-items: center; gap: 2px; background: rgba(255, 255, 255, 0.92); border: 1px solid var(--border); border-radius: 12px; padding: 3px 8px; }
+.saved-outfit-card .edit-icon-btn:hover .icon-label, .outfit-delete:hover .icon-label { color: var(--accent-pink); }
+.worn-explainer { margin: 4px 2px 8px; }
+.worn-explainer.hidden { display: none; }
+.calendar-hint-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.calendar-hint-row .calendar-hint { margin: 0; }
+.calendar-hint-row .save-status { margin: 0; }
+
+
+/* Help me choose looks like the button it is (it used to read as a grey, disabled bar) */
+.help-choose-btn { background: #fff; color: var(--primary); border: 2px solid var(--primary); border-radius: 999px; padding: 9px 18px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+.help-choose-btn::before { content: "✨ "; }
+.help-choose-btn:hover, .help-choose-btn:focus-visible { background: var(--primary); color: #fff; }
+.help-choose-btn[aria-expanded="true"] { background: var(--lavender); }
+.choose-assumptions { color: var(--text-main); }

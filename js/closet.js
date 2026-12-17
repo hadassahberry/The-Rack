@@ -1047,7 +1047,7 @@ function renderSavedOutfitsList() {
     list.innerHTML = '';
 
     if (liveSavedOutfits.length === 0) {
-        list.innerHTML = '<p style="color:#888; font-size:0.85rem;">No saved outfits yet. Press “New saved outfit”, tap the pieces you want, name the outfit and save it.</p>';
+        list.innerHTML = '<p style="color:#888; font-size:0.85rem;">No saved outfits yet. Press “New saved outfit”, pick the pieces you want, name the outfit and save it.</p>';
         return;
     }
 
@@ -1064,7 +1064,7 @@ function renderSavedOutfitsList() {
             <div class="saved-outfit-thumbs" aria-hidden="true">${thumbs}</div>
             <div class="saved-outfit-name">${escapeHtml(outfit.name)}</div>
             <span class="sr-only saved-outfit-pieces"></span>
-            <button class="edit-icon-btn" type="button" aria-label="Delete saved outfit ${escapeHtml(outfit.name)}" data-outfit-id="${escapeHtml(outfit.id)}">🗑️</button>
+            <button class="edit-icon-btn" type="button" aria-label="Delete saved outfit ${escapeHtml(outfit.name)}" title="Delete this saved outfit" data-outfit-id="${escapeHtml(outfit.id)}"><span aria-hidden="true">🗑️</span> <span class="icon-label" aria-hidden="true">Delete</span></button>
         `;
         card.querySelector('.saved-outfit-pieces').textContent = outfitPiecesSummary(pieces.map(i => i.name));
         card.querySelector('button').addEventListener('click', async () => {

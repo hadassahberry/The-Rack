@@ -90,7 +90,9 @@ const SAVE_TEXT = {
 };
 
 // el: an empty <p role="status" aria-live="polite" class="save-status">. Returns { render(state) }.
-function createSaveStatusView(el, { onRetry, savedForMs = 4000 } = {}) {
+// labels: optional words for a place where "Saved" alone wouldn't say what was saved (e.g. { saved: '✓ Plan saved' }).
+function createSaveStatusView(el, { onRetry, savedForMs = 4000, labels = {} } = {}) {
+    const TEXT = { ...SAVE_TEXT, ...labels };
     let textEl = null, retryBtn = null, fadeTimer = null;
     function ensure() {
         if (textEl) return;
@@ -111,7 +113,7 @@ function createSaveStatusView(el, { onRetry, savedForMs = 4000 } = {}) {
         el.dataset.state = s.status;
         el.classList.toggle('hidden', s.status === 'idle');
         el.classList.toggle('is-error', s.status === 'failed');
-        textEl.textContent = SAVE_TEXT[key] || '';
+        textEl.textContent = TEXT[key] || '';
         retryBtn.classList.toggle('hidden', s.status !== 'failed');
         if (s.status === 'saved' && savedForMs) {
             // Shown only for the few seconds after the save was confirmed; an old "Saved" (a re-render when a window
