@@ -1501,9 +1501,10 @@ function renderPicker() {
     const pf = pickerState();
     if (typeof syncPickerControls === 'function') syncPickerControls();
     let pieces = plannerCloset.filter(i => i.category === planningActiveCategory && i.status !== 'archived');
-    const collapsed = collapseDuplicatePieces(pieces, wearSummary(plannerOutfits));     // the same piece saved twice shows once
-    pieces = collapsed.pieces;
-    const wears = collapsed.summary;
+    const unique = uniqueById(pieces);                       // one record is listed once, whatever delivered it twice
+    if (unique.repeated.length) console.warn('Picker: closet record(s) delivered twice', unique.repeated);
+    pieces = unique.list;
+    const wears = wearSummary(plannerOutfits);
     if (pf.occasion !== 'all' || pf.color !== 'all') pieces = pieces.filter(i => matchesClosetFilters(i, { occasion: pf.occasion, color: pf.color }, new Set()));
     if (pf.sort === 'rested') pieces = sortByWear(pieces, 'rested', wears);              // never worn first, then strictly oldest last-worn date first
     else if (pf.sort === 'name') pieces = [...pieces].sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base' }));

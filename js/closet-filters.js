@@ -138,26 +138,12 @@ function sortByWear(items, how, summary) {
     return items;
 }
 
-// Two closet records that are the same piece (same name, kind, color and picture: an upload done twice, or a copy that was never
-// renamed) show once in the day picker. The record that was worn most recently stands for the group, and the group's wears are
-// added together, so Most rested still sorts the piece by when it was last worn. Pure (tests/customization.test.js).
-function collapseDuplicatePieces(items, summary = {}) {
-    const key = (i) => [String(i.name || '').trim().toLowerCase(), i.category || '', String(i.color || '').toLowerCase(), i.image || ''].join('|');
-    const groups = new Map();
-    (items || []).forEach(i => { const k = key(i); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(i); });
-    const outSummary = { ...summary };
-    const pieces = [];
-    groups.forEach(list => {
-        if (list.length === 1) { pieces.push(list[0]); return; }
-        const last = (i) => (summary[i.id] && summary[i.id].last) || '';
-        const rep = list.reduce((best, i) => (last(i) > last(best) ? i : best), list[0]);
-        const total = list.reduce((n, i) => n + ((summary[i.id] && summary[i.id].count) || 0), 0);
-        if (total > 0) outSummary[rep.id] = { count: total, last: last(rep) };
-        pieces.push(rep);
-    });
-    const order = new Map((items || []).map((i, n) => [i.id, n]));
-    pieces.sort((a, b) => order.get(a.id) - order.get(b.id));          // keep the closet's own order for the other sorts
-    return { pieces, summary: outSummary };
+// A record is listed once: the same id is the same piece, however it got in twice. Two pieces that merely look alike (the same name and
+// photo, owned twice) have different ids and both stay: they are two pieces. Returns the list and the ids that were repeated.
+function uniqueById(items) {
+    const seen = new Set(), repeated = [];
+    const list = (items || []).filter(i => { if (seen.has(i.id)) { repeated.push(i.id); return false; } seen.add(i.id); return true; });
+    return { list, repeated };
 }
 
 // Only the filter choices that exist in this closet: { occasions, colors, statuses } (sets of values).
@@ -198,4 +184,4 @@ function outfitCover(outfit, pieces) {
     return pieces.find(p => p.id === outfit.coverId) || pieces[0] || null;
 }
 
-if (typeof module !== 'undefined') module.exports = { collapseDuplicatePieces, PIECE_STATUSES, OCCASION_CHOICES, CLOSET_COLOR_FAMILIES, itemStatus, colorFamily, itemOccasions, matchesClosetFilters, outfitGaps, sameOutfitName, carePatch, alsoOccasionsPatch, parseTags, extraFieldsPatch, suitsSeason, EXTRA_SEASONS, wearSummary, sortByWear, availableFilterValues, activeFilterCount, outfitMatches, pinnedFirst, outfitCover };
+if (typeof module !== 'undefined') module.exports = { uniqueById, PIECE_STATUSES, OCCASION_CHOICES, CLOSET_COLOR_FAMILIES, itemStatus, colorFamily, itemOccasions, matchesClosetFilters, outfitGaps, sameOutfitName, carePatch, alsoOccasionsPatch, parseTags, extraFieldsPatch, suitsSeason, EXTRA_SEASONS, wearSummary, sortByWear, availableFilterValues, activeFilterCount, outfitMatches, pinnedFirst, outfitCover };

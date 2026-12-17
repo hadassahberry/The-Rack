@@ -863,13 +863,18 @@ button.piece-card {
     justify-content: center;
 }
 
+/* Two lines of the name (like the Closet's cards), so "Half Black And White" and "Half Black And Grey" can be told apart; the full name is the tooltip. */
 .piece-card-name {
     font-size: 0.75rem;
     font-weight: 600;
+    line-height: 1.25;
     padding: 0 3px;
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
 }
 
 .piece-card-status {

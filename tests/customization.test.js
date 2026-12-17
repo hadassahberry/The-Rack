@@ -5,7 +5,7 @@ const { resolveAppearance } = require('../js/appearance.js');
 const { settingMatches } = require('../js/settings-more.js');
 const { plannerOptionClasses } = require('../js/planner-options.js');
 const { formatClockText, filterHolidayInfo, deviceWeekStart, deviceUses24Hour, resolveWeekStart, resolveTimeFormat } = require('../js/calendar-help.js');
-const { sortByWear, collapseDuplicatePieces, wearSummary } = require('../js/closet-filters.js');
+const { sortByWear, uniqueById, wearSummary } = require('../js/closet-filters.js');
 const A = require('../js/activities.js');
 
 check('appearance: unknown values fall back, auto follows the device', () => {
@@ -124,20 +124,21 @@ check('desktop layout: no Comfortable/Compact switch, the page uses the window, 
     assert(/if \(tick\) photos\.appendChild\(tick\)/.test(cal));
     assert(/await waitForAuth\(\)/.test(read('js/analytics.js')));
 });
-check('day picker: Most rested is strictly by last-worn date (never worn first), and one piece shows once', () => {
+check('day picker: Most rested is strictly by last-worn date (never worn first); a record is listed once; two real look-alikes both stay', () => {
     const mk = (id, name) => ({ id, name, category: 'tops', color: '#111', image: 'img-' + name });
-    const items = [mk('a', 'Dec 11 top'), mk('b', 'Nov 10 top'), mk('c', 'Nov 15 top'), mk('d', 'Never top'), mk('e', 'Half Black And White'), { ...mk('f', 'Half Black And White'), id: 'f' }];
+    const items = [mk('a', 'Dec 11 top'), mk('b', 'Nov 10 top'), mk('c', 'Nov 15 top'), mk('d', 'Never top'), mk('e', 'Half Black And White')];
     const worn = (date, ...ids) => [date, [{ id: 'o' + date, worn: true, itemIds: ids }]];
     const schedule = Object.fromEntries([worn('2026-12-11', 'a'), worn('2026-11-10', 'b'), worn('2026-11-02', 'b'), worn('2026-11-15', 'c'), worn('2026-11-05', 'c'), worn('2026-11-12', 'e')]);
-    const wears = wearSummary(schedule);
-    const { pieces, summary } = collapseDuplicatePieces(items, wears);
-    assert.strictEqual(pieces.filter(p => p.name === 'Half Black And White').length, 1, 'the same piece saved twice shows once');
-    assert.deepStrictEqual(sortByWear(pieces, 'rested', summary).map(p => p.name), ['Never top', 'Nov 10 top', 'Half Black And White', 'Nov 15 top', 'Dec 11 top']);
-    // a different picture or color is a different piece
-    assert.strictEqual(collapseDuplicatePieces([mk('x', 'Tee'), { ...mk('y', 'Tee'), image: 'other' }], {}).pieces.length, 2);
-    // the copy that was worn counts for the group
-    const dup = collapseDuplicatePieces([mk('p', 'Tee'), mk('q', 'Tee')], { q: { count: 2, last: '2026-11-01' } });
-    assert.strictEqual(dup.pieces.length, 1); assert.deepStrictEqual(dup.summary[dup.pieces[0].id], { count: 2, last: '2026-11-01' });
+    assert.deepStrictEqual(sortByWear(items, 'rested', wearSummary(schedule)).map(p => p.name), ['Never top', 'Nov 10 top', 'Half Black And White', 'Nov 15 top', 'Dec 11 top']);
+    // the same id twice is one piece
+    const twice = uniqueById([items[4], items[0], items[4]]);
+    assert.deepStrictEqual(twice.list.map(p => p.id), ['e', 'a']); assert.deepStrictEqual(twice.repeated, ['e']);
+    // two pieces someone really owns twice (same name and photo, different ids) are both kept, and each keeps its own wear history
+    const pair = [mk('t1', 'Black tee'), mk('t2', 'Black tee')];
+    assert.strictEqual(uniqueById(pair).list.length, 2);
+    const own = wearSummary(Object.fromEntries([worn('2026-11-01', 't1'), worn('2026-12-01', 't2')]));
+    assert.deepStrictEqual(sortByWear(pair, 'rested', own).map(p => p.id), ['t1', 't2']);
+    assert(!/collapseDuplicatePieces/.test(read('js/calendar.js')), 'no merging of look-alike pieces');
 });
 check('defaults come from the device; a saved choice always wins', () => {
     assert.strictEqual(resolveWeekStart('mon'), 'mon'); assert.strictEqual(resolveWeekStart('sun'), 'sun');
