@@ -2769,3 +2769,61 @@ html[data-theme="dark"] .brand-logo { filter: brightness(0) invert(0.9) sepia(0.
 
 /* Trips: the card above already names the trip and its dates, so the open trip does not say them again on screen (print still does) */
 @media screen { #trip-detail-title, #trip-detail-sub { display: none; } .trip-detail-head { justify-content: flex-end; } }
+
+
+/* Packing list: the Remove button stays inside the card edge */
+#trip-extra-list .trip-pack-item { padding-right: 10px; }
+#trip-extra-list .trip-pack-label { flex: 1 1 auto; min-width: 0; }
+.trip-extra-remove { flex: 0 0 auto; margin-left: 0; white-space: nowrap; }
+
+
+/* ===== Spacing system (one set of sizes): buttons 40, chips 32, inputs 44, card padding 16, dialog padding 24, dialogs 480 or 560 wide ===== */
+.primary-btn, .secondary-btn, .upload-btn, .danger-outline-btn { min-height: 40px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; }
+.tab-btn, .label-chip, .filter-chip, .help-choose-btn, .choose-btn { min-height: 32px; box-sizing: border-box; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; }
+.help-choose-btn { padding: 4px 16px; }
+.modal-content input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), .modal-content select, .filter-dropdown, .closet-search { min-height: 44px; box-sizing: border-box; }
+.card, .trip-card, .setting-card, .stat-card, .outfit-card, .trip-detail-card { padding: 16px; box-sizing: border-box; }
+.modal-content { padding: 24px; width: min(480px, 100%); }
+.modal-content.detail-content, .modal-content.help-content-box, .modal-content.first-run-content, .modal-content.link-import-content, .modal-content.welcome-content, .modal-content.trip-modal-content { width: min(480px, 100%); max-width: none; }
+#edit-modal .modal-content, #outfit-modal .modal-content { width: min(560px, 100%); }
+.modal-header-row { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.modal-header-row .modal-close-btn { margin-left: auto; order: 2; min-width: 40px; min-height: 40px; }
+/* a dialog's buttons stay in view while its content scrolls */
+.modal-content > .modal-actions { position: sticky; bottom: 0; background: var(--card-bg); padding: 10px 0 0; z-index: 2; }
+.modal-content > .modal-actions button { flex: 1; }
+/* larger text: the buttons in a row grow together */
+.modal-actions, .build-bar-save, .picker-tools { align-items: stretch; }
+
+
+/* Planner header: title and subtitle on the left, view pills on the right, month controls on a line below */
+@media (min-width: 641px) {
+    .calendar-top-row { display: grid; grid-template-columns: auto auto auto 1fr; column-gap: 10px; row-gap: 8px; align-items: center; }
+    .calendar-top-row .month-nav { display: contents; }
+    .calendar-top-row .month-title-block { grid-column: 1 / 4; grid-row: 1; }
+    .calendar-top-row .view-switcher { grid-column: 4; grid-row: 1; justify-self: end; }
+    .calendar-top-row #prev-month-btn { grid-column: 1; grid-row: 2; }
+    .calendar-top-row #next-month-btn { grid-column: 2; grid-row: 2; }
+    .calendar-top-row #today-btn, .calendar-top-row #trip-back-btn { grid-column: 3; grid-row: 2; justify-self: start; }
+}
+.cell-holiday-spacer { visibility: hidden; min-height: 1.2em; }
+.calendar-panel.opt-no-holidays .cell-holiday-spacer { display: none; }
+
+
+@media (max-width: 640px) {
+    .calendar-top-row { display: grid; grid-template-columns: auto auto auto 1fr; column-gap: 10px; row-gap: 8px; align-items: center; }
+    .calendar-top-row .month-nav { display: contents; }
+    .calendar-top-row .month-title-block { grid-column: 1 / -1; grid-row: 1; }
+    .calendar-top-row .view-switcher { grid-column: 1 / -1; grid-row: 2; }
+    .calendar-top-row .view-switcher .tab-btn { flex: 1; padding-left: 4px; padding-right: 4px; }
+    .calendar-top-row #prev-month-btn { grid-column: 1; grid-row: 3; }
+    .calendar-top-row #next-month-btn { grid-column: 2; grid-row: 3; }
+    .calendar-top-row #today-btn, .calendar-top-row #trip-back-btn { grid-column: 3; grid-row: 3; justify-self: start; }
+}
+
+
+/* the day window's × sits top-right like every other dialog */
+.back-to-calendar { text-align: right; padding-right: 4px; font-size: 1.6rem; line-height: 1; }
+
+
+.choose-text input { border: 1px solid var(--border); border-radius: 8px; padding: 0 12px; background: var(--surface); color: var(--text-main); }
+.choose-text .choose-btn { border-radius: 8px; min-height: 44px; }

@@ -10,6 +10,11 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !Rack
     navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (!hadController || reloaded) return;
         reloaded = true;
+        // Say so and let the person choose when: reloading by itself would drop them back at the start of the app.
+        if (typeof showUndoToast === 'function') {
+            showUndoToast('A new version is ready.', () => location.reload(), { ms: 15000, actionLabel: 'Reload', doneText: '' });
+            return;
+        }
         const typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && document.activeElement.value;
         if (typing) return;
         location.reload();

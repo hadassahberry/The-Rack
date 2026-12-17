@@ -1780,7 +1780,19 @@ function planOpenOutfit() {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { msg.textContent = 'Pick a day first.'; return; }
     if (typeof copyOutfitToDates !== 'function') { msg.textContent = 'The Planner isn’t ready yet. Try again in a moment.'; return; }
     const r = copyOutfitToDates({ label: '', itemIds: outfit.itemIds, flagsOff: false }, [date]);
-    msg.textContent = r.added ? `Added to ${shortDate(date)}. Open the Planner to see it.` : `${shortDate(date)} already has this outfit.`;
+    msg.textContent = '';
+    if (!r.added) { msg.textContent = `${shortDate(date)} already has this outfit.`; return; }
+    msg.append(`Added to ${shortDate(date)}. `);
+    const view = document.createElement('button');
+    view.type = 'button'; view.className = 'link-btn';
+    view.textContent = 'View in Planner';
+    view.addEventListener('click', () => {
+        closeOutfitModal();
+        const tab = document.querySelector('.nav-btn[data-tab="calendar-view"]');
+        if (tab) tab.click();
+        if (typeof openDayForPlanning === 'function') openDayForPlanning(date);
+    });
+    msg.appendChild(view);
 }
 async function changeOpenOutfitPieces() {
     const outfit = liveSavedOutfits.find(o => o.id === openOutfitId);

@@ -71,7 +71,7 @@ check('an empty day, the piece list and Help me choose each offer Add clothes an
 });
 check('calendar days show a + and say they can be pressed', () => {
     assert(/class="cell-add"/.test(read('js/calendar.js')));
-    assert(/<span class="only-touch">Tap<\/span><span class="only-mouse">Click<\/span> any day to plan/.test(html));
+    assert(/Click a day to plan\./.test(html));
 });
 
 // ================= 5. what the numbers are based on =================

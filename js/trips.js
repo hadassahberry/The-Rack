@@ -395,8 +395,9 @@ const Trips = (function () {
     }
     function showChosen() {
         const c = state.chosen;
-        $('trip-dest-chosen').textContent = c ? `Destination: ${c.label}` : 'No destination chosen yet.';
+        $('trip-dest-chosen').textContent = c ? `Destination: ${c.label}` : '';
         $('trip-dest-chosen').classList.toggle('is-set', !!c);
+        $('trip-dest-chosen').classList.toggle('hidden', !c);
     }
     function openForm(trip) {
         state.editingId = trip ? trip.id : null;

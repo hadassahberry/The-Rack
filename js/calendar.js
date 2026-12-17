@@ -630,7 +630,7 @@ function renderCalendarGrid() {
         });
 
         const holidayLabel = holidayTitles.length > 0
-            ? `<span class="cell-holiday-label">${holidayTitles.join(' / ')}</span>` : '';
+            ? `<span class="cell-holiday-label">${holidayTitles.join(' / ')}</span>` : '<span class="cell-holiday-label cell-holiday-spacer" aria-hidden="true">&nbsp;</span>';   // keeps the date numbers on one line across the row
         const candleLabel = (holidayInfo && holidayInfo.candleLighting)
             ? `<span class="cell-candle-label">🕯 ${holidayInfo.candleLighting}</span>` : '';
         const weatherBadge = weather
@@ -951,12 +951,15 @@ function setActiveOutfit(id) {
 function copyOutfitToDates(outfit, dateKeys) {
     const sig = (ids) => [...ids].sort().join('|');
     let added = 0, already = 0;
+    const made = [];                                   // { date, id } of every copy, so Undo can take exactly those back
     for (const date of dateKeys) {
         if ((plannerOutfits[date] || []).some(o => sig(o.itemIds) === sig(outfit.itemIds))) { already++; continue; }
-        updateDay(date, list => [...list, { id: newOutfitId(), label: outfit.label || '', itemIds: [...outfit.itemIds], flagsOff: !!outfit.flagsOff }]);
+        const id = newOutfitId();
+        updateDay(date, list => [...list, { id, label: outfit.label || '', itemIds: [...outfit.itemIds], flagsOff: !!outfit.flagsOff }]);
+        made.push({ date, id });
         added++;
     }
-    return { added, already };
+    return { added, already, made };
 }
 
 function copyResultText(r, what) {
@@ -964,12 +967,18 @@ function copyResultText(r, what) {
     return `Added to ${what}${r.already ? `; ${pluralize(r.already, 'day')} already had it` : ''}. Copies aren’t marked as worn.`;
 }
 
+// The days a copy would land on: the chosen day, then the same weekday for each extra week.
+function copyTargets(startKey, weeks) {
+    return Array.from({ length: Math.max(1, weeks) }, (_, k) => caAddDays(startKey, 7 * k));
+}
+
+// One panel: pick the day, optionally repeat weekly, SEE the dates, then copy. The result names the dates and can be undone.
 function buildCopyPanel(outfit) {
     const wrap = document.createElement('div');
     wrap.className = 'outfit-copy';
     const toggle = document.createElement('button');
     toggle.type = 'button'; toggle.className = 'link-btn outfit-copy-toggle';
-    toggle.textContent = 'Copy or repeat…';
+    toggle.textContent = 'Copy to another day…';
     toggle.setAttribute('aria-expanded', 'false');
     const panel = document.createElement('div');
     panel.className = 'outfit-copy-panel hidden';
@@ -978,18 +987,32 @@ function buildCopyPanel(outfit) {
     const copyRow = document.createElement('div'); copyRow.className = 'outfit-copy-row';
     const dateLabel = document.createElement('label'); dateLabel.setAttribute('for', 'copy-date-' + uid); dateLabel.textContent = 'Copy to';
     const date = document.createElement('input'); date.type = 'date'; date.id = 'copy-date-' + uid; date.value = caAddDays(selectedDateKey, 1);
-    const copyBtn = document.createElement('button'); copyBtn.type = 'button'; copyBtn.className = 'secondary-btn'; copyBtn.textContent = 'Copy';
-    copyRow.append(dateLabel, date, copyBtn);
+    copyRow.append(dateLabel, date);
 
     const repeatRow = document.createElement('div'); repeatRow.className = 'outfit-copy-row';
-    const dow = WEEKDAY_NAMES[new Date(selectedDateKey + 'T00:00:00').getDay()];
-    const weeksLabel = document.createElement('label'); weeksLabel.setAttribute('for', 'copy-weeks-' + uid); weeksLabel.textContent = `Repeat every ${dow} for`;
+    const weeksLabel = document.createElement('label'); weeksLabel.setAttribute('for', 'copy-weeks-' + uid); weeksLabel.textContent = 'Repeat';
     const weeks = document.createElement('select'); weeks.id = 'copy-weeks-' + uid;
-    [1, 2, 3, 4, 6, 8, 12].forEach(n => { const o = document.createElement('option'); o.value = String(n); o.textContent = `${n} more ${n === 1 ? 'week' : 'weeks'}`; if (n === 4) o.selected = true; weeks.appendChild(o); });
-    const repeatBtn = document.createElement('button'); repeatBtn.type = 'button'; repeatBtn.className = 'secondary-btn'; repeatBtn.textContent = 'Repeat weekly';
-    repeatRow.append(weeksLabel, weeks, repeatBtn);
+    [[1, 'Just that day'], [2, 'Weekly, 2 times'], [3, 'Weekly, 3 times'], [4, 'Weekly, 4 times'], [8, 'Weekly, 8 times'], [12, 'Weekly, 12 times']].forEach(([n, text]) => {
+        const o = document.createElement('option'); o.value = String(n); o.textContent = text; weeks.appendChild(o);
+    });
+    repeatRow.append(weeksLabel, weeks);
 
+    const preview = document.createElement('p'); preview.className = 'setting-hint outfit-copy-preview';
+    const actions = document.createElement('div'); actions.className = 'outfit-copy-row';
+    const copyBtn = document.createElement('button'); copyBtn.type = 'button'; copyBtn.className = 'secondary-btn'; copyBtn.textContent = 'Copy';
+    actions.appendChild(copyBtn);
     const status = document.createElement('p'); status.className = 'setting-hint outfit-copy-status'; status.setAttribute('role', 'status');
+
+    const targets = () => /^\d{4}-\d{2}-\d{2}$/.test(date.value) ? copyTargets(date.value, Number(weeks.value)).filter(k => k !== selectedDateKey) : [];
+    const datesText = (keys) => keys.length > 4 ? `${shortDate(keys[0])} … ${shortDate(keys[keys.length - 1])} (${keys.length} days)` : keys.map(shortDate).join(', ');
+    const showPreview = () => {
+        const t = targets();
+        preview.textContent = t.length ? `Will add to: ${datesText(t)}.` : 'Choose a day other than this one.';
+        copyBtn.disabled = t.length === 0;
+    };
+    date.addEventListener('input', () => { status.textContent = ''; showPreview(); });
+    weeks.addEventListener('change', () => { status.textContent = ''; showPreview(); });
+    showPreview();
 
     toggle.addEventListener('click', () => {
         const open = panel.classList.contains('hidden');
@@ -997,16 +1020,18 @@ function buildCopyPanel(outfit) {
         toggle.setAttribute('aria-expanded', String(open));
     });
     copyBtn.addEventListener('click', () => {
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(date.value)) { status.textContent = 'Choose a day to copy to.'; return; }
-        if (date.value === selectedDateKey) { status.textContent = 'That’s this day already. Choose another one.'; return; }
-        status.textContent = copyResultText(copyOutfitToDates(outfit, [date.value]), shortDate(date.value));
+        const t = targets();
+        if (!t.length) { status.textContent = 'Choose a day to copy to.'; return; }
+        const r = copyOutfitToDates(outfit, t);
+        status.textContent = copyResultText(r, datesText(t));
+        if (r.added && typeof showUndoToast === 'function') {
+            showUndoToast(`Copied to ${datesText(t)}.`, () => {
+                r.made.forEach(m => updateDay(m.date, list => list.filter(o => o.id !== m.id)));
+                status.textContent = 'Copies removed.';
+            }, { doneText: 'Copies removed.' });
+        }
     });
-    repeatBtn.addEventListener('click', () => {
-        const n = Number(weeks.value);
-        const days = Array.from({ length: n }, (_, k) => caAddDays(selectedDateKey, 7 * (k + 1)));
-        status.textContent = copyResultText(copyOutfitToDates(outfit, days), `${pluralize(n, 'day')}, every ${dow} through ${shortDate(days[days.length - 1])}`);
-    });
-    panel.append(copyRow, repeatRow, status);
+    panel.append(copyRow, repeatRow, preview, actions, status);
     wrap.append(toggle, panel);
     return wrap;
 }
