@@ -162,7 +162,22 @@ function describeCalendarDefaults(prefs, location, unit) {
     return lead.charAt(0).toUpperCase() + lead.slice(1) + `Location: ${city}${isDefault ? ' (a default: set yours in Settings)' : ''}.`;
 }
 
+// The key to the calendar's colors and marks (drawn once).
+function renderCalendarKey() {
+    const ul = document.getElementById('calendar-key-list');
+    if (!ul || ul.children.length || typeof CALENDAR_KEY_ROWS === 'undefined') return;
+    const glyphs = { 'key-weather': '☀', 'key-candle': '🕯', 'key-trip': '✈', 'key-worn': '✓', 'key-note': 'Aa' };
+    CALENDAR_KEY_ROWS.forEach(r => {
+        const li = document.createElement('li');
+        const sw = document.createElement('span');
+        sw.className = 'key-swatch ' + r.swatch; sw.setAttribute('aria-hidden', 'true'); sw.textContent = glyphs[r.swatch] || '';
+        const t = document.createElement('span'); t.textContent = r.text;
+        li.append(sw, t);
+        ul.appendChild(li);
+    });
+}
 function renderCalendarDefaults(prefs) {
+    renderCalendarKey();
     const box = document.getElementById('calendar-defaults-note');
     if (!box) return;
     const text = describeCalendarDefaults(prefs, Location.get(), currentTempUnit());
@@ -636,7 +651,7 @@ function renderCalendarGrid() {
         const candleLabel = (holidayInfo && holidayInfo.candleLighting)
             ? `<span class="cell-candle-label">🕯 ${holidayInfo.candleLighting}</span>` : '';
         const weatherBadge = weather
-            ? `<span class="cell-weather">${weatherInfo(weather.code, weather.high).icon} ${formatTemp(weather.high)}</span>` : '';
+            ? `<span class="cell-weather">${weatherInfo(weather.code, weather.high).icon} ${formatTemp(weather.high, true)}</span>` : '';
         const tripLabel = tripDay
             ? `<span class="cell-trip" title="On a trip to ${escapeHtml(tripDay.trip.destination.label)}">✈ <span class="cell-trip-name">${escapeHtml(tripDay.trip.destination.name)}</span></span>` : '';
         cell.innerHTML = `
@@ -664,6 +679,16 @@ function renderCalendarGrid() {
                 box.appendChild(note);
             });
             topRow.before(box);
+        }
+        if (prefs.hebrewCalendarEnabled && prefs.showHebrewDate && typeof hebrewDateText === 'function') {
+            const hd = hebrewDateText(cellDate);
+            if (hd) {
+                const heb = document.createElement('span');
+                heb.className = 'cell-hebrew-date';
+                heb.textContent = hd;
+                heb.title = hebrewDateText(cellDate, { withYear: true });
+                topRow.after(heb);
+            }
         }
         if (extra.hijri) {
             const h = extra.hijri;
@@ -1549,8 +1574,25 @@ function renderPlanningPanel() {
         extra.notes.map(n => n.text).join(' · '),
         formatHijri(extra.hijri, 'full')
     ].filter(Boolean).join('\n');          // one line per calendar
-    holidayLine.textContent = holidayText;
-    holidayLine.classList.toggle('hidden', !holidayText);
+    const hebrewLine = prefs.hebrewCalendarEnabled && prefs.showHebrewDate && typeof hebrewDateText === 'function' ? hebrewDateText(selectedDate, { withYear: true }) : '';
+    holidayLine.textContent = [hebrewLine ? `Hebrew date: ${hebrewLine}` : '', holidayText].filter(Boolean).join('\n');
+    holidayLine.classList.toggle('hidden', !holidayLine.textContent);
+    // Tap a holiday for a short explanation (built in: nothing is fetched).
+    const about = document.getElementById('planning-holiday-about');
+    about.innerHTML = '';
+    const names = [...(prefs.hebrewCalendarEnabled ? holidayTitlesFor(selectedDate, holidayInfo) : []), ...extra.notes.map(n => n.text)];
+    const seen = new Set();
+    names.forEach(n => {
+        const text = typeof explainHoliday === 'function' ? explainHoliday(n) : '';
+        if (!text || seen.has(text)) return;
+        seen.add(text);
+        const d = document.createElement('details');
+        d.className = 'holiday-about-item';
+        const s = document.createElement('summary'); s.textContent = `What is ${n.replace(/:.*$/, '')}?`;
+        const p = document.createElement('p'); p.textContent = text;
+        d.append(s, p);
+        about.appendChild(d);
+    });
 
     renderOutfitCards(prefs, location, makeLabelOf(prefs, location));
     renderPicker();

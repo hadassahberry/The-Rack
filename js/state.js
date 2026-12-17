@@ -251,6 +251,7 @@ const Store = {
         christianHolidays: false,
         christianStyle: 'western',   // 'western' | 'orthodox' (which Easter)
         hijriCalendar: false,
+        showHebrewDate: false,       // the Hebrew date (7 Tevet) on each day, when the Hebrew calendar is on
         tempUnit: 'auto',      // 'auto' (by location) | 'F' | 'C'
         weekStart: 'sun',      // 'sun' | 'mon'
         showOutfitPhotos: true, // little photos of the planned pieces on each calendar day

@@ -174,6 +174,11 @@
                         <span id="weather-legend-text"></span>
                         <button id="weather-retry-btn" class="link-btn hidden" type="button">Try again</button>
                     </p>
+                    <details id="calendar-key" class="calendar-key">
+                        <summary>What the colors and marks mean</summary>
+                        <ul id="calendar-key-list" class="calendar-key-list"></ul>
+                        <p class="setting-hint">Tap a day to open it. Holidays shown in the day’s window can be opened for a short explanation.</p>
+                    </details>
                     <!-- What the temperatures, candle times and holiday colors on the days are based on (city, unit, calendars). -->
                     <p id="calendar-defaults-note" class="weather-legend calendar-defaults-note hidden">
                         <span id="calendar-defaults-text"></span>
@@ -194,6 +199,7 @@
                     <!-- On a day of a trip (js/trips.js): says whose weather this is. -->
                     <p id="planning-trip" class="planning-trip hidden"></p>
                     <p id="planning-holiday" class="planning-holiday hidden"></p>
+                    <div id="planning-holiday-about" class="holiday-about"></div>
                     <!-- Saving... / Saved / Couldn't save - try again, for this day's plan (js/save-state.js). -->
                     <p id="plan-save-status" class="save-status hidden" role="status" aria-live="polite"></p>
 
@@ -452,11 +458,11 @@
                     <div class="location-search-row">
                         <div class="location-pill">
                             <span class="pin-icon" aria-hidden="true">📍</span>
-                            <input type="text" id="city-input" placeholder="City, e.g. Chicago or Jerusalem" aria-label="City" list="city-suggestions" autocomplete="off" aria-describedby="city-help">
-                            <datalist id="city-suggestions"></datalist>
+                            <input type="text" id="city-input" placeholder="City, e.g. Chicago or Jerusalem" aria-label="City" autocomplete="off" aria-describedby="city-help">
                         </div>
                         <button id="city-search-btn" class="primary-btn" type="button">Save city</button>
                     </div>
+                    <div id="city-suggest-list" class="city-suggest-list hidden" role="group" aria-label="Matching places"></div>
                     <p id="city-help" class="setting-hint">Type a city (add the state or country if it isn’t found), then press Save city or Enter. Or let your device find you:</p>
                     <button id="use-location-btn" class="secondary-btn" type="button">Use my current location</button>
                     <p id="location-status" class="setting-hint" role="status"></p>
@@ -471,6 +477,13 @@
                             <small>Everything Jewish, automatically: Shabbos, Yomim Tovim and holidays, candle-lighting times, and Shabbos / Yom Tov as automatic activities.</small>
                         </span>
                         <input type="checkbox" id="pref-hebrew" class="switch" role="switch">
+                    </label>
+                    <label class="setting-row" for="pref-hebrew-date">
+                        <span class="setting-text">
+                            <strong>Show the Hebrew date</strong>
+                            <small id="hebrew-date-hint">The date in the Hebrew calendar (like 7 Tevet) on each day and in the day’s window.</small>
+                        </span>
+                        <input type="checkbox" id="pref-hebrew-date" class="switch" role="switch">
                     </label>
                     <label class="setting-row" for="pref-public">
                         <span class="setting-text">
@@ -1104,6 +1117,7 @@
     <script src="js/weather-status.js"></script>
     <script src="js/holidays.js"></script>
     <script src="js/calendars.js"></script>
+    <script src="js/calendar-help.js"></script>
     <script src="js/view-range.js"></script>
     <script src="js/activities.js"></script>
     <script src="js/apply-outfit.js"></script>

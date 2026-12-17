@@ -40,6 +40,7 @@ function syncSettingsUI(prefs) {
     $('pref-christian').checked = prefs.christianHolidays;
     $('pref-christian-style').value = prefs.christianStyle;
     $('pref-hijri').checked = prefs.hijriCalendar;
+    $('pref-hebrew-date').checked = prefs.showHebrewDate === true;
     const country = publicHolidayCountry(Location.get());
     $('public-hint').textContent = country
         ? `Days off for ${countryName(country)}, based on your location.`
@@ -78,6 +79,11 @@ function refreshDependentSettings() {
         : 'Turn on Christian holidays above to choose which Easter dates to show.';
     $('pref-christian-style').title = christian ? '' : 'Turn on Christian holidays to choose';
 
+    const hebrew = on('pref-hebrew');
+    $('pref-hebrew-date').disabled = !hebrew;
+    $('hebrew-date-hint').textContent = hebrew
+        ? 'The date in the Hebrew calendar (like 7 Tevet) on each day and in the day’s window.'
+        : 'Turn on the Hebrew calendar above to show Hebrew dates.';
     $('pref-temp').disabled = !weather;
     $('pref-temp').title = weather ? '' : 'Turn on the weather forecast to choose';
 
@@ -124,9 +130,12 @@ function savePref(patch) {
 document.addEventListener('DOMContentLoaded', () => {
     const $ = (id) => document.getElementById(id);
     const status = $('location-status');
+    let statusTimer = null;
     const setStatus = (text, isError = false) => {
         status.textContent = text;
         status.classList.toggle('is-error', isError);
+        clearTimeout(statusTimer);
+        if (isError) statusTimer = setTimeout(() => { if (status.textContent === text) { status.textContent = ''; status.classList.remove('is-error'); } }, 10000);     // an old complaint doesn't stay
     };
 
     prefSaveView = createSaveStatusView($('settings-save-status'), { onRetry: () => prefSaves.retryFailed() });
@@ -166,6 +175,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     $('pref-christian-style').addEventListener('change', (e) => {
         savePref({ christianStyle: e.target.value });
+    });
+    $('pref-hebrew-date').addEventListener('change', (e) => {
+        savePref({ showHebrewDate: e.target.checked });
     });
     $('pref-hijri').addEventListener('change', (e) => {
         savePref({ hijriCalendar: e.target.checked });
@@ -219,7 +231,7 @@ document.addEventListener('DOMContentLoaded', () => {
     cityInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') { e.preventDefault(); lookUpCity(); }
     });
-    cityInput.addEventListener('blur', (e) => { if (e.relatedTarget !== $('city-search-btn')) lookUpCity(); });     // (the button does its own)
+    cityInput.addEventListener('blur', (e) => { if (e.relatedTarget !== $('city-search-btn') && !(e.relatedTarget && e.relatedTarget.classList && e.relatedTarget.classList.contains('city-suggest-item'))) lookUpCity(); });     // (the button does its own)
     $('city-search-btn').addEventListener('click', lookUpCity);
 
     // Suggestions while typing: the same free city search the page already uses, a few matches at a time.
@@ -227,14 +239,20 @@ document.addEventListener('DOMContentLoaded', () => {
     cityInput.addEventListener('input', () => {
         clearTimeout(suggestTimer);
         const q = cityInput.value.trim();
-        if (q.length < 3) return;
+        if (q.length < 3) { $('city-suggest-list').classList.add('hidden'); return; }
         suggestTimer = setTimeout(async () => {
             const mine = ++suggestSeq;
             const names = await Location.suggestCities(q);
             if (mine !== suggestSeq) return;                     // typed on since
-            const list = $('city-suggestions');
+            const list = $('city-suggest-list');
             list.innerHTML = '';
-            names.forEach(n => { const o = document.createElement('option'); o.value = n; list.appendChild(o); });
+            names.slice(0, 6).forEach(n => {
+                const b = document.createElement('button');
+                b.type = 'button'; b.className = 'city-suggest-item'; b.textContent = n;
+                b.addEventListener('click', () => { cityInput.value = n; list.classList.add('hidden'); list.innerHTML = ''; lookUpCity(); });
+                list.appendChild(b);
+            });
+            list.classList.toggle('hidden', names.length === 0);
         }, 350);
     });
 
