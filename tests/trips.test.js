@@ -9,7 +9,7 @@ const T = require('../js/trip-logic.js');
 const J = (x) => JSON.parse(JSON.stringify(x));
 const TODAY = '2026-11-22';
 const dest = (o = {}) => ({ label: 'Paris, Île-de-France, France', name: 'Paris', admin1: 'Île-de-France', country: 'France', countryCode: 'FR', latitude: 48.85, longitude: 2.35, timezone: 'Europe/Paris', ...o });
-const trip = (o = {}) => ({ id: 't1', name: '', destination: dest(), start: '2026-11-24', end: '2026-11-27', packed: {}, createdAt: 1, ...o });
+const trip = (o = {}) => ({ id: 't1', name: '', destination: dest(), start: '2026-11-24', end: '2026-11-27', extras: [], packed: {}, createdAt: 1, ...o });
 const piece = (id, name, category) => ({ id, name, category, color: '#222222', occasion: 'casual', season: 'all-season', tagged: true });
 const CLOSET = [piece('tee', 'White tee', 'tops'), piece('top', 'Navy top', 'tops'), piece('jeans', 'Jeans', 'bottoms'), piece('skirt', 'Black skirt', 'bottoms'), piece('shoes', 'Sneakers', 'shoes'), piece('coat', 'Camel coat', 'outerwear'), piece('dress', 'Green dress', 'dresses'), piece('bag', 'Tote', 'accessories')];
 const outfit = (id, itemIds, extra = {}) => ({ id, label: '', itemIds, ...extra });

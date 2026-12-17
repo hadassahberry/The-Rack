@@ -2531,3 +2531,20 @@ body.planning-open .month-grid.view-month .month-cell.selected { padding: 3px 1p
 .outfit-delete { opacity: 1; font-size: 1rem; color: #8a1f35; padding: 6px 8px; }
 .saved-outfit-card .edit-icon-btn { color: #8a1f35; font-size: 0.9rem; border-color: #d9a3ad; padding: 5px 10px; }
 .saved-outfit-card .edit-icon-btn:hover { background: #fdecef; }
+
+
+.trip-countdown { font-weight: 700; color: var(--primary); }
+.trip-extra-form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+.trip-extra-form input[type="text"] { flex: 1 1 160px; min-width: 0; }
+.trip-extra-form input[type="number"] { width: 72px; }
+.trip-extra-remove { margin-left: auto; font-size: 0.85rem; }
+#trip-extra-list .trip-pack-item { display: flex; align-items: center; gap: 8px; }
+.trip-pack-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.trip-back-btn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media print {
+    body.print-pack header, body.print-pack nav, body.print-pack .app-footer, body.print-pack .modal, body.print-pack .undo-toast,
+    body.print-pack #trips-view > :not(#trip-detail), body.print-pack #trip-detail > :not(.trip-pack-print):not(.trip-detail-head),
+    body.print-pack .trip-extra-form, body.print-pack .trip-pack-actions, body.print-pack .trip-extra-remove,
+    body.print-pack main > section:not(#trips-view) { display: none !important; }
+    body.print-pack #trip-detail > .trip-pack-print { display: block !important; }
+}

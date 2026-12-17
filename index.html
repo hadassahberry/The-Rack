@@ -135,6 +135,7 @@
                             <button id="next-month-btn" class="month-arrow" aria-label="Next month">&rsaquo;</button>
                             <button id="today-btn" class="today-btn" type="button" aria-label="Go to today">Today</button>
                             <button id="jump-btn" class="today-btn" type="button" aria-expanded="false" aria-controls="jump-row">Jump to&hellip;</button>
+                            <button id="trip-back-btn" class="today-btn trip-back-btn hidden" type="button">&larr; Back to trip</button>
                             <div class="month-title-block" aria-live="polite">
                                 <h2 id="month-label">Month Year</h2>
                                 <p id="view-sublabel" class="view-sublabel"></p>
@@ -182,6 +183,7 @@
 
                 <aside class="planning-panel">
                     <button id="back-to-calendar-btn" class="link-btn back-to-calendar" type="button">&times; Close</button>
+                    <button id="planning-trip-back" class="secondary-btn trip-back-btn hidden" type="button">&larr; Back to trip</button>
                     <p id="planning-eyebrow" class="eyebrow">Planning</p>
                     <h2 id="planning-date">&mdash;</h2>
                     <p id="planning-weather" class="planning-weather"></p>
@@ -364,10 +366,26 @@
                 <p class="setting-hint"><span id="trip-weather-source"></span> <button type="button" id="trip-weather-retry-btn" class="link-btn hidden">Try again</button></p>
                 <h4 class="section-subhead">Days</h4>
                 <div id="trip-days" class="trip-days"></div>
+                <div class="trip-pack-print">
                 <h4 class="section-subhead">Packing checklist</h4>
                 <p id="trip-pack-status" class="save-status hidden" role="status" aria-live="polite"></p>
                 <p id="trip-pack-summary" class="setting-hint" aria-live="polite"></p>
                 <div id="trip-pack-list" class="trip-pack-list"></div>
+                <h4 class="section-subhead">Other things to pack</h4>
+                <ul id="trip-extra-list" class="trip-pack-items"></ul>
+                <form id="trip-extra-form" class="trip-extra-form">
+                    <label class="sr-only" for="trip-extra-name">Something else to pack</label>
+                    <input type="text" id="trip-extra-name" maxlength="40" placeholder="e.g. Socks, charger" autocomplete="off">
+                    <label class="sr-only" for="trip-extra-qty">How many</label>
+                    <input type="number" id="trip-extra-qty" min="1" max="99" value="1" inputmode="numeric">
+                    <button type="submit" class="secondary-btn">Add</button>
+                </form>
+                <div class="trip-pack-actions">
+                    <button type="button" id="trip-print-btn" class="secondary-btn">Print list</button>
+                    <button type="button" id="trip-share-btn" class="secondary-btn">Share or copy list</button>
+                </div>
+                <p id="trip-pack-note" class="setting-hint" role="status" aria-live="polite"></p>
+                </div>
             </div>
         </section>
 

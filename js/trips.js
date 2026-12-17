@@ -113,7 +113,8 @@ const Trips = (function () {
             const plan = packingFor(trip);
             card.append(
                 el('span', 'trip-card-title', tripTitle(trip)),
-                el('span', 'trip-card-sub', `${trip.destination.label} · ${tripRangeLabel(trip.start, trip.end, todayKey())}`),
+                el('span', 'trip-card-sub', `${trip.destination.label} · ${tripRangeWithYear(trip.start, trip.end)}`),
+                el('span', 'trip-card-sub trip-countdown', tripCountdown(trip.start, trip.end, todayKey())),
                 el('span', 'trip-card-sub', plan.total ? `${plan.packed} of ${plan.total} ${plan.total === 1 ? 'piece' : 'pieces'} packed` : 'No outfits planned yet')
             );
             card.addEventListener('click', () => { state.selectedId = trip.id; render(); refreshWeather(trip); });
@@ -139,7 +140,7 @@ const Trips = (function () {
             return;
         }
         $('trip-detail-title').textContent = tripTitle(trip);
-        $('trip-detail-sub').textContent = `${trip.destination.label} · ${tripRangeLabel(trip.start, trip.end, todayKey())}`;
+        $('trip-detail-sub').textContent = [`${trip.destination.label} · ${tripRangeWithYear(trip.start, trip.end)}`, tripCountdown(trip.start, trip.end, todayKey())].filter(Boolean).join(' · ');
 
         // where the weather comes from, always said
         const src = $('trip-weather-source');
@@ -208,9 +209,104 @@ const Trips = (function () {
             });
             box.append(h, ul);
         });
+        renderExtras(trip);
     }
 
+    // ---- other things to pack (not from outfits): a name and how many, ticked off like the rest ----
+    function extraKey(x) { return 'x_' + x.id; }
+    function renderExtras(trip) {
+        const ul = $('trip-extra-list');
+        ul.innerHTML = '';
+        const packed = packedFor(trip);
+        (trip.extras || []).forEach(x => {
+            const li = el('li', 'trip-pack-item' + (packed[extraKey(x)] ? ' is-packed' : ''));
+            const label = el('label', 'trip-pack-label');
+            const cb = document.createElement('input');
+            cb.type = 'checkbox'; cb.checked = packed[extraKey(x)] === true;
+            cb.setAttribute('aria-label', `${x.qty > 1 ? x.qty + ' ' : ''}${x.name}`);
+            cb.addEventListener('change', () => togglePacked(trip, extraKey(x), cb.checked));
+            const text = el('span', 'trip-pack-text');
+            text.appendChild(el('span', 'trip-pack-name', `${x.qty > 1 ? x.qty + ' × ' : ''}${x.name}`));
+            label.append(cb, text);
+            const rm = el('button', 'link-btn trip-extra-remove', 'Remove');
+            rm.type = 'button';
+            rm.setAttribute('aria-label', `Remove ${x.name} from the list`);
+            rm.addEventListener('click', () => removeExtra(trip, x));
+            li.append(label, rm);
+            ul.appendChild(li);
+        });
+    }
+    async function saveExtras(trip, extras, failText) {
+        trip.extras = extras;
+        renderExtras(trip);
+        try { await Store.setTripExtras(trip.id, extras); return true; }
+        catch (e) { console.error('Saving the extra items failed', e); $('trip-pack-note').textContent = failText; return false; }
+    }
+    async function addExtra() {
+        const trip = selected(); if (!trip) return;
+        const name = $('trip-extra-name').value.trim();
+        if (!name) { $('trip-pack-note').textContent = 'Type what to pack first.'; $('trip-extra-name').focus(); return; }
+        const qty = Math.min(99, Math.max(1, Math.round(Number($('trip-extra-qty').value)) || 1));
+        const x = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: name.slice(0, 40), qty };
+        $('trip-extra-name').value = ''; $('trip-extra-qty').value = '1';
+        $('trip-pack-note').textContent = '';
+        await saveExtras(trip, [...(trip.extras || []), x], 'Couldn’t save that item. Try again.');
+        $('trip-extra-name').focus();
+    }
+    async function removeExtra(trip, x) {
+        const before = trip.extras || [];
+        const ok = await saveExtras(trip, before.filter(e => e.id !== x.id), 'Couldn’t remove that item. Try again.');
+        if (ok && typeof showUndoToast === 'function') showUndoToast(`Removed ${x.name} from the list.`, () => saveExtras(trip, before, 'Couldn’t put it back.'));
+    }
+    function listText(trip) {
+        const plan = packingFor(trip), packed = packedFor(trip);
+        return packingListText({
+            title: tripTitle(trip), place: trip.destination.label, range: tripRangeWithYear(trip.start, trip.end),
+            groups: plan.groups, categoryLabels: CATEGORY_LABELS,
+            extras: (trip.extras || []).map(x => ({ ...x, checked: packed[extraKey(x)] === true }))
+        });
+    }
+    function printList() {
+        document.body.classList.add('print-pack');
+        const done = () => { document.body.classList.remove('print-pack'); window.removeEventListener('afterprint', done); };
+        window.addEventListener('afterprint', done);
+        window.print();
+    }
+    async function shareList() {
+        const trip = selected(); if (!trip) return;
+        const text = listText(trip);
+        try {
+            if (navigator.share) { await navigator.share({ title: `Packing list: ${tripTitle(trip)}`, text }); return; }
+            await navigator.clipboard.writeText(text);
+            $('trip-pack-note').textContent = 'Copied. Paste it into a message or a note.';
+        } catch (e) {
+            if (e && e.name === 'AbortError') return;
+            $('trip-pack-note').textContent = 'Couldn’t share or copy. Use Print list instead.';
+        }
+    }
+
+    // After planning a day from a trip, a "Back to trip" button (in the Planner and in the day window) returns to it.
+    function setBackToTrip(trip) {
+        state.returnTripId = trip ? trip.id : null;
+        ['trip-back-btn', 'planning-trip-back'].forEach(id => {
+            const b = $(id);
+            if (!b) return;
+            b.classList.toggle('hidden', !trip);
+            b.textContent = trip ? `← Back to ${tripTitle(trip)}` : '← Back to trip';
+        });
+    }
+    function backToTrip() {
+        const id = state.returnTripId;
+        if (!id || !state.trips.some(t => t.id === id)) { setBackToTrip(null); return; }
+        if (typeof closePlanningPopup === 'function') closePlanningPopup();
+        state.selectedId = id;
+        setBackToTrip(null);
+        const tab = document.querySelector('.nav-btn[data-tab="trips-view"]');
+        if (tab) tab.click();
+        render();
+    }
     function planDay(dateKey) {
+        setBackToTrip(selected());
         const tab = document.querySelector('.nav-btn[data-tab="calendar-view"]');
         if (tab) tab.click();
         openDayForPlanning(dateKey);            // the ordinary planning window: Help me choose in it uses this trip's weather
@@ -435,6 +531,10 @@ const Trips = (function () {
         $('trip-add-btn').addEventListener('click', () => openForm(null));
         const emptyAdd = $('trips-empty-add-btn');          // the same action, offered where the list would be
         if (emptyAdd) emptyAdd.addEventListener('click', () => openForm(null));
+        $('trip-extra-form').addEventListener('submit', (e) => { e.preventDefault(); addExtra(); });
+        $('trip-print-btn').addEventListener('click', printList);
+        $('trip-share-btn').addEventListener('click', shareList);
+        ['trip-back-btn', 'planning-trip-back'].forEach(id => { if ($(id)) $(id).addEventListener('click', backToTrip); });
         $('trip-edit-btn').addEventListener('click', () => { const t = selected(); if (t) openForm(t); });
         $('trip-delete-btn').addEventListener('click', deleteTripAsked);
         $('trip-weather-retry-btn').addEventListener('click', () => { const t = selected(); if (t) refreshWeather(t, { force: true }); });
@@ -454,7 +554,7 @@ const Trips = (function () {
         $('trip-close-btn').addEventListener('click', closeForm);
         closeOnBackdrop($('trip-modal'), closeForm);
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modalOpen() && ModalDialogs.isOpen($('trip-modal'))) closeForm(); });
-        document.querySelectorAll('.nav-btn').forEach(b => { if (b.dataset.tab === 'trips-view') b.addEventListener('click', () => { render(); refreshAllWeather(); }); });
+        document.querySelectorAll('.nav-btn').forEach(b => { if (b.dataset.tab === 'trips-view') b.addEventListener('click', () => { setBackToTrip(null); render(); refreshAllWeather(); }); });
         document.addEventListener('trip-weather', render);
         window.waitForAuth().then(() => {
             setTrips(Store.getTripsLocal());                    // the first paint: the trips this device last saw for this account

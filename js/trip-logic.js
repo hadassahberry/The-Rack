@@ -41,6 +41,45 @@ function tripRangeLabel(start, end, todayKey) {
     const yr = (k) => (todayKey && k.slice(0, 4) !== todayKey.slice(0, 4) ? `, ${k.slice(0, 4)}` : '');
     return start === end ? `${tripShortDate(start)}${yr(start)}` : `${tripShortDate(start)}${yr(start)} to ${tripShortDate(end)}${yr(end)}`;
 }
+// "Nov 24, 2026 to Nov 27, 2026": always with the year (the card and the detail view).
+function tripRangeWithYear(start, end) {
+    const y = (k) => `${tripShortDate(k)}, ${k.slice(0, 4)}`;
+    return start === end ? y(start) : `${y(start)} to ${y(end)}`;
+}
+// How far off a trip is: "in 4 days", "tomorrow", "starts today", "on now (day 2 of 5)", "ended 3 days ago", "ended yesterday".
+function tripCountdown(start, end, todayKey) {
+    if (!todayKey || !start || !end) return '';
+    const toStart = tripDaysBetween(todayKey, start);
+    if (toStart > 1) return `in ${toStart} days`;
+    if (toStart === 1) return 'tomorrow';
+    if (toStart === 0) return 'starts today';
+    const sinceEnd = tripDaysBetween(end, todayKey);
+    if (sinceEnd <= 0) return `on now (day ${tripDaysBetween(start, todayKey) + 1} of ${tripDaysBetween(start, end) + 1})`;
+    return sinceEnd === 1 ? 'ended yesterday' : `ended ${sinceEnd} days ago`;
+}
+// The packing list as plain text, to print, share or copy. pieces: buildPackingList's groups; extras: [{ name, qty, checked }].
+function packingListText({ title, place, range, groups = [], extras = [], categoryLabels = {} }) {
+    const lines = [`Packing list: ${title}`, [place, range].filter(Boolean).join(' · '), ''];
+    groups.forEach(g => {
+        lines.push(categoryLabels[g.category] || g.category);
+        g.items.forEach(i => lines.push(`  [${i.checked ? 'x' : ' '}] ${i.name}`));
+        lines.push('');
+    });
+    if (extras.length) {
+        lines.push('Other things');
+        extras.forEach(x => lines.push(`  [${x.checked ? 'x' : ' '}] ${x.qty > 1 ? x.qty + ' × ' : ''}${x.name}`));
+        lines.push('');
+    }
+    if (!groups.length && !extras.length) lines.push('Nothing to pack yet.');
+    return lines.join('\n').replace(/\n+$/, '') + '\n';
+}
+// What is stored for the "other things to pack": a name and how many.
+function cleanTripExtras(list) {
+    if (!Array.isArray(list)) return [];
+    return list.filter(x => x && typeof x.id === 'string' && typeof x.name === 'string' && x.name.trim())
+        .slice(0, 60).map(x => ({ id: x.id, name: x.name.trim().slice(0, 40), qty: Math.min(99, Math.max(1, Math.round(Number(x.qty)) || 1)) }));
+}
+
 // Dates written compactly, runs of consecutive days joined: ["2026-11-24","2026-11-25","2026-11-26","2026-11-29"] -> "Nov 24–26, Nov 29"
 function describeTripDates(dates) {
     const sorted = [...new Set(dates)].sort();
@@ -102,6 +141,7 @@ function normalizeTrip(id, data) {
         name: geoClean(data.name).slice(0, 60),
         destination: { label: geoClean(d.label) || geoClean(d.name), name: geoClean(d.name), admin1: geoClean(d.admin1), country: geoClean(d.country), countryCode: geoClean(d.countryCode), latitude: d.latitude, longitude: d.longitude, timezone: geoClean(d.timezone) },
         start: data.start, end: data.end,
+        extras: cleanTripExtras(data.extras),
         packed: data.packed && typeof data.packed === 'object' ? Object.fromEntries(Object.entries(data.packed).filter(([, v]) => v === true || v === false)) : {},
         createdAt: Number.isFinite(data.createdAt) ? data.createdAt : 0
     };
@@ -243,7 +283,7 @@ function tripDaySummaries({ trip, outfitsByDate = {}, closet = [] }) {
 if (typeof module !== 'undefined') {
     module.exports = {
         TRIP_MAX_DAYS, TRIP_MAX_AHEAD_DAYS, TRIP_CATEGORY_ORDER,
-        isIsoDate, tripAddDays, tripDaysBetween, tripDates, tripShortDate, tripWeekdayDate, tripRangeLabel, describeTripDates,
+        isIsoDate, tripAddDays, tripDaysBetween, tripDates, tripShortDate, tripWeekdayDate, tripRangeLabel, tripRangeWithYear, tripCountdown, packingListText, cleanTripExtras, describeTripDates,
         normalizeGeoResults, disambiguatePlaces, destinationFromPlace, validDestination,
         normalizeTrip, tripTitle, tripOnDate, tripLocation, validateTrip,
         parseTripForecast, tripWeatherAvailability, weatherSourceFor, buildPackingList, tripDaySummaries, tripPlansNotice

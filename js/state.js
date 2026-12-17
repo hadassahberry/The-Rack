@@ -226,6 +226,11 @@ const Store = {
         const { dbFns } = await waitForFirebase();
         await dbFns.setDoc(await this._doc('trips', tripId), { packed: { [pieceId]: !!checked } }, { merge: true });
     },
+    // The "other things to pack" on a trip (a name and a count each): merged into the trip, so ticks and the rest are untouched.
+    async setTripExtras(tripId, extras) {
+        const { dbFns } = await waitForFirebase();
+        await dbFns.setDoc(await this._doc('trips', tripId), { extras }, { merge: true });
+    },
     onTripsChange(callback) {
         this._subscribe('trips', (snap) => snap.docs.map(d => normalizeTrip(d.id, d.data())).filter(Boolean).sort((a, b) => a.start.localeCompare(b.start)), callback);
     },
