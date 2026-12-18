@@ -2,12 +2,12 @@
 //
 // An outfit can carry an activity label ("Class", "Shul", ...). Shabbos
 // (Saturdays) and Yom Tov get a label automatically when the Hebrew calendar
-// is on. For an outfit with a label, we look at the last N other times that
-// same activity was planned (the N closest days, before or after, so planning
-// ahead works too) and flag:
+// is on. For an outfit with a label, we look at the other times that same
+// activity was planned within the last X days (before or after the day, so
+// planning ahead works too) and flag:
 //   - an item that was also worn to that activity   (soft: shown on the item)
 //   - the same combination of items                 (strong: shown on the outfit)
-// Settings decide N and which categories count (e.g. only tops, bottoms and
+// Settings decide X (in days, like "Rest each piece for") and which categories count (e.g. only tops, bottoms and
 // dresses, so wearing the same shoes every week doesn't nag).
 //
 // Pure functions only — no page access — so they can be tested on their own.
@@ -47,8 +47,21 @@ function describeGap(daysAway) {
     };
 }
 
+// How many days back a warning looks. Settings saves a number of days (repeatDays). Accounts that saved the older "look back N
+// times" (repeatLookBack) and never chose days get the days that N weekly plans span, rounded up to a choice on offer, so a warning
+// that used to show still shows: last time = 7 days, 2 times = 14, 3 times (the old default) and 4 = 30, 5 and 6 = 60.
+const REPEAT_DAY_CHOICES = [3, 7, 14, 30, 60];
+const LOOKBACK_TIMES_TO_DAYS = { 1: 7, 2: 14, 3: 30, 4: 30, 5: 60, 6: 60 };
+function repeatWindowDays(prefs) {
+    const p = prefs || {};
+    const saved = Number(p.repeatDays);
+    if (Number.isFinite(saved) && saved > 0) return saved;
+    const times = Math.min(6, Math.max(1, Math.round(Number(p.repeatLookBack)) || 3));       // unset or 0 meant the default of 3
+    return LOOKBACK_TIMES_TO_DAYS[times];
+}
+
 // Everything needed to judge one activity on one day, worked out once:
-// the N closest other times that activity was planned. Returns null when
+// the other times that activity was planned within the window, closest first. Returns null when
 // warnings don't apply (switched off, no activity label, or no categories chosen).
 //   outfitsByDate: { 'YYYY-MM-DD': [{ id, label, itemIds }] }
 //   labelOf(dateKey, outfit): the outfit's effective label (typed or automatic)
@@ -61,17 +74,17 @@ function repeatContext({ dateKey, label, outfitsByDate, labelOf, prefs }) {
 
     const matches = [];
     for (const [otherKey, outfits] of Object.entries(outfitsByDate)) {
-        if (otherKey === dateKey) continue;                     // same day isn't a "last time"
+        if (otherKey === dateKey) continue;                     // same day isn't a repeat
         for (const o of outfits) {
             if (!o.itemIds.length) continue;                    // nothing was planned, so no outfit to repeat
             if (normalizeActivity(labelOf(otherKey, o)) !== wanted) continue;
             matches.push({ dateKey: otherKey, daysAway: daysBetween(dateKey, otherKey), itemIds: new Set(o.itemIds) });
         }
     }
-    // Closest first (the earlier day wins a tie), then keep only the last N times.
+    // Closest first (the earlier day wins a tie); only days inside the window count (a day exactly X days away is inside).
     matches.sort((a, b) => Math.abs(a.daysAway) - Math.abs(b.daysAway) || a.daysAway - b.daysAway);
-    const lookBack = Math.max(1, Number(prefs.repeatLookBack) || 3);
-    return { label: String(label).trim(), tracked, occurrences: matches.slice(0, lookBack) };
+    const windowDays = repeatWindowDays(prefs);
+    return { label: String(label).trim(), tracked, windowDays, occurrences: matches.filter(m => Math.abs(m.daysAway) <= windowDays) };
 }
 
 // Soft flag: the closest of those times this item was worn, or null.
@@ -96,5 +109,5 @@ function sameOutfitRepeat(ctx, itemIds, categoryOf) {
 }
 
 if (typeof module !== 'undefined') {
-    module.exports = { normalizeActivity, daysBetween, describeWhen, describeGap, repeatContext, itemRepeat, sameOutfitRepeat };
+    module.exports = { normalizeActivity, daysBetween, describeWhen, describeGap, repeatContext, itemRepeat, sameOutfitRepeat, repeatWindowDays, REPEAT_DAY_CHOICES };
 }

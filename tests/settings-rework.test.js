@@ -13,12 +13,12 @@ check('every section is an open card: no accordions, no nested disclosures, no f
 });
 check('every setting with a few choices is a row of chips', () => {
     for (const id of ['pref-theme', 'pref-accent', 'pref-textsize', 'pref-temp', 'pref-timeformat', 'pref-weekstart', 'pref-planner-open',
-        'pref-suggest-warmth', 'pref-suggest-style', 'pref-suggest-novelty', 'pref-suggest-repeat', 'pref-lookback', 'pref-christian-style'])
+        'pref-suggest-warmth', 'pref-suggest-style', 'pref-suggest-novelty', 'pref-suggest-repeat', 'pref-repeat-days', 'pref-christian-style'])
         assert(new RegExp('<div class="chip-group" id="' + id + '" role="radiogroup"').test(page), id);
     assert(/function setUpChipGroup/.test(settings) && /ArrowRight/.test(settings) && /aria-checked/.test(settings));
     assert(/\.chip\[aria-checked="true"\]::before \{ content: '✓/.test(css), 'the chosen chip carries a check mark, not only a color');
     // every option the old dropdowns had is still there, so every saved value still shows as chosen
-    assert.deepStrictEqual([...page.slice(page.indexOf('id="pref-lookback"')).split('</div>')[0].matchAll(/data-value="(\d)"/g)].map(m => m[1]), ['1', '2', '3', '4', '5', '6']);
+    assert.deepStrictEqual([...page.slice(page.indexOf('id="pref-repeat-days"')).split('</div>')[0].matchAll(/data-value="(\d+)"/g)].map(m => m[1]), ['3', '7', '14', '30', '60'], 'Look back is in days, like Rest');
     assert.deepStrictEqual([...page.slice(page.indexOf('id="pref-suggest-repeat"')).split('</div>')[0].matchAll(/data-value="(\d+)"/g)].map(m => m[1]), ['0', '3', '7', '14', '30']);
     assert.deepStrictEqual([...page.slice(page.indexOf('id="pref-planner-open"')).split('</div>')[0].matchAll(/data-value="([^"]+)"/g)].map(m => m[1]), ['month', '2weeks', 'week', 'last']);
 });
@@ -45,7 +45,7 @@ check('one Help entry (the top-right button): no How to use card in Settings; Ti
 });
 check('Repeats are one group: rest each piece, warn, look back and the kinds to warn about together; the old Repeat warnings card is gone', () => {
     const suggest = page.slice(page.indexOf('id="suggest-card"'), page.indexOf('id="location-card"'));
-    for (const id of ['pref-suggest-repeat', 'pref-repeat', 'pref-lookback', 'repeat-categories']) assert(suggest.includes('id="' + id + '"'), id);
+    for (const id of ['pref-suggest-repeat', 'pref-repeat', 'pref-repeat-days', 'repeat-categories']) assert(suggest.includes('id="' + id + '"'), id);
     assert(/>Repeats<\/h4>/.test(suggest) && !/id="repeat-card"|Repeat warnings<\/h3>/.test(page));
 });
 check('the Hebrew calendar master switch is gone; the Jewish calendar parts stand alone; Easter dates stay hidden until Christian holidays are on', () => {

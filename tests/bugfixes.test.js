@@ -49,7 +49,7 @@ check('settings dependents are worked out from the switches on screen, every ren
     assert(/\$\('settings-view'\)\.addEventListener\('change', refreshDependentSettings\)/.test(s));
     const body = s.slice(s.indexOf('function refreshDependentSettings'), s.indexOf('// ---- Saving feedback'));
     // a control that depends on a switch is hidden until the switch is on; nothing is ever greyed out with a sentence
-    for (const rule of ["show('row-christian-style', on('pref-christian'))", "show('row-temp', weather)", "show('row-lookback', repeat)", "show('row-categories', repeat)"]) assert(body.includes(rule), rule);
+    for (const rule of ["show('row-christian-style', on('pref-christian'))", "show('row-temp', weather)", "show('row-repeat-days', repeat)", "show('row-categories', repeat)"]) assert(body.includes(rule), rule);
     assert(!/\.disabled\s*=/.test(body), 'no control is disabled');
     const sync = s.slice(s.indexOf('function syncSettingsUI'), s.indexOf('function refreshDependentSettings'));
     assert(/refreshDependentSettings\(\)/.test(sync) && !/pref-temp'\)\.disabled/.test(sync), 'syncSettingsUI uses the same function');

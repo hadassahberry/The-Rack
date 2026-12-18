@@ -88,7 +88,7 @@ function syncSettingsUI(prefs) {
 
     // Repeat warnings: the details only matter while the switch is on.
     $('pref-repeat').checked = prefs.repeatWarnings;
-    $('pref-lookback').value = String(prefs.repeatLookBack);
+    $('pref-repeat-days').value = String(repeatWindowDays(prefs));
     document.querySelectorAll('#repeat-categories input').forEach(box => { box.checked = prefs.repeatCategories.includes(box.value); });
     refreshDependentSettings();
     renderCredits(prefs);
@@ -105,7 +105,7 @@ function refreshDependentSettings() {
 
     show('row-christian-style', on('pref-christian'));         // Easter dates: only once Christian holidays are on
     show('row-temp', weather);                                 // the unit only matters with the forecast on
-    show('row-lookback', repeat);
+    show('row-repeat-days', repeat);
     show('row-categories', repeat);
     show('row-hijri', hijriSupported());                       // a browser that can't draw the Hijri calendar simply doesn't offer it
     const boxes = [...document.querySelectorAll('#repeat-categories input')];
@@ -191,12 +191,12 @@ document.addEventListener('DOMContentLoaded', () => {
         savePref({ hijriCalendar: e.target.checked });
     });
 
-    // Repeat warnings: switch, how many past times, and which categories count.
+    // Repeat warnings: switch, how many days back, and which categories count.
     $('pref-repeat').addEventListener('change', (e) => {
         savePref({ repeatWarnings: e.target.checked });
     });
-    $('pref-lookback').addEventListener('change', (e) => {
-        savePref({ repeatLookBack: Number(e.target.value) });
+    $('pref-repeat-days').addEventListener('change', (e) => {
+        savePref({ repeatDays: Number(e.target.value) });
     });
     const categoryBoxes = $('repeat-categories');
     CATEGORIES.forEach(cat => {

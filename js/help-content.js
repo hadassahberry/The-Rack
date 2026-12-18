@@ -26,7 +26,7 @@ HELP_CONTENT.topics = [
     { heading: 'Trips and packing', text: 'Add a trip, plan its days, and the packing list fills itself. Add extras, tick things off, print or share.' },
     { heading: 'Settings: location, weather, calendars', text: 'Set your city once; it drives weather, candle times and holidays. Turn on only the calendars you want.' },
     { heading: 'Photo tips', text: 'Plain background, good light, whole piece in frame. Backgrounds are not removed. Drag and zoom the photo in the piece’s window. Photos are never sent to a picture service.' },
-    { heading: 'Repeat warnings', text: 'The Planner warns when you plan a piece worn recently. Settings sets how far back and which kinds count.' },
+    { heading: 'Repeat warnings', text: 'The Planner warns when you plan a piece worn recently. Settings sets how many days back it looks and which kinds count.' },
     { heading: 'Deleting and backups', text: 'Deleting a piece removes it from plans and saved outfits; Undo appears for a few seconds. Settings → Your data exports, imports or clears.' }
 ];
 

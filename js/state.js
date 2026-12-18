@@ -272,11 +272,11 @@ const Store = {
         tempUnit: 'auto',      // 'auto' (by location) | 'F' | 'C'
         weekStart: 'auto',     // 'auto' (from the device's region) | 'sun' | 'mon'
         showOutfitPhotos: true, // little photos of the planned pieces on each calendar day
-        // Repeat warnings (js/repeats.js): on/off, how many past times to check,
-        // and which categories count. Shoes, accessories and coats repeat
-        // constantly, so they start switched off.
+        // Repeat warnings (js/repeats.js): on/off, how many days back to look (repeatDays, saved when a choice is made;
+        // until then js/repeats.js repeatWindowDays works it out from the older repeatLookBack, so it is not defaulted here),
+        // and which categories count. Shoes, accessories and coats repeat constantly, so they start switched off.
         repeatWarnings: true,
-        repeatLookBack: 3,
+        repeatLookBack: 3,         // older "last N times" setting: only read for accounts that have not chosen days yet
         repeatCategories: ['tops', 'bottoms', 'dresses'],
         hiddenActivities: []     // activities removed from the Activity field's recent list (plans that use them keep them)
     },

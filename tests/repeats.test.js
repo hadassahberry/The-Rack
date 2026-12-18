@@ -2,7 +2,7 @@
 const { check, done, assert } = require('./_harness');
 const R = require('../js/repeats.js');
 
-const prefs = { repeatWarnings: true, repeatLookBack: 3, repeatCategories: ['tops', 'bottoms'] };
+const prefs = { repeatWarnings: true, repeatDays: 30, repeatCategories: ['tops', 'bottoms'] };
 const plans = {
     '2026-11-01': [{ id: 'a', label: 'Class', itemIds: ['t1', 'b1', 's1'] }],
     '2026-11-05': [{ id: 'b', label: 'class', itemIds: ['t1', 'b2'] }],
@@ -36,13 +36,38 @@ check('the closest other times that activity was planned, ignoring the same day 
     assert.strictEqual(c.label, 'Class');
     assert.deepStrictEqual([...c.tracked], ['tops', 'bottoms']);
 });
-check('only the last N times are kept', () => {
-    const c = ctxFor({ prefs: { ...prefs, repeatLookBack: 1 } });
-    assert.deepStrictEqual(c.occurrences.map(o => o.dateKey), ['2026-11-05']);
-    assert.strictEqual(ctxFor({ prefs: { ...prefs, repeatLookBack: -2 } }).occurrences.length, 1, 'never fewer than one');
-    assert.strictEqual(ctxFor({ prefs: { ...prefs, repeatLookBack: 0 } }).occurrences.length, 2, 'an unset or zero look-back means the default of 3');
+check('only other times inside the day window count: 5 and 9 days away are in 14 days, only 5 is in 7, neither is in 3; the edge day is inside', () => {
+    const at = (d) => ctxFor({ prefs: { ...prefs, repeatDays: d } }).occurrences.map(o => o.dateKey);
+    assert.deepStrictEqual(at(14), ['2026-11-05', '2026-11-01']);
+    assert.deepStrictEqual(at(7), ['2026-11-05']);
+    assert.deepStrictEqual(at(3), []);
+    assert.deepStrictEqual(at(9), ['2026-11-05', '2026-11-01'], 'exactly 9 days away is still inside 9');
+    assert.deepStrictEqual(at(5), ['2026-11-05'], 'and exactly 5');
+    assert.deepStrictEqual(at(4), []);
+    const far = { '2026-09-01': [{ id: 'x', label: 'Class', itemIds: ['t1'] }] };
+    assert.strictEqual(R.repeatContext({ dateKey: '2026-11-10', label: 'Class', outfitsByDate: far, labelOf, prefs }).occurrences.length, 0, '70 days away is outside 30');
 });
-check('planning ahead counts too: a later day is a "last time" as well', () => {
+check('no piece is flagged outside the window and one is flagged inside it', () => {
+    const inside = ctxFor({ prefs: { ...prefs, repeatDays: 7 } }), outside = ctxFor({ prefs: { ...prefs, repeatDays: 3 } });
+    assert.strictEqual(R.itemRepeat(inside, 't1', 'tops').daysAway, -5);
+    assert.strictEqual(R.itemRepeat(outside, 't1', 'tops'), null);
+    assert.strictEqual(R.sameOutfitRepeat(outside, ['t1', 'b1'], category), null);
+});
+check('accounts that saved "look back N times" get days that keep their warnings: 1 to 7, 2 to 14, 3 and 4 to 30, 5 and 6 to 60', () => {
+    const days = (n) => R.repeatWindowDays({ repeatLookBack: n });
+    assert.deepStrictEqual([1, 2, 3, 4, 5, 6].map(days), [7, 14, 30, 30, 60, 60]);
+    assert.strictEqual(R.repeatWindowDays({}), 30, 'nothing saved: the old default of 3 times');
+    assert.strictEqual(R.repeatWindowDays({ repeatLookBack: 0 }), 30);
+    assert.strictEqual(R.repeatWindowDays({ repeatLookBack: 99 }), 60);
+    assert.strictEqual(R.repeatWindowDays({ repeatLookBack: 1, repeatDays: 14 }), 14, 'a chosen number of days wins over the old setting');
+    assert.strictEqual(R.repeatWindowDays({ repeatDays: 3 }), 3);
+    for (let n = 1; n <= 6; n++) assert(R.REPEAT_DAY_CHOICES.includes(days(n)), 'always one of the chips');
+    // what an old setting used to show still shows: a weekly activity's last 3 plans are about 3 weeks back, inside 30 days
+    const weekly = {}; [7, 14, 21].forEach((d, i) => { weekly['2026-10-' + String(31 - d + 10 - 10).padStart(2, '0')] = [{ id: 'w' + i, label: 'Class', itemIds: ['t1'] }]; });
+    const old3 = R.repeatContext({ dateKey: '2026-10-31', label: 'Class', outfitsByDate: weekly, labelOf, prefs: { repeatWarnings: true, repeatLookBack: 3, repeatCategories: ['tops'] } });
+    assert.strictEqual(old3.occurrences.length, 3);
+});
+check('planning ahead counts too: a later day is a repeat as well', () => {
     const c = ctxFor({ dateKey: '2026-10-28' });
     assert(c.occurrences.some(o => o.daysAway > 0));
 });
