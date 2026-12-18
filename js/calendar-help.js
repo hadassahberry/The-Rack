@@ -93,6 +93,36 @@ function formatClockText(text, timeFormat) {
     return String(h).padStart(2, '0') + ':' + m[2];
 }
 
+// The Jewish-calendar settings are five separate switches: the major holidays, candle-lighting, minor holidays and fasts, the
+// weekly Torah reading and the Hebrew date. There is no master switch. Older accounts saved ONE master switch
+// (hebrewCalendarEnabled) that turned all of them off together, so until a person touches one of the five (which saves
+// hebrewSplit) the old master still decides: master off = all five off, exactly as they had it.
+// Returns what each one currently is, and whether any Jewish-calendar data is needed at all (dataOn: holidays, candle times or
+// the Torah reading; the Hebrew date alone is worked out on the device and needs no data).
+function hebrewParts(prefs) {
+    const p = prefs || {};
+    if (p.hebrewSplit === true) {
+        const o = { holidays: p.hebrewHolidays !== false, candle: p.hebrewCandle !== false, minor: p.hebrewMinor !== false, parsha: p.hebrewParsha === true, date: p.showHebrewDate === true };
+        return { ...o, dataOn: o.holidays || o.candle || o.minor || o.parsha };
+    }
+    const master = p.hebrewCalendarEnabled !== false;
+    return {
+        holidays: master, candle: master && p.hebrewCandle !== false, minor: master && p.hebrewMinor !== false,
+        parsha: master && p.hebrewParsha === true, date: master && p.showHebrewDate === true, dataOn: master
+    };
+}
+
+// What to save when one of the five changes: all five as they will be (so none of them is left to an old master switch), the
+// marker that the master is retired, and hebrewCalendarEnabled kept in step (it still tells the rest of the app whether to
+// fetch and show the Jewish data).
+function hebrewPatch(prefs, changes) {
+    const next = { ...hebrewParts(prefs), ...changes };
+    return {
+        hebrewHolidays: next.holidays, hebrewCandle: next.candle, hebrewMinor: next.minor, hebrewParsha: next.parsha, showHebrewDate: next.date,
+        hebrewSplit: true, hebrewCalendarEnabled: next.holidays || next.candle || next.minor || next.parsha
+    };
+}
+
 // A day's Jewish-calendar data as the Settings let it show: candle-lighting, minor holidays and fasts, the weekly portion.
 // Returns a copy; the cached data itself is never changed.
 function filterHolidayInfo(info, prefs) {
@@ -101,9 +131,12 @@ function filterHolidayInfo(info, prefs) {
     const out = { ...info };
     if (p.hebrewCandle === false) out.candleLighting = null;
     else if (out.candleLighting) out.candleLighting = formatClockText(out.candleLighting, p.timeFormat);
-    if (p.hebrewMinor === false) out.holidays = (info.holidays || []).filter(h => !['minor', 'fast', 'modern'].includes(h.subcat));
+    if (p.hebrewMinor === false || p.hebrewHolidays === false) {
+        const isMinor = (h) => ['minor', 'fast', 'modern'].includes(h.subcat);
+        out.holidays = (info.holidays || []).filter(h => isMinor(h) ? p.hebrewMinor !== false : p.hebrewHolidays !== false);
+    }
     if (p.hebrewParsha !== true) delete out.parsha;
     return out;
 }
 
-if (typeof module !== 'undefined') module.exports = { deviceUses24Hour, deviceWeekStart, resolveTimeFormat, resolveWeekStart, hebrewDateText, explainHoliday, HOLIDAY_EXPLAINERS, CALENDAR_KEY_ROWS, formatClockText, filterHolidayInfo };
+if (typeof module !== 'undefined') module.exports = { deviceUses24Hour, deviceWeekStart, resolveTimeFormat, resolveWeekStart, hebrewDateText, explainHoliday, HOLIDAY_EXPLAINERS, CALENDAR_KEY_ROWS, formatClockText, filterHolidayInfo, hebrewParts, hebrewPatch };

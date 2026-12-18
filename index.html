@@ -495,7 +495,8 @@
             </div>
         </section>
 
-        <!-- Settings View -->
+        <!-- Settings View: every section is an open card. Two fixed columns on a wide screen (a card never changes column);
+             one stacked column on a phone, in the order the cards are written here. -->
         <section id="settings-view" class="view-section">
             <div class="settings-page">
                 <h2>Settings</h2>
@@ -504,15 +505,129 @@
                 <p id="settings-search-empty" class="settings-search-empty hidden" role="status"></p>
                 <p id="settings-save-status" class="save-status settings-save-status hidden" role="status" aria-live="polite"></p>
 
-                <div class="settings-card" id="help-card">
-                    <h3>How to use The Rack</h3>
-                    <button id="settings-help-btn" class="secondary-btn" type="button">Open help</button>
+                <div class="settings-cols">
+                <div class="settings-col" id="settings-col-a">
+                <div class="settings-card" id="appearance-card">
+                    <h3>Appearance</h3>
+                        <div class="setting-row chips-row s-item" data-keywords="dark mode light mode night day look">
+                            <span class="setting-text" id="lbl-pref-theme"><strong>Theme</strong></span>
+                            <div class="chip-group" id="pref-theme" role="radiogroup" aria-labelledby="lbl-pref-theme"><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="auto">Match my device</button><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="light">Light</button><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="dark">Dark</button></div>
+                        </div>
+                        <div class="setting-row chips-row s-item" data-keywords="accent">
+                            <span class="setting-text" id="lbl-pref-accent"><strong>Color</strong></span>
+                            <div class="chip-group" id="pref-accent" role="radiogroup" aria-labelledby="lbl-pref-accent"><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="burgundy">Burgundy</button><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="plum">Plum</button><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="teal">Teal</button><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="navy">Navy</button></div>
+                        </div>
+                        <div class="setting-row chips-row s-item" data-keywords="font bigger larger smaller zoom">
+                            <span class="setting-text" id="lbl-pref-textsize"><strong>Text size</strong></span>
+                            <div class="chip-group" id="pref-textsize" role="radiogroup" aria-labelledby="lbl-pref-textsize"><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="small">Small</button><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="default">Match my device</button><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="large">Large</button><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="xlarge">Larger</button></div>
+                        </div>
+                        <label class="setting-row s-item" for="pref-colorblind" data-keywords="color blind accessibility">
+                            <span class="setting-text"><strong>Colorblind-safe calendar</strong></span>
+                            <input type="checkbox" id="pref-colorblind" class="switch" role="switch">
+                        </label>
+                        <label class="setting-row s-item" for="pref-tips" data-keywords="tips hints explanations help messages">
+                            <span class="setting-text"><strong>Show tips and explanations</strong></span>
+                            <input type="checkbox" id="pref-tips" class="switch" role="switch">
+                        </label>
+                </div>
+
+                <div class="settings-card" id="planner-card">
+                    <h3>Planner</h3>
+                        <label class="setting-row s-item" for="pref-weather" data-keywords="temperature degrees celsius fahrenheit units forecast">
+                            <span class="setting-text"><strong>Weather forecast</strong></span>
+                            <input type="checkbox" id="pref-weather" class="switch" role="switch">
+                        </label>
+                        <div class="setting-row chips-row s-item" id="row-temp" data-keywords="degrees celsius fahrenheit units weather">
+                            <span class="setting-text" id="lbl-pref-temp"><strong>Temperature</strong><small id="temp-auto-hint"></small></span>
+                            <div class="chip-group" id="pref-temp" role="radiogroup" aria-labelledby="lbl-pref-temp"><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="auto">Automatic</button><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="F">&deg;F</button><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="C">&deg;C</button></div>
+                        </div>
+                        <label class="setting-row s-item" for="pref-photos" data-keywords="pictures images thumbnails">
+                            <span class="setting-text"><strong>Outfit photos</strong></span>
+                            <input type="checkbox" id="pref-photos" class="switch" role="switch">
+                        </label>
+                        <div class="setting-row chips-row s-item" data-keywords="clock am pm hour">
+                            <span class="setting-text" id="lbl-pref-timeformat"><strong>Time format</strong><small id="time-auto-hint"></small></span>
+                            <div class="chip-group" id="pref-timeformat" role="radiogroup" aria-labelledby="lbl-pref-timeformat"><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="auto">Automatic</button><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="12">12-hour</button><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="24">24-hour</button></div>
+                        </div>
+                        <div class="setting-row chips-row s-item" data-keywords="first day of the week calendar">
+                            <span class="setting-text" id="lbl-pref-weekstart"><strong>Week starts on</strong><small id="week-auto-hint"></small></span>
+                            <div class="chip-group" id="pref-weekstart" role="radiogroup" aria-labelledby="lbl-pref-weekstart"><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="auto">Automatic</button><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="sun">Sunday</button><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="mon">Monday</button></div>
+                        </div>
+                        <label class="setting-row s-item" for="past-worn-default" data-keywords="worn history">
+                            <span class="setting-text"><strong>Past days start as worn</strong></span>
+                            <input type="checkbox" id="past-worn-default" class="switch" role="switch">
+                        </label>
+                        <div class="setting-row chips-row s-item" data-keywords="default view start">
+                            <span class="setting-text" id="lbl-pref-planner-open"><strong>Planner opens in</strong></span>
+                            <div class="chip-group" id="pref-planner-open" role="radiogroup" aria-labelledby="lbl-pref-planner-open"><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="month">Month</button><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="2weeks">2 weeks</button><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="week">Week</button><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="last">Where I left off</button></div>
+                        </div>
+                    <div class="setting-block s-item" id="week-more" data-keywords="weekday routine activity usual each day">
+                        <strong>My week</strong>
+                        <p class="setting-hint">Type what you usually do each day, like Work or School. New outfits start with it.</p>
+                        <div class="setting-row"><label class="setting-text" for="pref-week-0"><strong>Sunday</strong></label><input type="text" id="pref-week-0" class="week-activity-input" data-dow="0" maxlength="40" placeholder="None"></div>
+                        <div class="setting-row"><label class="setting-text" for="pref-week-1"><strong>Monday</strong></label><input type="text" id="pref-week-1" class="week-activity-input" data-dow="1" maxlength="40" placeholder="None"></div>
+                        <div class="setting-row"><label class="setting-text" for="pref-week-2"><strong>Tuesday</strong></label><input type="text" id="pref-week-2" class="week-activity-input" data-dow="2" maxlength="40" placeholder="None"></div>
+                        <div class="setting-row"><label class="setting-text" for="pref-week-3"><strong>Wednesday</strong></label><input type="text" id="pref-week-3" class="week-activity-input" data-dow="3" maxlength="40" placeholder="None"></div>
+                        <div class="setting-row"><label class="setting-text" for="pref-week-4"><strong>Thursday</strong></label><input type="text" id="pref-week-4" class="week-activity-input" data-dow="4" maxlength="40" placeholder="None"></div>
+                        <div class="setting-row"><label class="setting-text" for="pref-week-5"><strong>Friday</strong></label><input type="text" id="pref-week-5" class="week-activity-input" data-dow="5" maxlength="40" placeholder="None"></div>
+                        <div class="setting-row"><label class="setting-text" for="pref-week-6"><strong>Saturday</strong></label><input type="text" id="pref-week-6" class="week-activity-input" data-dow="6" maxlength="40" placeholder="None"></div>
+                    </div>
+                </div>
+
+                <div class="settings-card" id="data-card">
+                    <h3>Your data</h3>
+                    <p class="setting-hint tip s-item" data-tip="data">A backup is one .json file. Restoring adds what is in it; nothing is replaced.</p>
+                    <div class="data-actions s-item" data-keywords="backup export download save copy restore import upload file json">
+                        <button id="export-data-btn" class="secondary-btn" type="button">Back up my data</button>
+                        <button id="import-data-btn" class="secondary-btn" type="button">Restore from backup…</button>
+                        <input type="file" id="import-data-input" accept=".json,application/json" class="hidden" aria-label="Choose a The Rack backup file to restore">
+                    </div>
+                    <div class="data-actions data-danger s-item" data-keywords="delete erase remove wipe reset empty clear data closet">
+                        <button id="clear-data-btn" class="danger-outline-btn" type="button">Clear my closet…</button>
+                    </div>
+                    <p id="data-status" class="setting-hint" role="status"></p>
+                </div>
+                </div>
+
+                <div class="settings-col" id="settings-col-b">
+                <div class="settings-card" id="suggest-card">
+                    <h3>Suggestions</h3>
+                        <div class="setting-row chips-row s-item" data-keywords="warm cold temperature feel">
+                            <span class="setting-text" id="lbl-pref-suggest-warmth"><strong>I run</strong></span>
+                            <div class="chip-group" id="pref-suggest-warmth" role="radiogroup" aria-labelledby="lbl-pref-suggest-warmth"><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="cold">Cold</button><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="normal">Normal</button><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="hot">Hot</button></div>
+                        </div>
+                        <div class="setting-row chips-row s-item" data-keywords="style dresses separates">
+                            <span class="setting-text" id="lbl-pref-suggest-style"><strong>I prefer</strong></span>
+                            <div class="chip-group" id="pref-suggest-style" role="radiogroup" aria-labelledby="lbl-pref-suggest-style"><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="either">Either</button><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="dresses">Dresses</button><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="separates">Separates</button></div>
+                        </div>
+                        <div class="setting-row chips-row s-item" data-keywords="favorites new variety">
+                            <span class="setting-text" id="lbl-pref-suggest-novelty"><strong>I like</strong></span>
+                            <div class="chip-group" id="pref-suggest-novelty" role="radiogroup" aria-labelledby="lbl-pref-suggest-novelty"><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="favorites">Favorites</button><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="balanced">A mix</button><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="new">Trying new</button></div>
+                        </div>
+                    <h4 class="setting-group" id="repeats-group">Repeats</h4>
+                        <div class="setting-row chips-row s-item" data-keywords="repeat wear again days rest suggestions">
+                            <span class="setting-text" id="lbl-pref-suggest-repeat"><strong>Rest each piece for</strong><small>Outfit ideas skip a piece worn this recently.</small></span>
+                            <div class="chip-group" id="pref-suggest-repeat" role="radiogroup" aria-labelledby="lbl-pref-suggest-repeat"><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="0">No rest</button><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="3">3 days</button><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="7">7 days</button><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="14">14 days</button><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="30">30 days</button></div>
+                        </div>
+                        <label class="setting-row s-item" for="pref-repeat" data-keywords="repeat warnings same twice">
+                            <span class="setting-text"><strong>Warn me about repeats</strong><small id="repeat-jewish-note">Flags a piece or outfit you already planned for the same activity.</small></span>
+                            <input type="checkbox" id="pref-repeat" class="switch" role="switch">
+                        </label>
+                        <div class="setting-row chips-row s-item" id="row-lookback" data-keywords="repeat warnings history how many">
+                            <span class="setting-text" id="lbl-pref-lookback"><strong>Look back</strong></span>
+                            <div class="chip-group" id="pref-lookback" role="radiogroup" aria-labelledby="lbl-pref-lookback"><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="1">Last time</button><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="2">Last 2 times</button><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="3">Last 3 times</button><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="4">Last 4 times</button><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="5">Last 5 times</button><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="6">Last 6 times</button></div>
+                        </div>
+                    <div class="setting-block s-item" id="row-categories" data-keywords="repeat warnings categories tops bottoms dresses shoes accessories coats">
+                        <strong>Warn about</strong>
+                        <small id="repeat-categories-hint"></small>
+                        <div id="repeat-categories" class="chip-checks"></div>
+                    </div>
                 </div>
 
                 <div class="settings-card" id="location-card">
                     <h3>Location</h3>
-                    <p id="location-hint" class="setting-hint"></p>
-                    <div class="location-search-row">
+                    <p id="location-hint" class="setting-hint s-item"></p>
+                    <div class="location-search-row s-item">
                         <div class="location-pill">
                             <input type="text" id="city-input" placeholder="City, e.g. Chicago or Jerusalem" aria-label="City" autocomplete="off" aria-describedby="city-help">
                         </div>
@@ -526,232 +641,65 @@
 
                 <div class="settings-card" id="calendars-card">
                     <h3>Calendars</h3>
-                    <p class="setting-hint tip" data-tip="calendars">Anything off is hidden.</p>
-                    <label class="setting-row" for="pref-hebrew">
-                        <span class="setting-text">
-                            <strong>Hebrew calendar</strong>
-                        </span>
-                        <input type="checkbox" id="pref-hebrew" class="switch" role="switch">
-                    </label>
-                    <label class="setting-row" for="pref-hebrew-date">
-                        <span class="setting-text">
-                            <strong>Show the Hebrew date</strong>
-                            <small id="hebrew-date-hint">Like 7 Tevet, on each day.</small>
-                        </span>
-                        <input type="checkbox" id="pref-hebrew-date" class="switch" role="switch">
-                    </label>
-                    <details class="setting-sub" id="hebrew-more">
-                        <summary>Hebrew calendar details</summary>
-                    <label class="setting-row" for="pref-hebrew-candle">
-                        <span class="setting-text"><strong>Candle-lighting times</strong></span>
-                        <input type="checkbox" id="pref-hebrew-candle" class="switch" role="switch">
-                    </label>
-                    <label class="setting-row" for="pref-hebrew-minor">
-                        <span class="setting-text"><strong>Minor holidays and fasts</strong></span>
-                        <input type="checkbox" id="pref-hebrew-minor" class="switch" role="switch">
-                    </label>
-                    <label class="setting-row" for="pref-hebrew-parsha">
-                        <span class="setting-text"><strong>Weekly Torah portion</strong></span>
-                        <input type="checkbox" id="pref-hebrew-parsha" class="switch" role="switch">
-                    </label>
-                    </details>
-                    <label class="setting-row" for="pref-public">
-                        <span class="setting-text">
-                            <strong>Public holidays</strong>
-                            <small id="public-hint">The days off in your country, based on your location.</small>
-                        </span>
-                        <input type="checkbox" id="pref-public" class="switch" role="switch">
-                    </label>
-                    <label class="setting-row" for="pref-christian">
-                        <span class="setting-text">
-                            <strong>Christian holidays</strong>
-                        </span>
-                        <input type="checkbox" id="pref-christian" class="switch" role="switch">
-                    </label>
-                    <details class="setting-sub" id="christian-more">
-                        <summary>Easter dates</summary>
-                        <div class="setting-row">
-                            <label class="setting-text" for="pref-christian-style"><small id="christian-style-hint"></small></label>
-                            <select id="pref-christian-style" class="filter-dropdown">
-                                <option value="western">Western</option>
-                                <option value="orthodox">Orthodox</option>
-                            </select>
-                        </div>
-                    </details>
-                    <label class="setting-row" for="pref-hijri">
-                        <span class="setting-text">
-                            <strong>Islamic (Hijri) calendar</strong>
-                            <small id="hijri-hint">Hijri date, Ramadan and Eid. Can differ by a day.</small>
-                        </span>
-                        <input type="checkbox" id="pref-hijri" class="switch" role="switch">
-                    </label>
-                </div>
-
-                <div class="settings-card">
-                    <h3>Planner</h3>
-                    <label class="setting-row" for="pref-weather">
-                        <span class="setting-text">
-                            <strong>Weather forecast</strong>
-                        </span>
-                        <input type="checkbox" id="pref-weather" class="switch" role="switch">
-                    </label>
-                    <div class="setting-row">
-                        <label class="setting-text" for="pref-temp">
-                            <strong>Temperature</strong>
+                    <h4 class="setting-group">Jewish calendar</h4>
+                        <label class="setting-row s-item" for="pref-hebrew-holidays" data-keywords="hebrew chag yom tov rosh hashanah pesach chanukah">
+                            <span class="setting-text"><strong>Jewish holidays</strong></span>
+                            <input type="checkbox" id="pref-hebrew-holidays" class="switch" role="switch">
                         </label>
-                        <select id="pref-temp" class="filter-dropdown">
-                            <option value="auto">Automatic</option>
-                            <option value="F">&deg;F</option>
-                            <option value="C">&deg;C</option>
-                        </select>
-                    </div>
-                    <label class="setting-row" for="pref-photos">
-                        <span class="setting-text">
-                            <strong>Outfit photos</strong>
-                        </span>
-                        <input type="checkbox" id="pref-photos" class="switch" role="switch">
-                    </label>
-                    <div class="setting-row">
-                        <label class="setting-text" for="pref-timeformat"><strong>Time</strong></label>
-                        <select id="pref-timeformat" class="filter-dropdown"><option value="auto">Automatic</option><option value="12">12-hour</option><option value="24">24-hour</option></select>
-                    </div>
-                    <div class="setting-row">
-                        <label class="setting-text" for="pref-weekstart">
-                            <strong>Week starts on</strong>
+                        <label class="setting-row s-item" for="pref-hebrew-candle" data-keywords="hebrew shabbos shabbat">
+                            <span class="setting-text"><strong>Candle-lighting times</strong></span>
+                            <input type="checkbox" id="pref-hebrew-candle" class="switch" role="switch">
                         </label>
-                        <select id="pref-weekstart" class="filter-dropdown">
-                            <option value="auto">Automatic</option>
-                            <option value="sun">Sunday</option>
-                            <option value="mon">Monday</option>
-                        </select>
-                    </div>
-                    <label class="setting-row" for="past-worn-default">
-                        <span class="setting-text"><strong>Past days start as worn</strong></span>
-                        <input type="checkbox" id="past-worn-default" class="switch" role="switch">
-                    </label>
-                    <div class="setting-row">
-                        <label class="setting-text" for="pref-planner-open"><strong>Planner opens in</strong></label>
-                        <select id="pref-planner-open" class="filter-dropdown"><option value="month">Month</option><option value="2weeks">2 weeks</option><option value="week">Week</option><option value="last">Where I left off</option></select>
-                    </div>
-                    <!-- One level deeper: a default activity for each weekday (js/settings-more.js). -->
-                    <details class="setting-sub" id="week-more">
-                        <summary>My week</summary>
-                        <p class="setting-hint tip" data-tip="week">A new outfit on that weekday starts with this activity.</p>
-                        <div class="setting-row"><label class="setting-text" for="pref-week-0"><strong>Sunday</strong></label><input type="text" id="pref-week-0" class="week-activity-input" data-dow="0" maxlength="40" placeholder="None"></div>
-                        <div class="setting-row"><label class="setting-text" for="pref-week-1"><strong>Monday</strong></label><input type="text" id="pref-week-1" class="week-activity-input" data-dow="1" maxlength="40" placeholder="None"></div>
-                        <div class="setting-row"><label class="setting-text" for="pref-week-2"><strong>Tuesday</strong></label><input type="text" id="pref-week-2" class="week-activity-input" data-dow="2" maxlength="40" placeholder="None"></div>
-                        <div class="setting-row"><label class="setting-text" for="pref-week-3"><strong>Wednesday</strong></label><input type="text" id="pref-week-3" class="week-activity-input" data-dow="3" maxlength="40" placeholder="None"></div>
-                        <div class="setting-row"><label class="setting-text" for="pref-week-4"><strong>Thursday</strong></label><input type="text" id="pref-week-4" class="week-activity-input" data-dow="4" maxlength="40" placeholder="None"></div>
-                        <div class="setting-row"><label class="setting-text" for="pref-week-5"><strong>Friday</strong></label><input type="text" id="pref-week-5" class="week-activity-input" data-dow="5" maxlength="40" placeholder="None"></div>
-                        <div class="setting-row"><label class="setting-text" for="pref-week-6"><strong>Saturday</strong></label><input type="text" id="pref-week-6" class="week-activity-input" data-dow="6" maxlength="40" placeholder="None"></div>
-                    </details>
-                </div>
-
-                <div class="settings-card" id="appearance-card">
-                    <h3>Appearance</h3>
-                    <div class="setting-row">
-                        <label class="setting-text" for="pref-theme"><strong>Theme</strong></label>
-                        <select id="pref-theme" class="filter-dropdown"><option value="auto">Match my device</option><option value="light">Light</option><option value="dark">Dark</option></select>
-                    </div>
-                    <div class="setting-row">
-                        <label class="setting-text" for="pref-accent"><strong>Color</strong></label>
-                        <select id="pref-accent" class="filter-dropdown"><option value="burgundy">Burgundy</option><option value="plum">Plum</option><option value="teal">Teal</option><option value="navy">Navy</option></select>
-                    </div>
-                    <div class="setting-row">
-                        <label class="setting-text" for="pref-textsize"><strong>Text size</strong></label>
-                        <select id="pref-textsize" class="filter-dropdown"><option value="small">Small</option><option value="default">Match my device</option><option value="large">Large</option><option value="xlarge">Larger</option></select>
-                    </div>
-                    <label class="setting-row" for="pref-colorblind">
-                        <span class="setting-text"><strong>Colorblind-safe calendar</strong></span>
-                        <input type="checkbox" id="pref-colorblind" class="switch" role="switch">
-                    </label>
-                    <label class="setting-row" for="pref-tips">
-                        <span class="setting-text"><strong>Show tips and explanations</strong></span>
-                        <input type="checkbox" id="pref-tips" class="switch" role="switch">
-                    </label>
-                </div>
-
-                <div class="settings-card collapsed" id="suggest-card">
-                    <h3>Suggestions</h3>
-                    <div class="setting-row">
-                        <label class="setting-text" for="pref-suggest-repeat"><strong>Rest worn pieces for</strong></label>
-                        <select id="pref-suggest-repeat" class="filter-dropdown"><option value="0">No rest</option><option value="3">3 days</option><option value="7">7 days</option><option value="14">14 days</option><option value="30">30 days</option></select>
-                    </div>
-                    <div class="setting-row">
-                        <label class="setting-text" for="pref-suggest-warmth"><strong>I run</strong></label>
-                        <select id="pref-suggest-warmth" class="filter-dropdown"><option value="cold">Cold</option><option value="normal">Normal</option><option value="hot">Hot</option></select>
-                    </div>
-                    <div class="setting-row">
-                        <label class="setting-text" for="pref-suggest-style"><strong>I prefer</strong></label>
-                        <select id="pref-suggest-style" class="filter-dropdown"><option value="either">Either</option><option value="dresses">Dresses</option><option value="separates">Separates</option></select>
-                    </div>
-                    <div class="setting-row">
-                        <label class="setting-text" for="pref-suggest-novelty"><strong>I like</strong></label>
-                        <select id="pref-suggest-novelty" class="filter-dropdown"><option value="favorites">Favorites</option><option value="balanced">A mix</option><option value="new">Trying new</option></select>
-                    </div>
-                </div>
-
-                <div class="settings-card" id="repeat-card">
-                    <h3>Repeat warnings</h3>
-                    <label class="setting-row" for="pref-repeat">
-                        <span class="setting-text">
-                            <strong>Warn me about repeats</strong>
-                            <small id="repeat-jewish-note"></small>
-                        </span>
-                        <input type="checkbox" id="pref-repeat" class="switch" role="switch">
-                    </label>
-                    <details class="setting-sub" id="repeat-more">
-                        <summary>Repeat details</summary>
-                        <div class="setting-row">
-                            <label class="setting-text" for="pref-lookback"><strong>Look back</strong></label>
-                            <select id="pref-lookback" class="filter-dropdown">
-                                <option value="1">Last time</option>
-                                <option value="2">Last 2 times</option>
-                                <option value="3">Last 3 times</option>
-                                <option value="4">Last 4 times</option>
-                                <option value="5">Last 5 times</option>
-                                <option value="6">Last 6 times</option>
-                            </select>
+                        <label class="setting-row s-item" for="pref-hebrew-minor" data-keywords="hebrew fast days">
+                            <span class="setting-text"><strong>Minor holidays and fasts</strong></span>
+                            <input type="checkbox" id="pref-hebrew-minor" class="switch" role="switch">
+                        </label>
+                        <label class="setting-row s-item" for="pref-hebrew-parsha" data-keywords="hebrew parsha weekly portion">
+                            <span class="setting-text"><strong>Torah reading</strong></span>
+                            <input type="checkbox" id="pref-hebrew-parsha" class="switch" role="switch">
+                        </label>
+                        <label class="setting-row s-item" for="pref-hebrew-date" data-keywords="hebrew calendar tevet">
+                            <span class="setting-text"><strong>Show the Hebrew date</strong><small>Like 7 Tevet, on each day.</small></span>
+                            <input type="checkbox" id="pref-hebrew-date" class="switch" role="switch">
+                        </label>
+                    <h4 class="setting-group">Other calendars</h4>
+                        <label class="setting-row s-item" for="pref-public" data-keywords="days off bank holidays country">
+                            <span class="setting-text"><strong>Public holidays</strong><small id="public-hint">The days off in your country, based on your location.</small></span>
+                            <input type="checkbox" id="pref-public" class="switch" role="switch">
+                        </label>
+                        <label class="setting-row s-item" for="pref-christian" data-keywords="easter christmas orthodox western">
+                            <span class="setting-text"><strong>Christian holidays</strong></span>
+                            <input type="checkbox" id="pref-christian" class="switch" role="switch">
+                        </label>
+                        <div class="setting-row chips-row s-item" id="row-christian-style" data-keywords="christian easter orthodox western">
+                            <span class="setting-text" id="lbl-pref-christian-style"><strong>Easter dates</strong></span>
+                            <div class="chip-group" id="pref-christian-style" role="radiogroup" aria-labelledby="lbl-pref-christian-style"><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="western">Western</button><button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-value="orthodox">Orthodox</button></div>
                         </div>
-                        <div class="setting-block">
-                            <strong>Warn about</strong>
-                            <small id="repeat-categories-hint"></small>
-                            <div id="repeat-categories" class="chip-checks"></div>
-                        </div>
-                    </details>
+                        <label class="setting-row s-item" id="row-hijri" for="pref-hijri" data-keywords="muslim ramadan eid">
+                            <span class="setting-text"><strong>Islamic (Hijri) calendar</strong><small id="hijri-hint">Hijri date, Ramadan and Eid. Can differ by a day.</small></span>
+                            <input type="checkbox" id="pref-hijri" class="switch" role="switch">
+                        </label>
                 </div>
 
-                <div class="settings-card">
-                    <h3>Your data</h3>
-                    <p class="setting-hint tip" data-tip="data">Export is one .json file. Import adds; nothing is replaced.</p>
-                    <div class="data-actions">
-                        <button id="export-data-btn" class="secondary-btn" type="button">Export everything (.json)</button>
-                        <button id="import-data-btn" class="secondary-btn" type="button">Import from a file…</button>
-                        <input type="file" id="import-data-input" accept=".json,application/json" class="hidden" aria-label="Choose an exported The Rack file to import">
-                    </div>
-                    <div class="data-actions data-danger">
-                        <button id="clear-data-btn" class="danger-outline-btn" type="button">Clear my closet…</button>
-                    </div>
-                    <p id="data-status" class="setting-hint" role="status"></p>
-                </div>
-
-                <div class="settings-card">
+                <div class="settings-card" id="account-card" data-keywords="sign out log out logout account email delete account profile">
                     <h3>Account</h3>
-                    <div id="account-menu" class="account-menu hidden">
+                    <div id="account-menu" class="account-menu s-item hidden" data-keywords="sign out log out logout">
                         <span id="account-email" class="account-email"></span>
                         <button id="sign-out-btn" class="secondary-btn" type="button">Sign out</button>
                     </div>
-                    <div class="data-actions data-danger"><button id="delete-account-btn" class="danger-outline-btn" type="button">Delete account…</button></div>
+                    <div class="data-actions data-danger s-item" data-keywords="delete close remove account"><button id="delete-account-btn" class="danger-outline-btn" type="button">Delete account…</button></div>
                 </div>
 
-                <div class="settings-card">
+                <div class="settings-card" id="about-card">
                     <h3>About</h3>
-                    <p class="setting-links">
+                    <p class="setting-links s-item">
                         <a href="privacy.html">Privacy Policy</a>
                         <span aria-hidden="true">&middot;</span>
                         <a href="delete-account.html">How to delete your account</a>
                     </p>
                     <p id="app-credits" class="app-credits"></p>
+                </div>
+                </div>
                 </div>
             </div>
         </section>
@@ -764,7 +712,7 @@
         <div class="modal-content">
             <h3 id="clear-data-title">Clear your closet?</h3>
             <p id="clear-data-summary" class="delete-warning"></p>
-            <p class="delete-note">This can't be undone. Export first for a backup.</p>
+            <p class="delete-note">This can't be undone. Back up your data first.</p>
             <div id="clear-data-error" class="auth-error hidden"></div>
             <div class="modal-actions">
                 <button id="clear-data-confirm-btn" class="danger-btn" type="button">Clear everything</button>

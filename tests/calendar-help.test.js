@@ -25,7 +25,8 @@ check('the page has the key, the Hebrew date switch (off by default) and the vis
     assert(/id="calendar-key"/.test(html) && /id="pref-hebrew-date"/.test(html) && /id="city-suggest-list"/.test(html));
     assert(/showHebrewDate: false/.test(read('js/state.js')));
     assert(/formatTemp\(weather\.high, true\)/.test(cal), 'the grid says °F or °C');
-    assert(/\$\('pref-hebrew-date'\)\.disabled = !hebrew/.test(settings));
+    assert(/hebrewPatch\(Store\.getPrefs\(\), \{ \[part\]: e\.target\.checked \}\)/.test(settings), 'the Hebrew date is its own switch, not a part of a master switch');
+    assert(!/id="pref-hebrew"/.test(html), 'no master Hebrew calendar switch');
     assert(/10000\)/.test(settings), 'an error line clears itself');
 });
 

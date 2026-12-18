@@ -87,9 +87,9 @@ check('the calendar says which unit, which calendars and which city its numbers 
 
 // ================= 6. settings and trips =================
 check('settings: a Save city button, suggestions, and the greyed-out Easter choice explains itself', () => {
-    for (const id of ['city-search-btn', 'city-suggest-list', 'city-help', 'christian-style-hint']) assert(idsInPage.has(id), id);
+    for (const id of ['city-search-btn', 'city-suggest-list', 'city-help', 'row-christian-style']) assert(idsInPage.has(id), id);
     const settings = read('js/settings.js');
-    assert(/Turn on Christian holidays above/.test(settings));
+    assert(/show\('row-christian-style', on\('pref-christian'\)\)/.test(settings), 'Easter dates stay hidden until Christian holidays are on');
     assert(/Location\.suggestCities\(q\)/.test(settings));
     assert(/async suggestCities\(/.test(read('js/geolocation.js')));
 });

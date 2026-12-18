@@ -147,7 +147,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const fileName = `the-rack-export-${isoDateKey(new Date())}.json`;
             const json = JSON.stringify(data, null, 2);
             if (RackNative.isNative()) {                   // Android app: the share sheet, since link downloads don't work there
-                if (!await RackNative.shareTextFile(fileName, json)) { setDataStatus('Export cancelled.'); return; }
+                if (!await RackNative.shareTextFile(fileName, json)) { setDataStatus('Backup cancelled.'); return; }
             } else {
                 const blob = new Blob([json], { type: 'application/json' });
                 const url = URL.createObjectURL(blob);
@@ -159,7 +159,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 link.remove();
                 setTimeout(() => URL.revokeObjectURL(url), 10000);
             }
-            setDataStatus(`${RackNative.isNative() ? 'Exported' : 'Downloaded'} ${plural(data.closet.length, 'item')}, ${plural(Object.keys(data.schedule).length, 'planned day')}, ${plural(data.savedOutfits.length, 'saved outfit')} and ${plural(data.trips.length, 'trip')}.`);
+            setDataStatus(`${RackNative.isNative() ? 'Backed up' : 'Downloaded a backup of'} ${plural(data.closet.length, 'item')}, ${plural(Object.keys(data.schedule).length, 'planned day')}, ${plural(data.savedOutfits.length, 'saved outfit')} and ${plural(data.trips.length, 'trip')}.`);
         } catch (err) {
             console.error(err);
             setDataStatus('Couldn\'t prepare the download. Please try again.', true);
@@ -175,7 +175,7 @@ document.addEventListener('DOMContentLoaded', () => {
         setDataStatus('Reading the file…');
         try {
             let data;
-            try { data = JSON.parse(await file.text()); } catch (err) { setDataStatus('That file isn’t a readable export. Choose a .json file made by “Export everything”.', true); return; }
+            try { data = JSON.parse(await file.text()); } catch (err) { setDataStatus('That file isn’t a readable backup. Choose a .json file made by “Back up my data”.', true); return; }
             const current = { closet: await Store.getCloset(), savedOutfits: await Store.getSavedOutfits(), schedule: await Store.getScheduleDetail(), trips: await Store.getTrips() };
             const plan = planImport(data, current);
             if (!plan.ok) { setDataStatus(plan.error, true); return; }

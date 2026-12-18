@@ -2545,16 +2545,8 @@ body.tips-off #settings-view .setting-text small { display: none; }
 /* ---------- Settings: search, folding sections, sub-sections ---------- */
 .settings-search { width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; font: inherit; background: var(--surface); color: var(--text-main); }
 .settings-card h3 { font-size: 0.95rem; color: var(--primary); margin-bottom: 0; }
-.card-toggle { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: flex; justify-content: space-between; align-items: center; min-height: 44px; font-weight: 700; }
-.card-toggle::after { content: '▾'; font-size: 0.9rem; transition: transform 0.15s; }
-.settings-card.collapsed .card-toggle::after { transform: rotate(-90deg); }
-.card-toggle:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; border-radius: 6px; }
-.settings-card .card-toggle + * { margin-top: 0; }
 .settings-card h3 { margin-bottom: 6px; }
-.settings-card.collapsed > :not(h3) { display: none !important; }
-.settings-card.search-hidden, .search-hidden { display: none !important; }
-.setting-sub { margin: 4px 0 8px 12px; border-left: 3px solid var(--border); padding-left: 12px; }
-.setting-sub summary { cursor: pointer; font-weight: 600; color: var(--primary); min-height: 40px; display: flex; align-items: center; }
+.settings-card.search-hidden, .search-hidden, .dep-hidden { display: none !important; }
 .week-activity-input { max-width: 170px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; font: inherit; background: var(--surface); color: var(--text-main); }
 
 /* ---------- Planner "View" options ---------- */
@@ -2607,9 +2599,6 @@ html.colorblind .month-cell.in-trip .cell-trip { font-weight: 700; }
 
 /* Wide screens: Settings uses two columns instead of one narrow strip, and Wear stats lists sit side by side. */
 @media (min-width: 1000px) {
-    .settings-page { max-width: none; display: block; column-count: 2; column-gap: 20px; }
-    .settings-page > * { break-inside: avoid; margin-bottom: 16px; }
-    .settings-page > h2, .settings-page > .settings-search, .settings-page > .save-status { column-span: all; }
     #analytics-view.active { max-width: none; }
 }
 .help-search { width: 100%; box-sizing: border-box; margin: 10px 0 0; padding: 10px 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text-main); font: inherit; }
@@ -2843,4 +2832,60 @@ html[data-theme="dark"] .brand-logo { filter: brightness(0) invert(0.9) sepia(0.
 /* Phone, Week and 2-week lists: each day is a full-width row, so an outfit's pieces sit side by side (wrapping) instead of one narrow column. */
 @media (max-width: 640px) {
     .month-grid.view-week .cell-photos, .month-grid.view-2weeks .cell-photos { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; align-items: flex-start; }
+}
+
+
+/* ---------- Settings: open cards, chips, On/Off switches, two fixed columns ---------- */
+/* Phone: one column in the order the cards are written, however they are grouped in the markup (the two column wrappers
+   disappear and the cards are ordered directly). Wide screen: two columns, and every card stays in ITS column. */
+.settings-cols { display: flex; flex-direction: column; gap: 16px; }
+.settings-col { display: contents; }
+#appearance-card { order: 1; } #suggest-card { order: 2; } #planner-card { order: 3; } #location-card { order: 4; }
+#calendars-card { order: 5; } #data-card { order: 6; } #account-card { order: 7; } #about-card { order: 8; }
+@media (min-width: 1000px) {
+    .settings-page { max-width: none; }
+    .settings-cols { flex-direction: row; align-items: flex-start; gap: 20px; }
+    .settings-col { display: flex; flex-direction: column; gap: 16px; flex: 1 1 0; min-width: 0; }
+    .settings-col > .settings-card { order: 0; }
+}
+.setting-group { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); margin: 16px 0 2px; padding-top: 12px; border-top: 1px solid var(--border); }
+.setting-group:first-of-type { margin-top: 8px; }
+h3 + .setting-group { border-top: 0; padding-top: 0; margin-top: 8px; }
+
+/* A setting with a few choices: its name above a row of chips. The chosen chip is filled AND carries a check mark. */
+.setting-row.chips-row { flex-direction: column; align-items: flex-start; gap: 8px; cursor: default; }
+.chip-group { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+    font: inherit; font-size: 0.88rem; font-weight: 500; cursor: pointer; min-height: 40px;
+    padding: 6px 14px; border: 1px solid var(--border); border-radius: 20px; background: var(--card-bg); color: var(--text-main);
+}
+.chip[aria-checked="true"] { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 700; }
+.chip[aria-checked="true"]::before { content: '✓\00a0'; }
+.chip:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+@media (hover: hover) {
+    .chip[aria-checked="false"]:hover { border-color: var(--primary); color: var(--primary); }
+    .chip[aria-checked="true"]:hover { background: var(--primary-hover); }
+}
+#pref-accent .chip::after { content: ''; display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-left: 7px; vertical-align: -1px; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--border); background: var(--dot); }
+#pref-accent .chip[data-value="burgundy"] { --dot: #7d2a44; } #pref-accent .chip[data-value="plum"] { --dot: #5e3a8c; }
+#pref-accent .chip[data-value="teal"] { --dot: #1b6a72; } #pref-accent .chip[data-value="navy"] { --dot: #23466f; }
+
+/* The On/Off switch says On or Off in words, so it never depends on color alone. */
+input.switch { width: 62px; height: 30px; border-radius: 15px; }
+input.switch::before {
+    content: 'Off'; position: absolute; right: 9px; top: 0; line-height: 30px; font-size: 0.72rem; font-weight: 700; color: var(--text-main);
+}
+input.switch:checked::before { content: 'On'; right: auto; left: 11px; color: #fff; }
+input.switch::after { top: 4px; left: 4px; }
+input.switch:checked::after { transform: translateX(32px); }
+html[data-theme="dark"] input.switch:not(:checked)::before { color: #fff; }
+.settings-card .setting-text small { max-width: 52ch; }
+.settings-card .setting-block > .setting-hint { margin: 2px 0 6px; }
+
+.chip-check input:checked + span::before { content: '✓\00a0'; }
+/* My week: seven short rows would make the Planner card very tall, so on a wide screen they sit in two columns. */
+@media (min-width: 1000px) {
+    #week-more { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; }
+    #week-more > strong, #week-more > .setting-hint { grid-column: 1 / -1; }
+    #week-more > .setting-row + .setting-row { border-top: 0; }
 }

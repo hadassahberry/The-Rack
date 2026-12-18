@@ -9,7 +9,7 @@ check('the supported views are exactly the three the calendar already has', () =
     const html = read('index.html');
     const buttons = [...html.matchAll(/data-view="([^"]+)"/g)].map(m => m[1]);
     assert.deepStrictEqual(buttons, V.CALENDAR_VIEWS, 'the calendar buttons');
-    const options = [...html.slice(html.indexOf('id="pref-planner-open"')).split('</select>')[0].matchAll(/<option value="([^"]+)"/g)].map(m => m[1]);
+    const options = [...html.slice(html.indexOf('id="pref-planner-open"')).split('</div>')[0].matchAll(/data-value="([^"]+)"/g)].map(m => m[1]);
     assert.deepStrictEqual(options.filter(o => o !== 'last').sort(), [...V.CALENDAR_VIEWS].sort(), 'the Settings choices (plus "where I left off")');
     assert(!html.includes('id="pref-calview"'), 'one control, not two');
 });

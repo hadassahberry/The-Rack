@@ -1,4 +1,4 @@
-// "Import" (Settings, Your data): reads a file made by "Export everything" and works out what it would ADD. Nothing already in the
+// "Import" (Settings, Your data): reads a file made by "Back up my data" and works out what it would ADD. Nothing already in the
 // account is replaced or deleted: a piece, saved outfit or trip whose id is already there is skipped, and planned days only gain
 // outfits they don't have yet. Pure: no page, no database (tests/data-import.test.js).
 
@@ -8,7 +8,7 @@ const IMPORT_APP_NAME = 'The Rack';
 // Returns { ok: false, error } or { ok: true, closet, savedOutfits, days: { date: [full list for that day] }, trips, counts }.
 function planImport(data, current) {
     if (!data || typeof data !== 'object' || Array.isArray(data) || data.app !== IMPORT_APP_NAME) {
-        return { ok: false, error: 'That doesn’t look like a file made by “Export everything” in The Rack.' };
+        return { ok: false, error: 'That doesn’t look like a backup file made by “Back up my data” in The Rack.' };
     }
     const list = (v) => (Array.isArray(v) ? v : []);
     const haveItems = new Set(list(current && current.closet).map(i => i.id));

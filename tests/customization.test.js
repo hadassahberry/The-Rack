@@ -159,7 +159,7 @@ check('defaults come from the device; a saved choice always wins', () => {
     assert.strictEqual(resolveAppearance({}, false).text, 'default', 'text size follows the device unless overridden');
     assert.strictEqual(resolveAppearance({ textSize: 'large' }).text, 'large');
     const html = read('index.html');
-    assert(/<select id="pref-textsize"[^>]*>.*value="xlarge"/.test(html), 'the text size override stays');
+    assert(/id="pref-textsize"[^>]*>.*data-value="xlarge"/.test(html), 'the text size override stays');
     assert(!/data-density/.test(html) && !/density-/.test(read('js/closet.js')), 'no card size choice in the Closet');
 });
 done();

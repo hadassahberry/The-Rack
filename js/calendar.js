@@ -677,7 +677,7 @@ function renderCalendarGrid() {
             });
             topRow.after(box);
         }
-        if (prefs.hebrewCalendarEnabled && prefs.showHebrewDate && typeof hebrewDateText === 'function') {
+        if (hebrewParts(prefs).date && typeof hebrewDateText === 'function') {
             const hd = hebrewDateText(cellDate);
             if (hd) {
                 const heb = document.createElement('span');
@@ -1664,7 +1664,7 @@ function renderPlanningPanel() {
         extra.notes.map(n => n.text).join(' · '),
         formatHijri(extra.hijri, 'full')
     ].filter(Boolean).join('\n');          // one line per calendar
-    const hebrewLine = prefs.hebrewCalendarEnabled && prefs.showHebrewDate && typeof hebrewDateText === 'function' ? hebrewDateText(selectedDate, { withYear: true }) : '';
+    const hebrewLine = hebrewParts(prefs).date && typeof hebrewDateText === 'function' ? hebrewDateText(selectedDate, { withYear: true }) : '';
     const parshaLine = holidayInfo && holidayInfo.parsha ? `Parsha: ${holidayInfo.parsha}` : '';
     holidayLine.textContent = [hebrewLine ? `Hebrew date: ${hebrewLine}` : '', parshaLine, holidayText].filter(Boolean).join('\n');
     holidayLine.classList.toggle('hidden', !holidayLine.textContent);

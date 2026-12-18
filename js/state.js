@@ -246,7 +246,7 @@ const Store = {
     // deliberately NOT in here — it stays on the device.
     PREF_DEFAULTS: {
         weatherEnabled: true,
-        hebrewCalendarEnabled: true,
+        hebrewCalendarEnabled: true, // kept in step with the five Jewish-calendar switches below (js/calendar-help.js hebrewParts): on when any of holidays, candle times, minor holidays or the Torah reading is
         // The other optional calendars (js/calendars.js) all start switched off.
         publicHolidays: false,
         christianHolidays: false,
@@ -258,7 +258,7 @@ const Store = {
         textSize: 'default',         // 'small' | 'default' | 'large' | 'xlarge'
         colorblind: false,           // colorblind-safe palette, with a mark as well as a color for each kind of day
         timeFormat: 'auto',          // candle-lighting times: 'auto' (from the device's language and region) | '12' | '24'
-        plannerOpenIn: 'default',    // 'default' (the default calendar view) | 'last' (where it was left off)
+        plannerOpenIn: 'last',       // 'last' (where it was left off: the default) | 'default' (always the chosen default calendar view). A saved choice always wins.
         // Suggestions (js/outfit-suggest.js suggestProfile)
         suggestRepeatDays: 7, suggestWarmth: 'normal', suggestStyle: 'either', suggestNovelty: 'balanced',
         packingStaples: [],          // [{ name, qty }] things to pack on every trip, offered as one-tap chips in Trips
@@ -266,7 +266,7 @@ const Store = {
         quickSetupDone: false,       // the three quick questions at first run were answered or skipped
         weekdayOffered: [],          // weekdays already offered a learned default (asked once each)
         weekdayActivities: {},       // { 0..6: 'Work' }: the activity a new outfit starts with on that weekday
-        hebrewCandle: true, hebrewParsha: false, hebrewMinor: true,       // the parts of the Hebrew calendar that show
+        hebrewCandle: true, hebrewParsha: false, hebrewMinor: true, hebrewHolidays: true,       // the parts of the Hebrew calendar that show (each its own switch; hebrewSplit is saved once any of them has been touched)
         showTips: true,              // the master switch for tips and explanations (js/tips.js)
         showHebrewDate: false,       // the Hebrew date (7 Tevet) on each day, when the Hebrew calendar is on
         tempUnit: 'auto',      // 'auto' (by location) | 'F' | 'C'

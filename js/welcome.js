@@ -101,8 +101,6 @@ const Welcome = (function () {
         closeOnBackdrop($('welcome-modal'), dismiss);
         $('help-close-btn').addEventListener('click', closeHelp);
         closeOnBackdrop($('help-modal'), closeHelp);
-        const settingsBtn = $('settings-help-btn');
-        if (settingsBtn) settingsBtn.addEventListener('click', openHelp);
         document.addEventListener('keydown', (e) => {
             if (e.key !== 'Escape') return;
             if (!$('welcome-modal').classList.contains('hidden') && ModalDialogs.isOpen($('welcome-modal'))) dismiss();

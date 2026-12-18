@@ -1,5 +1,38 @@
-// The Settings page: location, weather on/off, Hebrew calendar on/off, account.
+// The Settings page: location, weather on/off, the Jewish calendar switches, account.
 // js/app.js applies changes (fetching or dropping data); this file is the UI.
+
+// A setting with a few choices is a row of chips (a radio group), never a dropdown. Each group is a <div class="chip-group"> that
+// behaves like the <select> it replaces: it has a .value to read and set, and sends "change" (bubbling) when a chip is chosen, so
+// the code that reads and saves the settings is the same as before. The chosen chip is marked with a check as well as its color;
+// the arrow keys move between chips (and choose, as a radio group does) and only the chosen chip is in the tab order.
+function setUpChipGroup(group) {
+    const chipsOf = () => [...group.querySelectorAll('.chip')];
+    let current = '';
+    const show = () => {
+        const all = chipsOf();
+        const hit = all.find(c => c.dataset.value === current);
+        all.forEach(c => { const on = c === hit; c.setAttribute('aria-checked', String(on)); c.tabIndex = on || (!hit && c === all[0]) ? 0 : -1; });
+    };
+    Object.defineProperty(group, 'value', { get: () => current, set: (v) => { current = String(v); show(); } });
+    const choose = (chip) => {
+        if (chip.dataset.value === current) return;
+        group.value = chip.dataset.value;
+        group.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    group.addEventListener('click', (e) => { const chip = e.target.closest('.chip'); if (chip && group.contains(chip)) choose(chip); });
+    group.addEventListener('keydown', (e) => {
+        const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+        if (!step) return;
+        const all = chipsOf(), at = all.indexOf(document.activeElement);
+        if (at < 0) return;
+        e.preventDefault();
+        const next = all[(at + step + all.length) % all.length];
+        next.focus();
+        choose(next);
+    });
+    show();
+}
+if (typeof document !== 'undefined') document.querySelectorAll('.chip-group').forEach(setUpChipGroup);
 function setLocationField(location) {
     const input = document.getElementById('city-input');
     if (input) input.value = formatLocationLabel(location);
@@ -29,7 +62,6 @@ function renderCredits(prefs) {
 function syncSettingsUI(prefs) {
     const $ = (id) => document.getElementById(id);
     $('pref-weather').checked = prefs.weatherEnabled;
-    $('pref-hebrew').checked = prefs.hebrewCalendarEnabled;
     $('pref-temp').value = prefs.tempUnit;
     $('pref-weekstart').value = prefs.weekStart;
     $('pref-photos').checked = prefs.showOutfitPhotos;
@@ -42,22 +74,17 @@ function syncSettingsUI(prefs) {
     $('pref-tips').checked = prefs.showTips !== false;
     if (typeof syncMoreSettings === 'function') syncMoreSettings(prefs);
     if (typeof Tips !== 'undefined' && Tips.applyMaster) Tips.applyMaster();
-    $('pref-hebrew-date').checked = prefs.showHebrewDate === true;
     const country = publicHolidayCountry(Location.get());
     $('public-hint').textContent = country
         ? `Days off for ${countryName(country)}.`
         : 'Set your location first.';
-    if (!hijriSupported()) {
-        $('pref-hijri').disabled = true;
-        $('hijri-hint').textContent = 'This browser can\'t show the Hijri calendar. Try updating it.';
-    }
+    // Say what "Automatic" currently means for the chosen location.
+    $('temp-auto-hint').textContent = `Automatic is ${usesFahrenheit(Location.get()) ? '°F' : '°C'} where you are.`;
 
-    // Say what "Automatic" currently means for the chosen location; units only matter with the weather on.
-    $('pref-temp').options[0].textContent = `Automatic (${usesFahrenheit(Location.get()) ? '°F' : '°C'} here)`;
-
-    // Nothing Jewish is mentioned unless the Hebrew calendar is on.
+    // Nothing Jewish is mentioned unless the Jewish calendar is on.
     $('repeat-jewish-note').textContent = prefs.hebrewCalendarEnabled
-        ? 'Shabbos and Yom Tov count as activities.' : '';
+        ? 'Flags a piece or outfit you already planned for the same activity. Shabbos and Yom Tov count as activities.'
+        : 'Flags a piece or outfit you already planned for the same activity.';
 
     // Repeat warnings: the details only matter while the switch is on.
     $('pref-repeat').checked = prefs.repeatWarnings;
@@ -67,48 +94,31 @@ function syncSettingsUI(prefs) {
     renderCredits(prefs);
 }
 
-// Which controls depend on which switch. Worked out from the switches as they are on screen right now, every time a
-// switch changes or the page is drawn, so a dropdown is never left disabled after its switch is turned back on.
+// Which controls depend on which switch. A control that only matters while its switch is on is HIDDEN until then (never shown
+// greyed out with a sentence explaining why). Worked out from the switches as they are on screen right now, every time a switch
+// changes or the page is drawn.
 function refreshDependentSettings() {
     const $ = (id) => document.getElementById(id);
     const on = (id) => !!$(id).checked;
-    const christian = on('pref-christian'), weather = on('pref-weather'), repeat = on('pref-repeat');
+    const weather = on('pref-weather'), repeat = on('pref-repeat');
+    const show = (id, yes) => $(id).classList.toggle('dep-hidden', !yes);
 
-    $('pref-christian-style').disabled = !christian;
-    // Greyed out is explained, never left as a mystery.
-    $('christian-style-hint').textContent = christian
-        ? ''
-        : 'Turn on Christian holidays above to choose.';
-    $('pref-christian-style').title = christian ? '' : 'Turn on Christian holidays to choose';
-
-    const hebrew = on('pref-hebrew');
-    $('pref-hebrew-date').disabled = !hebrew;
-    $('hebrew-date-hint').textContent = hebrew
-        ? ''
-        : 'Turn on the Hebrew calendar above.';
-    $('pref-temp').disabled = !weather;
-    $('pref-temp').title = weather ? '' : 'Turn on the weather forecast to choose';
-
-    $('pref-lookback').disabled = !repeat;
+    show('row-christian-style', on('pref-christian'));         // Easter dates: only once Christian holidays are on
+    show('row-temp', weather);                                 // the unit only matters with the forecast on
+    show('row-lookback', repeat);
+    show('row-categories', repeat);
+    show('row-hijri', hijriSupported());                       // a browser that can't draw the Hijri calendar simply doesn't offer it
     const boxes = [...document.querySelectorAll('#repeat-categories input')];
-    boxes.forEach(box => { box.disabled = !repeat; });
-    $('repeat-categories-hint').textContent = repeat && boxes.length && boxes.every(b => !b.checked)
-        ? 'Pick at least one kind.'
-        : '';
+    $('repeat-categories-hint').textContent = repeat && boxes.length && boxes.every(b => !b.checked) ? 'Pick at least one kind.' : '';
 
-    // Location only matters to those features.
+    // Location says what it is used for right now; it is always there to change.
     const uses = [];
     if (weather) uses.push('the weather forecast');
-    if (on('pref-hebrew')) uses.push('the Hebrew calendar (candle-lighting times)');
+    if (on('pref-hebrew-candle')) uses.push('candle-lighting times');
     if (on('pref-public')) uses.push('your country\'s public holidays');
-    const noneOn = uses.length === 0;
-    $('location-card').classList.toggle('is-disabled', noneOn);
-    $('city-input').disabled = noneOn;
-    $('city-search-btn').disabled = noneOn;
-    $('use-location-btn').disabled = noneOn;
-    $('location-hint').textContent = noneOn
-        ? 'Not used while weather, Hebrew calendar and public holidays are off.'
-        : `Used for ${uses.length > 1 ? uses.slice(0, -1).join(', ') + ' and ' + uses[uses.length - 1] : uses[0]}.`;
+    $('location-hint').textContent = uses.length
+        ? `Used for ${uses.length > 1 ? uses.slice(0, -1).join(', ') + ' and ' + uses[uses.length - 1] : uses[0]}.`
+        : 'Used for the weather, candle-lighting times and public holidays when you turn them on.';
 }
 
 // ---- Saving feedback (js/save-state.js) ----
@@ -146,13 +156,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Whatever a switch does, the controls that depend on it follow at once (not only when the saved copy comes back).
     $('settings-view').addEventListener('change', refreshDependentSettings);
+    // Position of each Jewish-calendar switch: five separate ones, saved together so none is left to the old master switch.
+    [['pref-hebrew-holidays', 'holidays'], ['pref-hebrew-candle', 'candle'], ['pref-hebrew-minor', 'minor'], ['pref-hebrew-parsha', 'parsha'], ['pref-hebrew-date', 'date']].forEach(([id, part]) => {
+        $(id).addEventListener('change', (e) => { savePref(hebrewPatch(Store.getPrefs(), { [part]: e.target.checked })); if (typeof renderCalendar === 'function') renderCalendar(); });
+    });
 
     // Switches. The change is saved to the account; js/app.js reacts to it.
     $('pref-weather').addEventListener('change', (e) => {
         savePref({ weatherEnabled: e.target.checked });
-    });
-    $('pref-hebrew').addEventListener('change', (e) => {
-        savePref({ hebrewCalendarEnabled: e.target.checked });
     });
     $('pref-temp').addEventListener('change', (e) => {
         savePref({ tempUnit: e.target.value });
@@ -175,9 +186,6 @@ document.addEventListener('DOMContentLoaded', () => {
     $('pref-tips').addEventListener('change', (e) => {
         if (e.target.checked && typeof Tips !== 'undefined') Tips.resetAll();       // turning tips back on starts them afresh
         savePref({ showTips: e.target.checked });
-    });
-    $('pref-hebrew-date').addEventListener('change', (e) => {
-        savePref({ showHebrewDate: e.target.checked });
     });
     $('pref-hijri').addEventListener('change', (e) => {
         savePref({ hijriCalendar: e.target.checked });
